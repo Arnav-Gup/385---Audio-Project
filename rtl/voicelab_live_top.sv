@@ -1,0 +1,47 @@
+`timescale 1ns / 1ps
+// Urbana live baseline. The MicroBlaze BD owns the shared audio/AXI clock
+// and reset. Graphics taps observe audio without applying backpressure.
+module voicelab_live_top (
+    input logic Clk, reset_rtl_0,
+    input logic uart_rtl_0_rxd,
+    output wire uart_rtl_0_txd,
+    input logic MIC_DATA,
+    output wire MIC_CLK, SPKL, SPKR,
+    output wire hdmi_tmds_clk_n, hdmi_tmds_clk_p,
+    output wire [2:0] hdmi_tmds_data_n, hdmi_tmds_data_p
+);
+    wire audio_clk, audio_resetn;
+    wire signed [15:0] pcm_in, pcm_out, coeff_data;
+    wire pcm_in_valid, pcm_out_valid;
+    wire busy, enable, mute, coeff_we;
+    wire [31:0] deadline_misses;
+    wire [1:0] mode;
+    wire [7:0] volume;
+    wire [3:0] coeff_addr;
+    wire pwm_out;
+
+    voicelab_bd_wrapper system_i (
+        .clk_100MHz(Clk), .reset_rtl_0(!reset_rtl_0),
+        .uart_rtl_0_rxd(uart_rtl_0_rxd), .uart_rtl_0_txd(uart_rtl_0_txd),
+        .hdmi_clk_n(hdmi_tmds_clk_n), .hdmi_clk_p(hdmi_tmds_clk_p),
+        .hdmi_tx_n(hdmi_tmds_data_n), .hdmi_tx_p(hdmi_tmds_data_p),
+        .pcm_in(pcm_in), .pcm_out(pcm_out),
+        .pcm_in_valid(pcm_in_valid), .pcm_out_valid(pcm_out_valid),
+        .busy(busy), .deadline_misses(deadline_misses),
+        .enable(enable), .mute(mute), .mode(mode), .volume(volume),
+        .coeff_we(coeff_we), .coeff_addr(coeff_addr), .coeff_data(coeff_data),
+        .audio_clk(audio_clk), .audio_resetn(audio_resetn)
+    );
+
+    audio_pipeline audio_i (
+        .clk(audio_clk), .rst(!audio_resetn), .mic_data(MIC_DATA), .mic_clk(MIC_CLK),
+        .enable(enable), .mute(mute), .mode(mode), .volume(volume),
+        .coeff_we(coeff_we), .coeff_addr(coeff_addr), .coeff_data(coeff_data),
+        .pcm_in(pcm_in), .pcm_in_valid(pcm_in_valid),
+        .pcm_out(pcm_out), .pcm_out_valid(pcm_out_valid),
+        .fir_busy(busy), .deadline_misses(deadline_misses), .overrun(), .pwm_out(pwm_out)
+    );
+
+    assign SPKL = pwm_out;
+    assign SPKR = pwm_out;
+endmodule

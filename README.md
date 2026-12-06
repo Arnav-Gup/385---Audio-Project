@@ -1,24 +1,32 @@
 # VoiceLab - Arnav baseline workspace
 
-## For Krishna: clone and integrate
+## Live audio baseline
 
-This repository contains Arnav's control/graphics sources and synthetic debug artifacts. Krishna's FIR/audio subsystem has not yet been added. The debug FIR selection only attenuates synthetic PCM.
+`voicelab_live_top` connects the Urbana microphone, PDM decimator, folded
+16-tap FIR, and PWM output to the shared MicroBlaze/AXI clock domain. The
+HDMI design receives raw and processed PCM and their independent valid
+pulses. The separate synthetic debug project remains available.
+
+Build the live target with Vivado/Vitis 2022.2 for the Urbana
+`xc7s50csga324-1`. Run these commands from the repository root, substituting
+your tool installation paths:
 
 ```powershell
-git clone https://github.com/Arnav-Gup/385---Audio-Project.git
-cd 385---Audio-Project
+& ./scripts/run_tests.ps1 -VivadoBin 'C:/Xilinx/Vivado/2022.2/bin'
+& 'C:/Xilinx/Vivado/2022.2/bin/vivado.bat' -mode batch -source scripts/create_project.tcl -tclargs live
+& 'C:/Xilinx/Vivado/2022.2/bin/vivado.bat' -mode batch -source scripts/build_live.tcl
+& 'C:/Xilinx/Vitis/2022.2/bin/xsct.bat' scripts/create_vitis.tcl build/live/voicelab_live.xsa
 ```
 
-Start with [the interface contract](docs/INTERFACE_CONTRACT.md), [the short partner handoff](docs/FOR_KRISHNA.md), and [verified status](docs/STATUS.md). To integrate into your audio project, reuse the modules under `rtl/` and `firmware/` while preserving your FIR/audio implementation. Check the actual clock/reset and disabled/idle coefficient-loading behavior before connecting the boundary.
+The live project is `vivado_live/voicelab.xpr`. Use the matching BIT/XSA
+under `build/live/` and ELF under `vitis_workspace_live/voicelab_app/Debug/`.
+Use UART and HDMI to check bypass, FIR, preset changes, mute, and deadline
+status on the board. The standalone `urbana_audio_top.sv` and
+`constraints/urbana_audio.xdc` are for audio-only bring-up and are not the
+joint live top or its constraint set.
 
-Generated Vivado/Vitis workspaces are not stored in Git. Run the recreation commands below with your local Vivado/Vitis 2022.2 executable paths, then open `vivado/voicelab.xpr`. The required Lab 7 reference IP and BD template are included. Matching prebuilt debug BIT/XSA/ELF files and reports are under `build/`; these are synthetic HDMI/UART bring-up artifacts, not board-verified live-audio results.
-
-New project created for Vivado/Vitis **2022.2**, Urbana **xc7s50csga324-1**. Lab 7 is reference material. The original ZIP and source PDFs are unchanged.
-
-Open `vivado/voicelab.xpr`. The default top is `voicelab_debug_top`, a synthetic HDMI/UART bring-up build. It intentionally has no live microphone, Krishna FIR or analog audio output. See `docs/INTERFACE_CONTRACT.md` before live integration.
-
-If using `VoiceLab_Arnav_Source_and_Debug.zip`, first extract it and run the recreation steps below. The archive contains sources, required reference IP/template files and debug artifacts; generated Vivado/Vitis workspaces are kept in the existing local folder and can be regenerated from the archive.
-
+See the [interface contract](docs/INTERFACE_CONTRACT.md) and
+[verification status](docs/STATUS.md) before freezing a board build.
 ## What is here
 
 | Directory | Contents |
@@ -32,7 +40,7 @@ If using `VoiceLab_Arnav_Source_and_Debug.zip`, first extract it and run the rec
 | reference | Extracted Lab 7 archive; reused course clock/timing/font/HDMI/processor infrastructure |
 | build | Simulation logs, renderer preview and generated build reports/artifacts |
 
-## Reproduce in dependency order
+## Reproduce the synthetic debug build
 
 From this folder in PowerShell:
 
@@ -63,6 +71,6 @@ The BRAM write controls/data are registered together; snapshot publication waits
 
 AXI and audio share the actual BD-generated clock. Configuration, coefficient pulses, busy and deadline counters cannot be connected directly to an unrelated clock domain. See the contract for the disabled/idle coefficient policy and register map. Baseline supports bypass/FIR only; particles, robot, echo, DDR3 and SD are deferred.
 
-The PDFs contain plans, illustrative code and older deadlines/maps. The supplied `VoiceLab_Baseline_AI_Handoff.md` is the current project specification; explicit user instructions establish Arnav as the "partner" and require a new workspace. Only Krishna's two MAC modules were reported tested in that handoff. Arnav subsequently reported that Krishna has completed the FIR on his machine and will provide its files later; those sources have not yet been inspected here. Nothing in this workspace certifies live audio or board functionality before hardware tests.
+The PDFs contain plans, illustrative code and older deadlines/maps. The supplied `VoiceLab_Baseline_AI_Handoff.md` is the current project specification; explicit user instructions establish Arnav as the "partner" and require a new workspace. Use the verification status for current results.
 
 Reused course material retains its original attribution in `reference`. New RTL/C/Tcl and tests were generated with Codex assistance and reviewed through the included checks; record this assistance in the course report according to course policy. `docs/STATUS.md` records actual validation and remaining work.

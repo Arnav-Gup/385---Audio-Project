@@ -20,3 +20,5 @@ __pycache__/
 /build/tests/*
 !/build/tests/tb_*.log
 !reference/**/*.log
+vivado_live/
+vitis_workspace_live/

@@ -1,6 +1,6 @@
 # Arnav-to-Krishna integration note
 
-Arnav's new Vivado 2022.2 workspace implements the handoff control/graphics side. Your audio RTL has not been replaced. Please send the actual FIR and audio modules plus their testbenches when ready.
+The handoff contract below now applies to the live build. The standalone audio test and synthetic graphics build are available separately.
 
 Use the complete details in `INTERFACE_CONTRACT.md`. The key integration points are:
 
@@ -12,4 +12,4 @@ Use the complete details in `INTERFACE_CONTRACT.md`. The key integration points 
 6. Firmware loads all 16 Q1.15 taps at startup and on preset changes. Tap 0 is newest. Reset default is 0x0800 per tap. No coefficient pulses are emitted merely by resetting the AXI registers.
 7. Publish a reset-cleared deadline_misses count. Audio remains responsible for sample-boundary mode changes, gain/saturation, output-valid alignment and missed-sample handling.
 
-If these differ from your current implementation, adapt the boundary once and update the shared contract and tests together. The immediate goal is normal voice + FIR + both HDMI waveforms. The current synthetic debug build only proves Arnav's independent control/graphics work.
+See the live target in README for the integrated build commands. The immediate goal is normal voice + FIR + both HDMI waveforms. The current synthetic debug build only proves Arnav's independent control/graphics work.

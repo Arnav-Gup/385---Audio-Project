@@ -1,0 +1,32 @@
+# Generate the live project first with create_project.tcl -tclargs live.
+set root [file normalize [file join [file dirname [info script]] ..]]
+open_project [file join $root vivado_live voicelab.xpr]
+if {[get_property TOP [get_filesets sources_1]] ne "voicelab_live_top"} {
+    error "This project does not have the live audio top"
+}
+launch_runs synth_1 -jobs 2
+wait_on_run synth_1
+if {![string match "*Complete*" [get_property STATUS [get_runs synth_1]]]} {
+    error "Live synthesis failed"
+}
+launch_runs impl_1 -to_step write_bitstream -jobs 2
+wait_on_run impl_1
+if {![string match "*Complete*" [get_property STATUS [get_runs impl_1]]]} {
+    error "Live implementation failed"
+}
+open_run impl_1
+set out [file join $root build live]
+file mkdir $out
+report_timing_summary -report_unconstrained -file [file join $out timing.rpt]
+report_utilization -file [file join $out utilization.rpt]
+report_cdc -details -file [file join $out cdc.rpt]
+report_drc -file [file join $out drc.rpt]
+foreach delay_type {max min} {
+    set worst [get_timing_paths -delay_type $delay_type -max_paths 1]
+    if {![llength $worst] || [get_property SLACK $worst] < 0} {
+        error "Live build has missing or negative $delay_type timing slack"
+    }
+}
+write_hw_platform -fixed -include_bit -force -file [file join $out voicelab_live.xsa]
+file copy -force [file join $root vivado_live voicelab.runs impl_1 voicelab_live_top.bit] [file join $out voicelab_live.bit]
+puts "PASS: live audio implementation and hardware export"

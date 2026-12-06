@@ -1,9 +1,13 @@
 # xsct scripts/create_vitis.tcl
 set root [file normalize [file join [file dirname [info script]] ..]]
 set workspace [file join $root vitis_workspace]
-setws $workspace
+
 set hardware [file join $root build voicelab_debug.xsa]
 if {[llength $argv] > 0} {set hardware [file normalize [lindex $argv 0]]}
+if {[file tail $hardware] eq "voicelab_live.xsa"} {
+    set workspace [file join $root vitis_workspace_live]
+}
+setws $workspace
 platform create -name voicelab_platform -hw $hardware
 domain create -name standalone_domain -os standalone -proc microblaze_0
 bsp config stdin axi_uartlite_0

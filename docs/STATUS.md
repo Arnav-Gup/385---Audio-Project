@@ -1,7 +1,23 @@
-# VoiceLab progress - December 5, 2026
+# VoiceLab progress
 
-Latest user update: Krishna has completed the FIR on his own machine and will supply the files later. This supersedes the handoff's earlier reported implementation status, but is not local compilation/verification of his FIR.
+## Live audio integration
 
+The live top connects the FIR and audio I/O to the existing MicroBlaze,
+AXI and HDMI block design. The synthetic debug target remains separate.
+The live target builds its own BIT/XSA and uses a separate Vitis workspace
+for the matching firmware. See README for the commands.
+
+Vivado 2022.2 validated and generated the live block design. All 23 ports
+on its generated wrapper match the live top. Thirteen behavioral benches
+passed, including microphone-to-PWM playback, disabled/idle coefficient
+writes, in-flight drain and deadline counting, AXI and HDMI graphics.
+
+Live implementation and board acceptance are pending. Check audible bypass/FIR, mode and preset
+changes, HDMI raw/processed traces, reset and deadline status on the
+Urbana. UART controls are available. USB host enumeration still requires
+the actual Lab 7 USB host hardware and software stack.
+
+## Synthetic debug milestone (December 5, 2026)
 ## Implemented and checked
 
 - Read the handoff and all three supplied PDFs, including diagram/image pages; inspected Lab 7 top, BD, AXI RTL, font, timing generator, XDC, IP and saved reports.
@@ -54,13 +70,4 @@ Final matching outputs are `build/voicelab_debug.bit`, `build/voicelab_debug.xsa
 
 `scripts/package_workspace.py` checks that the XSA's embedded bitstream matches the saved BIT, that Vitis used the final XSA, and that imported firmware sources match the editable source tree. `build/manifest.json` records source/artifact SHA-256 hashes. The source/debug ZIP includes the reused IP/template files needed for recreation, but omits generated Vivado/Vitis workspaces and old Lab 7 build runs; regenerate those workspaces using the scripts in README.
 
-## Still required for the live baseline
-
-1. Krishna's actual FIR/audio I/O/pipeline files and matching coefficient/configuration contract. The current synthetic source is only for independent control/graphics debugging; its mode 1 is attenuation, not a FIR implementation.
-2. A joint board top connecting Krishna's audio modules. The official microphone/PWM pin map is now provided in `constraints/urbana_audio_template.xdc`, kept out of the synthetic debug build; its reference names must match the eventual top. No audio pins have been guessed.
-3. Actual USB host hardware/library. The supplied Lab 7 archive has UART/HDMI/MicroBlaze but no USB host or Vitis application. The USB report adapter does not enumerate a device by itself.
-4. Set DEBUG_SYNTHETIC=0, connect the real audio taps/status/control, regenerate hardware export/BSP/ELF and perform timing/CDC checks again.
-5. Physical board tests: startup/reset, USB/UART, HDMI, low-level tone, mic bypass, FIR, preset changes and continuous deadline monitoring. No physical board test or audible result is claimed.
-6. Freeze matching known-good bitstream/XSA/ELF only after actual live-audio validation. Current artifacts are an Arnav control/graphics bring-up milestone, not `baseline-v1`.
-
-See `INTERFACE_CONTRACT.md` and `FOR_KRISHNA.md` for the integration boundary and exact remaining decisions.
+See the live integration section above for the remaining checks.

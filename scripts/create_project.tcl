@@ -3,7 +3,11 @@
 set root [file normalize [file join [file dirname [info script]] ..]]
 set ref [file join $root reference 385_lab7_2]
 set labip [file join $ref ip_repo hdmi_text_controller_1_0]
-create_project voicelab [file join $root vivado] -part xc7s50csga324-1 -force
+set target debug
+if {[llength $argv] > 0} {set target [lindex $argv 0]}
+if {$target ni {debug live}} {error "Use -tclargs debug or -tclargs live"}
+set project_dir [file join $root [expr {$target eq "live" ? "vivado_live" : "vivado"}]]
+create_project voicelab $project_dir -part xc7s50csga324-1 -force
 set_property target_language Verilog [current_project]
 set_property ip_repo_paths [list [file join $ref ip_repo]] [current_project]
 update_ip_catalog
@@ -21,7 +25,7 @@ set handle [open [file join $ref lab7_2_block.srcs sources_1 bd mb_graphics mb_g
 set bd_text [read $handle]
 close $handle
 set bd_text [string map {mb_graphics voicelab_bd lab7_2_block.gen voicelab.gen} $bd_text]
-set bd_dir [file join $root vivado voicelab.srcs sources_1 bd voicelab_bd]
+set bd_dir [file join $project_dir voicelab.srcs sources_1 bd voicelab_bd]
 file mkdir $bd_dir
 set bd_copy [file join $bd_dir voicelab_bd.bd]
 set handle [open $bd_copy w]; puts $handle $bd_text; close $handle
@@ -31,8 +35,8 @@ delete_bd_objs [get_bd_intf_ports HDMI_0]
 delete_bd_objs [get_bd_cells hdmi_text_controller_0]
 update_compile_order -fileset sources_1
 create_bd_cell -type module -reference voicelab_module voicelab_0
-# Explicit debug-only build; change to 0 only in an integrated audio top.
-set_property CONFIG.DEBUG_SYNTHETIC 1 [get_bd_cells voicelab_0]
+# Only the debug build substitutes synthetic samples.
+set_property CONFIG.DEBUG_SYNTHETIC [expr {$target eq "debug"}] [get_bd_cells voicelab_0]
 connect_bd_intf_net [get_bd_intf_pins microblaze_0_axi_periph/M02_AXI] [get_bd_intf_pins voicelab_0/S_AXI]
 connect_bd_net [get_bd_pins clk_wiz_1/clk_out1] [get_bd_pins voicelab_0/S_AXI_ACLK]
 connect_bd_net [get_bd_pins rst_clk_wiz_1_100M/peripheral_aresetn] [get_bd_pins voicelab_0/S_AXI_ARESETN]
@@ -56,7 +60,13 @@ set wrapper [make_wrapper -files [get_files $bd_copy] -top]
 add_files -norecurse $wrapper
 add_files -fileset constrs_1 [file join $root constraints voicelab_debug.xdc]
 set_property USED_IN_SYNTHESIS false [get_files voicelab_debug.xdc]
-set_property top voicelab_debug_top [current_fileset]
+if {$target eq "live"} {
+    add_files -fileset constrs_1 [file join $root constraints urbana_audio_template.xdc]
+    set_property USED_IN_SYNTHESIS false [get_files urbana_audio_template.xdc]
+    set_property top voicelab_live_top [current_fileset]
+} else {
+    set_property top voicelab_debug_top [current_fileset]
+}
 update_compile_order -fileset sources_1
-write_bd_tcl -force [file join $root build voicelab_bd.tcl]
+write_bd_tcl -force [file join $root build voicelab_${target}_bd.tcl]
 puts "VOICE LAB PROJECT CREATED: [get_property DIRECTORY [current_project]]"
