@@ -1,0 +1,6 @@
+* -text
+*.bit binary
+*.dcp binary
+*.xsa binary
+*.elf binary
+*.png binary

@@ -1,0 +1,23 @@
+#-----------------------------------------------------------
+# xsim v2022.2 (64-bit)
+# SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+# IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+# Start of session at: Sat Dec  5 18:46:04 2026
+# Process ID: 10708
+# Current directory: C:/Users/chaos/Downloads/VoiceLab_Arnav/build/tests
+# Command line: xsim.exe -log tb_graphics.log -mode tcl -source {xsim.dir/tb_graphics/xsim_script.tcl}
+# Log file: C:/Users/chaos/Downloads/VoiceLab_Arnav/build/tests/tb_graphics.log
+# Journal file: C:/Users/chaos/Downloads/VoiceLab_Arnav/build/tests\xsim.jou
+# Running On: DESKTOP-2G2PMTM, OS: Windows, CPU Frequency: 2208 MHz, CPU Physical cores: 6, Host memory: 17075 MB
+#-----------------------------------------------------------
+source xsim.dir/tb_graphics/xsim_script.tcl
+# xsim {tb_graphics} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+UI char=20 col=          0 row=          1 font=00
+PASS tb_graphics
+$finish called at time : 33600221 ns : File "C:/Users/chaos/Downloads/VoiceLab_Arnav/tests/tb_graphics.sv" Line 57
+run: Time (s): cpu = 00:00:01 ; elapsed = 00:00:24 . Memory (MB): peak = 239.223 ; gain = 14.328
+exit
+INFO: xsimkernel Simulation Memory Usage: 8568 KB (Peak: 8568 KB), Simulation CPU Usage: 16593 ms
+INFO: [Common 17-206] Exiting xsim at Sat Dec  5 18:46:31 2026...

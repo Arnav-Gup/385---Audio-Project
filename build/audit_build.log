@@ -1,0 +1,62 @@
+#-----------------------------------------------------------
+# Vivado v2022.2 (64-bit)
+# SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+# IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+# Start of session at: Sat Dec  5 19:27:58 2026
+# Process ID: 37968
+# Current directory: C:/Users/chaos/Downloads/VoiceLab_Arnav
+# Command line: vivado.exe -mode batch -source scripts/audit_build.tcl -log build/audit_build.log -journal build/audit_build.jou
+# Log file: C:/Users/chaos/Downloads/VoiceLab_Arnav/build/audit_build.log
+# Journal file: C:/Users/chaos/Downloads/VoiceLab_Arnav\build/audit_build.jou
+# Running On: DESKTOP-2G2PMTM, OS: Windows, CPU Frequency: 2208 MHz, CPU Physical cores: 6, Host memory: 17075 MB
+#-----------------------------------------------------------
+source scripts/audit_build.tcl
+# set root [file normalize [file join [file dirname [info script]] ..]]
+# open_project [file join $root vivado voicelab.xpr]
+Scanning sources...
+Finished scanning sources
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1700] Loaded user IP repository 'c:/Users/chaos/Downloads/VoiceLab_Arnav/reference/385_lab7_2/ip_repo'.
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'D:/Vivado/2022.2/data/ip'.
+open_project: Time (s): cpu = 00:00:11 ; elapsed = 00:00:22 . Memory (MB): peak = 432.559 ; gain = 124.543
+# open_run impl_1
+INFO: [Device 21-403] Loading part xc7s50csga324-1
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.431 . Memory (MB): peak = 834.730 ; gain = 0.000
+INFO: [Netlist 29-17] Analyzing 428 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-479] Netlist was created with Vivado 2022.2
+INFO: [Project 1-570] Preparing netlist for logic optimization
+INFO: [Timing 38-478] Restoring timing data from binary archive.
+INFO: [Timing 38-479] Binary timing data restore complete.
+INFO: [Project 1-856] Restoring constraints from binary archive.
+INFO: [Project 1-853] Binary constraint restore complete.
+Reading XDEF placement.
+Reading placer database...
+Reading XDEF routing.
+Read XDEF Files: Time (s): cpu = 00:00:01 ; elapsed = 00:00:02 . Memory (MB): peak = 1420.297 ; gain = 4.949
+Restored from archive | CPU: 1.000000 secs | Memory: 0.000000 MB |
+Finished XDEF File Restore: Time (s): cpu = 00:00:01 ; elapsed = 00:00:02 . Memory (MB): peak = 1420.297 ; gain = 4.949
+Generating merged BMM file for the design top 'voicelab_debug_top'...
+INFO: [Memdata 28-144] Successfully populated the BRAM INIT strings from the following elf files: c:/Users/chaos/Downloads/VoiceLab_Arnav/vivado/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_microblaze_0_0/data/mb_bootloop_le.elf 
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.017 . Memory (MB): peak = 1428.863 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 242 instances were transformed.
+  LUT6_2 => LUT6_2 (LUT5, LUT6): 145 instances
+  RAM16X1D => RAM32X1D (RAMD32(x2)): 32 instances
+  RAM32X1D => RAM32X1D (RAMD32(x2)): 64 instances
+  SRLC16E => SRL16E: 1 instance 
+
+open_run: Time (s): cpu = 00:00:18 ; elapsed = 00:00:56 . Memory (MB): peak = 1428.863 ; gain = 996.305
+# set pipeline [get_cells -hier -quiet -filter {NAME =~ *wr_en_q_reg*}]
+# if {![llength $pipeline]} {error "Final implementation does not contain the expected RAM write pipeline"}
+# if {[llength [get_cells -hier -quiet -filter {NAME =~ *wr_allow*}]]} {error "Stale reset gate implementation"}
+# puts "AUDIT PASS: RAM write pipeline present: $pipeline"
+AUDIT PASS: RAM write pipeline present: system_i/voicelab_bd_i/voicelab_0/inst/implementation/graphics/processed_buffer/wr_en_q_reg system_i/voicelab_bd_i/voicelab_0/inst/implementation/graphics/raw_buffer/wr_en_q_reg
+# report_clocks -file [file join $root build debug_clocks.rpt]
+# report_drc -file [file join $root build debug_drc.rpt]
+Command: report_drc -file C:/Users/chaos/Downloads/VoiceLab_Arnav/build/debug_drc.rpt
+INFO: [IP_Flow 19-1839] IP Catalog is up to date.
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 2-168] The results of DRC are in file C:/Users/chaos/Downloads/VoiceLab_Arnav/build/debug_drc.rpt.
+report_drc completed successfully
+INFO: [Common 17-206] Exiting Vivado at Sat Dec  5 19:29:26 2026...

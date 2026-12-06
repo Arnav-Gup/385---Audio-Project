@@ -1,0 +1,72 @@
+`timescale 1ns / 1ps
+module graphics_top (
+    input logic audio_clk, audio_reset,
+    input logic signed [15:0] pcm_in, pcm_out,
+    input logic pcm_in_valid, pcm_out_valid,
+    input logic [1:0] mode,
+    input logic [7:0] volume,
+    input logic enable, mute, debug_source,
+    input logic [15:0] input_level, output_level,
+    input logic pixel_clk, pixel_reset,
+    input logic [9:0] scanX, scanY,
+    input logic scan_hsync, scan_vsync, scan_vde,
+    output logic [3:0] red, green, blue,
+    output logic hsync, vsync, vde
+);
+    logic [7:0] rd_addr;
+    logic signed [15:0] input_sample, output_sample;
+    logic input_valid, output_valid, frame_start;
+    logic [9:0] drawX, drawY;
+    logic [43:0] latest_metadata, frame_metadata;
+    logic wave_on, text_on;
+    logic [11:0] wave_color, background, pixel_color;
+    // Switch during vertical blank; subsequent visible pixels use the new bank.
+    assign frame_start = (scanX == 0 && scanY == 480);
+    assign rd_addr = (scanX >= 192 && scanX < 448) ? (scanX - 10'd192) : 8'd0;
+    waveform_buffer raw_buffer (
+        .audio_clk(audio_clk), .audio_reset(audio_reset), .sample_in(pcm_in), .sample_valid(pcm_in_valid),
+        .pixel_clk(pixel_clk), .pixel_reset(pixel_reset), .frame_start(frame_start),
+        .rd_addr(rd_addr), .rd_data(input_sample), .snapshot_valid(input_valid)
+    );
+    waveform_buffer processed_buffer (
+        .audio_clk(audio_clk), .audio_reset(audio_reset), .sample_in(pcm_out), .sample_valid(pcm_out_valid),
+        .pixel_clk(pixel_clk), .pixel_reset(pixel_reset), .frame_start(frame_start),
+        .rd_addr(rd_addr), .rd_data(output_sample), .snapshot_valid(output_valid)
+    );
+    cdc_snapshot metadata (
+        .src_clk(audio_clk), .src_reset(audio_reset),
+        .src_data({mode, volume, enable, mute, input_level, output_level}),
+        .dst_clk(pixel_clk), .dst_reset(pixel_reset), .dst_data(latest_metadata)
+    );
+    // BRAM data and all matching coordinates/HDMI timing share ONE pixel latency.
+    always_ff @(posedge pixel_clk)
+    begin
+        if (pixel_reset)
+        begin
+            drawX <= 0; drawY <= 0; hsync <= 0; vsync <= 0; vde <= 0; frame_metadata <= 0;
+        end
+        else
+        begin
+            drawX <= scanX; drawY <= scanY;
+            hsync <= scan_hsync; vsync <= scan_vsync; vde <= scan_vde;
+            if (frame_start) frame_metadata <= latest_metadata;
+        end
+    end
+    waveform_renderer waves (
+        .drawX(drawX), .drawY(drawY), .input_sample(input_sample), .output_sample(output_sample),
+        .input_valid(input_valid), .output_valid(output_valid), .wave_on(wave_on), .wave_color(wave_color)
+    );
+    ui_renderer ui (
+        .drawX(drawX), .drawY(drawY), .mode(frame_metadata[43:42]),
+        .enable(frame_metadata[33]), .mute(frame_metadata[32]), .output_level(frame_metadata[15:0]),
+        .debug_source(debug_source), .background(background), .text_on(text_on)
+    );
+    always_comb
+    begin
+        pixel_color = background;
+        if (wave_on) pixel_color = wave_color;
+        if (text_on) pixel_color = 12'heef;
+        if (!vde) pixel_color = 0;
+        red = pixel_color[11:8]; green = pixel_color[7:4]; blue = pixel_color[3:0];
+    end
+endmodule

@@ -1,0 +1,2 @@
+   text	   data	    bss	    dec	    hex	filename
+   8104	    320	   3104	  11528	   2d08	build/voicelab_debug.elf
