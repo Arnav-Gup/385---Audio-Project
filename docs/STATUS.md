@@ -2,17 +2,69 @@
 
 ## Live audio integration
 
+On December 6, 2026, pulled partner commit `08a2cf0` with the actual PDM,
+PWM and four-PE/16-tap FIR subsystem. Inspected its ports, signed arithmetic,
+capture timing, reset and coefficient policy against the existing AXI,
+firmware and graphics interfaces. Preserved the audio RTL.
+
 The live top connects the FIR and audio I/O to the existing MicroBlaze,
 AXI and HDMI block design. The synthetic debug target remains separate.
 The live target builds its own BIT/XSA and uses a separate Vitis workspace
 for the matching firmware. See README for the commands.
 
 Vivado 2022.2 validated and generated the live block design. All 23 ports
-on its generated wrapper match the live top. Thirteen behavioral benches
+on its generated wrapper match the live top. Fourteen behavioral benches
 passed, including microphone-to-PWM playback, disabled/idle coefficient
 writes, in-flight drain and deadline counting, AXI and HDMI graphics.
 
-Live implementation and board acceptance are pending. Check audible bypass/FIR, mode and preset
+The added `tb_voicelab_system` connects the real AXI slave, audio pipeline,
+both level detectors and graphics. It programs a signed high-pass preset,
+rejects an enabled coefficient write, changes mode in flight, changes gain
+and mute, compares 349 PCM results to an independent reference, and checks
+768 raw plus 768 processed waveform pixels. Zero deadline misses. The
+existing 13 unit benches passed again locally; the firmware host tests also
+passed. Evidence is copied under `build/live/tests` by the package verifier.
+
+The live Vitis application compiles against the generated 100 MHz platform
+and actual `XPAR_VOICELAB_0_BASEADDR=0x44A00000`, UART 115200. Its size is
+8,100 bytes text + 320 data + 3,108 bss = 11,528 bytes within 32 KiB. The
+firmware banner now states the disabled/muted startup and E enable action.
+The updated Vitis refresh script also copies the current repository C/header
+sources before rebuilding, preventing stale imported firmware.
+
+The complete live design passed Vivado 2022.2 synthesis, placement,
+routing and bitstream generation. Its matching BIT/XSA/ELF and reports are
+under `build/live/`. See [live bring-up](LIVE_BRINGUP.md) for programming.
+
+| Final live metric | Result |
+|---|---|
+| Setup WNS / TNS | +0.200 ns / 0 ns |
+| Hold WHS / THS | +0.018 ns / 0 ns |
+| Unconstrained internal endpoints / registers without clocks | 0 / 0 |
+| CDC | 13 informational synchronized crossings; 0 warnings or critical findings |
+| Whole-design LUTs / flip-flops | 3023 / 2801 |
+| RAMB36 / RAMB18 | 8 / 3 (two waveform buffers and one PDM lookup) |
+| DSP48 | 8 total; 5 in audio (four FIR PEs and gain) |
+| DRC | 0 errors; one DPIP-1 gain-DSP input-pipelining performance advisory |
+
+The final netlist audit confirms five audio DSP cells (four FIR PEs plus
+gain), both waveform RAMB18 memories, their registered write controls, and
+no unresolved black boxes. The final firmware refresh and package verifier
+pass: the XSA's embedded bitstream matches the delivered BIT byte for byte,
+the Vitis platform contains that same XSA, and the copied ELF/current
+firmware sources match the build. See `build/audit_live.log`,
+`build/update_live_vitis.log` and `build/live/manifest.json`.
+
+The DPIP-1 advisory recommends another gain input pipeline stage for
+performance; the present implementation meets the actual 100 MHz timing
+constraints. No timing exceptions were added to hide internal audio paths.
+The input-delay checks list asynchronous UART/reset and the microphone
+return, and the output-delay checks list pin-level audio/UART/HDMI signals;
+there are no unconstrained internal endpoints. Review the full reports
+before changing clock rates or external interfaces.
+
+Physical board acceptance remains pending: the local hardware-server scan
+found no connected JTAG targets. Check audible bypass/FIR, mode and preset
 changes, HDMI raw/processed traces, reset and deadline status on the
 Urbana. UART controls are available. USB host enumeration still requires
 the actual Lab 7 USB host hardware and software stack.

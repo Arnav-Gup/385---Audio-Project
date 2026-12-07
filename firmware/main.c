@@ -27,7 +27,7 @@ int main(void)
         return 1;
     }
     xil_printf("VoiceLab: E enable, D disable, 1 normal, 2 FIR, +/- volume, M mute\r\n");
-    xil_printf("L moving-average, H high-pass, S status. Synthetic build is graphics-only.\r\n");
+    xil_printf("L moving-average, H high-pass, S status. Starts disabled/muted; press E.\r\n");
     while (1) {
         if (!XUartLite_IsReceiveEmpty(UART_BASE)) {
             char key=(char)XUartLite_RecvByte(UART_BASE);

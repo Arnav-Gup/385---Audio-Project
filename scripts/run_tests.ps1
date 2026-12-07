@@ -1,4 +1,4 @@
-param([string]$VivadoBin='D:\Vivado\2022.2\bin')
+param([string]$VivadoBin='D:\Vivado\2022.2\bin', [string[]]$TestNames=@('tb_audio_axi','tb_audio_level','tb_waveform_buffer','tb_waveform_fast','tb_graphics','tb_video_timing','tb_fir_pe','tb_systolic_array','tb_fir_top','tb_audio_pwm','tb_pdm_decimator','tb_audio_pipeline','tb_audio_pipeline_control','tb_voicelab_system'))
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 $testDir=Join-Path $root 'build\tests\current'
@@ -10,7 +10,7 @@ try {
     $files+=Get-ChildItem (Join-Path $root 'tests\tb_*.sv') | ForEach-Object {$_.FullName}
     & (Join-Path $VivadoBin 'xvlog.bat') --sv @files
     if ($LASTEXITCODE -ne 0) {throw 'xvlog failed'}
-    foreach($name in @('tb_audio_axi','tb_audio_level','tb_waveform_buffer','tb_waveform_fast','tb_graphics','tb_video_timing','tb_fir_pe','tb_systolic_array','tb_fir_top','tb_audio_pwm','tb_pdm_decimator','tb_audio_pipeline','tb_audio_pipeline_control')) {
+    foreach($name in $TestNames) {
         & (Join-Path $VivadoBin 'xelab.bat') $name -s $name
         if ($LASTEXITCODE -ne 0) {throw "xelab failed: $name"}
         & (Join-Path $VivadoBin 'xsim.bat') $name -runall -log "$name.log"

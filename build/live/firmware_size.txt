@@ -1,0 +1,2 @@
+   text	   data	    bss	    dec	    hex	filename
+   8100	    320	   3108	  11528	   2d08	build\live\voicelab_live.elf

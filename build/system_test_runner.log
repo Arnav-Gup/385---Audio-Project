@@ -1,0 +1,115 @@
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/audio_regs.sv" into library work
+INFO: [VRFC 10-311] analyzing module audio_regs
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/audio_axi.sv" into library work
+INFO: [VRFC 10-311] analyzing module audio_axi
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/audio_level.sv" into library work
+INFO: [VRFC 10-311] analyzing module audio_level
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/waveform_buffer.sv" into library work
+INFO: [VRFC 10-311] analyzing module waveform_buffer
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/cdc_snapshot.sv" into library work
+INFO: [VRFC 10-311] analyzing module cdc_snapshot
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/waveform_renderer.sv" into library work
+INFO: [VRFC 10-311] analyzing module waveform_renderer
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/ui_renderer.sv" into library work
+INFO: [VRFC 10-311] analyzing module ui_renderer
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/graphics_top.sv" into library work
+INFO: [VRFC 10-311] analyzing module graphics_top
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/video_timing.sv" into library work
+INFO: [VRFC 10-311] analyzing module voicelab_vga_controller
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/fir_pe.sv" into library work
+INFO: [VRFC 10-311] analyzing module fir_pe
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/systolic_array.sv" into library work
+INFO: [VRFC 10-311] analyzing module systolic_array
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/fir_history.sv" into library work
+INFO: [VRFC 10-311] analyzing module fir_history
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/fir_coefficients.sv" into library work
+INFO: [VRFC 10-311] analyzing module fir_coefficients
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/fir_controller.sv" into library work
+INFO: [VRFC 10-311] analyzing module fir_controller
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/fir_top.sv" into library work
+INFO: [VRFC 10-311] analyzing module fir_top
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/audio_pwm.sv" into library work
+INFO: [VRFC 10-311] analyzing module audio_pwm
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/pdm_capture.sv" into library work
+INFO: [VRFC 10-311] analyzing module pdm_capture
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/pdm_decimator.sv" into library work
+INFO: [VRFC 10-311] analyzing module pdm_decimator
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/audio_pipeline.sv" into library work
+INFO: [VRFC 10-311] analyzing module audio_pipeline
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/reference/385_lab7_2/ip_repo/hdmi_text_controller_1_0/src/font_rom.sv" into library work
+INFO: [VRFC 10-311] analyzing module font_rom
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_audio_axi.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_audio_axi
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_audio_level.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_audio_level
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_audio_pipeline_control.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_audio_pipeline_control
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_audio_pipeline.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_audio_pipeline
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_audio_pwm.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_audio_pwm
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_fir_pe.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_fir_pe
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_fir_top.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_fir_top
+INFO: [VRFC 10-311] analyzing module fir_top_test
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_graphics.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_graphics
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_pdm_decimator.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_pdm_decimator
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_systolic_array.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_systolic_array
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_video_timing.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_video_timing
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_voicelab_system.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_voicelab_system
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_waveform_buffer.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_waveform_buffer
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_waveform_fast.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_waveform_fast
+Vivado Simulator v2022.2
+Copyright 1986-1999, 2001-2022 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2022.2/bin/unwrapped/win64.o/xelab.exe tb_voicelab_system -s tb_voicelab_system 
+Multi-threading is on. Using 10 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.audio_regs
+Compiling module work.audio_axi
+Compiling module work.pdm_capture(STARTUP_BITS=0)
+Compiling module work.pdm_decimator_default
+Compiling module work.fir_history
+Compiling module work.fir_coefficients(RESET_COEFF=16'...
+Compiling module work.fir_controller(ACC_W=36)
+Compiling module work.fir_pe_default
+Compiling module work.systolic_array_default
+Compiling module work.fir_top(RESET_COEFF=16'sb0100000...
+Compiling module work.audio_pwm_default
+Compiling module work.audio_pipeline(MIC_STARTUP_BITS=...
+Compiling module work.audio_level_default
+Compiling module work.waveform_buffer
+Compiling module work.cdc_snapshot
+Compiling module work.waveform_renderer
+Compiling module work.font_rom
+Compiling module work.ui_renderer
+Compiling module work.graphics_top
+Compiling module work.tb_voicelab_system
+Built simulation snapshot tb_voicelab_system
+
+****** xsim v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/tb_voicelab_system/xsim_script.tcl
+# xsim {tb_voicelab_system} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+PASS tb_voicelab_system: 349 PCM results, 768/768 waveform pixels
+$finish called at time : 21863781 ns : File "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_voicelab_system.sv" Line 157
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:00:16 . Memory (MB): peak = 241.809 ; gain = 9.172
+exit
+INFO: [Common 17-206] Exiting xsim at Sun Dec  6 18:15:06 2026...

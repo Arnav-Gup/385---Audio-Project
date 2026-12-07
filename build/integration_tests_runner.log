@@ -1,0 +1,472 @@
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/audio_regs.sv" into library work
+INFO: [VRFC 10-311] analyzing module audio_regs
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/audio_axi.sv" into library work
+INFO: [VRFC 10-311] analyzing module audio_axi
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/audio_level.sv" into library work
+INFO: [VRFC 10-311] analyzing module audio_level
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/waveform_buffer.sv" into library work
+INFO: [VRFC 10-311] analyzing module waveform_buffer
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/cdc_snapshot.sv" into library work
+INFO: [VRFC 10-311] analyzing module cdc_snapshot
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/waveform_renderer.sv" into library work
+INFO: [VRFC 10-311] analyzing module waveform_renderer
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/ui_renderer.sv" into library work
+INFO: [VRFC 10-311] analyzing module ui_renderer
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/graphics_top.sv" into library work
+INFO: [VRFC 10-311] analyzing module graphics_top
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/video_timing.sv" into library work
+INFO: [VRFC 10-311] analyzing module voicelab_vga_controller
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/fir_pe.sv" into library work
+INFO: [VRFC 10-311] analyzing module fir_pe
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/systolic_array.sv" into library work
+INFO: [VRFC 10-311] analyzing module systolic_array
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/fir_history.sv" into library work
+INFO: [VRFC 10-311] analyzing module fir_history
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/fir_coefficients.sv" into library work
+INFO: [VRFC 10-311] analyzing module fir_coefficients
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/fir_controller.sv" into library work
+INFO: [VRFC 10-311] analyzing module fir_controller
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/fir_top.sv" into library work
+INFO: [VRFC 10-311] analyzing module fir_top
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/audio_pwm.sv" into library work
+INFO: [VRFC 10-311] analyzing module audio_pwm
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/pdm_capture.sv" into library work
+INFO: [VRFC 10-311] analyzing module pdm_capture
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/pdm_decimator.sv" into library work
+INFO: [VRFC 10-311] analyzing module pdm_decimator
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/rtl/audio_pipeline.sv" into library work
+INFO: [VRFC 10-311] analyzing module audio_pipeline
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/reference/385_lab7_2/ip_repo/hdmi_text_controller_1_0/src/font_rom.sv" into library work
+INFO: [VRFC 10-311] analyzing module font_rom
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_audio_axi.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_audio_axi
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_audio_level.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_audio_level
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_audio_pipeline_control.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_audio_pipeline_control
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_audio_pipeline.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_audio_pipeline
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_audio_pwm.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_audio_pwm
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_fir_pe.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_fir_pe
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_fir_top.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_fir_top
+INFO: [VRFC 10-311] analyzing module fir_top_test
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_graphics.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_graphics
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_pdm_decimator.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_pdm_decimator
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_systolic_array.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_systolic_array
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_video_timing.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_video_timing
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_waveform_buffer.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_waveform_buffer
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_waveform_fast.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_waveform_fast
+Vivado Simulator v2022.2
+Copyright 1986-1999, 2001-2022 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2022.2/bin/unwrapped/win64.o/xelab.exe tb_audio_axi -s tb_audio_axi 
+Multi-threading is on. Using 10 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.audio_regs
+Compiling module work.audio_axi
+Compiling module work.tb_audio_axi
+Built simulation snapshot tb_audio_axi
+
+****** xsim v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/tb_audio_axi/xsim_script.tcl
+# xsim {tb_audio_axi} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+PASS tb_audio_axi
+$finish called at time : 2830 ns : File "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_audio_axi.sv" Line 104
+exit
+INFO: [Common 17-206] Exiting xsim at Sun Dec  6 18:07:29 2026...
+Vivado Simulator v2022.2
+Copyright 1986-1999, 2001-2022 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2022.2/bin/unwrapped/win64.o/xelab.exe tb_audio_level -s tb_audio_level 
+Multi-threading is on. Using 10 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.audio_level(WINDOW_SAMPLES=4)
+Compiling module work.tb_audio_level
+Built simulation snapshot tb_audio_level
+
+****** xsim v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/tb_audio_level/xsim_script.tcl
+# xsim {tb_audio_level} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+PASS tb_audio_level
+$finish called at time : 510 ns : File "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_audio_level.sv" Line 22
+exit
+INFO: [Common 17-206] Exiting xsim at Sun Dec  6 18:07:37 2026...
+Vivado Simulator v2022.2
+Copyright 1986-1999, 2001-2022 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2022.2/bin/unwrapped/win64.o/xelab.exe tb_waveform_buffer -s tb_waveform_buffer 
+Multi-threading is on. Using 10 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.waveform_buffer
+Compiling module work.tb_waveform_buffer
+Built simulation snapshot tb_waveform_buffer
+
+****** xsim v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/tb_waveform_buffer/xsim_script.tcl
+# xsim {tb_waveform_buffer} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+PASS tb_waveform_buffer
+$finish called at time : 150484 ns : File "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_waveform_buffer.sv" Line 48
+exit
+INFO: [Common 17-206] Exiting xsim at Sun Dec  6 18:07:45 2026...
+Vivado Simulator v2022.2
+Copyright 1986-1999, 2001-2022 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2022.2/bin/unwrapped/win64.o/xelab.exe tb_waveform_fast -s tb_waveform_fast 
+Multi-threading is on. Using 10 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.waveform_buffer
+Compiling module work.tb_waveform_fast
+Built simulation snapshot tb_waveform_fast
+
+****** xsim v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/tb_waveform_fast/xsim_script.tcl
+# xsim {tb_waveform_fast} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+PASS tb_waveform_fast
+$finish called at time : 2624 ns : File "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_waveform_fast.sv" Line 21
+exit
+INFO: [Common 17-206] Exiting xsim at Sun Dec  6 18:07:53 2026...
+Vivado Simulator v2022.2
+Copyright 1986-1999, 2001-2022 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2022.2/bin/unwrapped/win64.o/xelab.exe tb_graphics -s tb_graphics 
+Multi-threading is on. Using 10 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.waveform_buffer
+Compiling module work.cdc_snapshot
+Compiling module work.waveform_renderer
+Compiling module work.font_rom
+Compiling module work.ui_renderer
+Compiling module work.graphics_top
+Compiling module work.tb_graphics
+Built simulation snapshot tb_graphics
+
+****** xsim v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/tb_graphics/xsim_script.tcl
+# xsim {tb_graphics} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+PASS tb_graphics
+$finish called at time : 33600221 ns : File "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_graphics.sv" Line 60
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:00:17 . Memory (MB): peak = 240.332 ; gain = 7.922
+exit
+INFO: [Common 17-206] Exiting xsim at Sun Dec  6 18:08:20 2026...
+Vivado Simulator v2022.2
+Copyright 1986-1999, 2001-2022 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2022.2/bin/unwrapped/win64.o/xelab.exe tb_video_timing -s tb_video_timing 
+Multi-threading is on. Using 10 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.voicelab_vga_controller
+Compiling module work.tb_video_timing
+Built simulation snapshot tb_video_timing
+
+****** xsim v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/tb_video_timing/xsim_script.tcl
+# xsim {tb_video_timing} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+PASS tb_video_timing
+$finish called at time : 16800120 ns : File "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_video_timing.sv" Line 21
+exit
+INFO: [Common 17-206] Exiting xsim at Sun Dec  6 18:08:30 2026...
+Vivado Simulator v2022.2
+Copyright 1986-1999, 2001-2022 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2022.2/bin/unwrapped/win64.o/xelab.exe tb_fir_pe -s tb_fir_pe 
+Multi-threading is on. Using 10 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.fir_pe_default
+Compiling module work.tb_fir_pe
+Built simulation snapshot tb_fir_pe
+
+****** xsim v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/tb_fir_pe/xsim_script.tcl
+# xsim {tb_fir_pe} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+PASS: tb_fir_pe
+$finish called at time : 86 ns : File "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_fir_pe.sv" Line 99
+exit
+INFO: [Common 17-206] Exiting xsim at Sun Dec  6 18:08:39 2026...
+Vivado Simulator v2022.2
+Copyright 1986-1999, 2001-2022 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2022.2/bin/unwrapped/win64.o/xelab.exe tb_systolic_array -s tb_systolic_array 
+Multi-threading is on. Using 10 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.fir_pe_default
+Compiling module work.systolic_array_default
+Compiling module work.systolic_array(NUM_PE=1)
+Compiling module work.tb_systolic_array
+Built simulation snapshot tb_systolic_array
+
+****** xsim v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/tb_systolic_array/xsim_script.tcl
+# xsim {tb_systolic_array} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+PASS: tb_systolic_array
+$finish called at time : 316 ns : File "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_systolic_array.sv" Line 168
+exit
+INFO: [Common 17-206] Exiting xsim at Sun Dec  6 18:08:47 2026...
+Vivado Simulator v2022.2
+Copyright 1986-1999, 2001-2022 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2022.2/bin/unwrapped/win64.o/xelab.exe tb_fir_top -s tb_fir_top 
+Multi-threading is on. Using 10 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.fir_history
+Compiling module work.fir_coefficients(RESET_COEFF=16'...
+Compiling module work.fir_controller(ACC_W=36)
+Compiling module work.fir_pe_default
+Compiling module work.systolic_array_default
+Compiling module work.fir_top_default
+Compiling module work.fir_top_test_default
+Compiling module work.fir_controller(NUM_PE=3,ACC_W=36...
+Compiling module work.systolic_array(NUM_PE=3)
+Compiling module work.fir_top(NUM_PE=3)
+Compiling module work.fir_top_test(NUM_PE=3)
+Compiling module work.tb_fir_top
+Built simulation snapshot tb_fir_top
+
+****** xsim v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/tb_fir_top/xsim_script.tcl
+# xsim {tb_fir_top} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+PASS: FIR pipeline with 4 PEs
+PASS: FIR pipeline with 3 PEs
+PASS: tb_fir_top
+$finish called at time : 19396 ns : File "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_fir_top.sv" Line 13
+exit
+INFO: [Common 17-206] Exiting xsim at Sun Dec  6 18:08:56 2026...
+Vivado Simulator v2022.2
+Copyright 1986-1999, 2001-2022 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2022.2/bin/unwrapped/win64.o/xelab.exe tb_audio_pwm -s tb_audio_pwm 
+Multi-threading is on. Using 10 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.audio_pwm_default
+Compiling module work.tb_audio_pwm
+Built simulation snapshot tb_audio_pwm
+
+****** xsim v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/tb_audio_pwm/xsim_script.tcl
+# xsim {tb_audio_pwm} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+PWM edge check: 512 high clocks, 512 low clocks
+PWM edge check: 0 high clocks, 1024 low clocks
+PWM edge check: 1023 high clocks, 1 low clocks
+PWM edge check: 1023 high clocks, 1 low clocks
+PWM edge check: 512 high clocks, 512 low clocks
+PASS: tb_audio_pwm
+$finish called at time : 61450 ns : File "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_audio_pwm.sv" Line 51
+exit
+INFO: [Common 17-206] Exiting xsim at Sun Dec  6 18:09:04 2026...
+Vivado Simulator v2022.2
+Copyright 1986-1999, 2001-2022 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2022.2/bin/unwrapped/win64.o/xelab.exe tb_pdm_decimator -s tb_pdm_decimator 
+Multi-threading is on. Using 10 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.pdm_decimator_default
+Compiling module work.tb_pdm_decimator
+Built simulation snapshot tb_pdm_decimator
+
+****** xsim v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/tb_pdm_decimator/xsim_script.tcl
+# xsim {tb_pdm_decimator} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+PASS: tb_pdm_decimator
+$finish called at time : 12680 ns : File "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_pdm_decimator.sv" Line 56
+exit
+INFO: [Common 17-206] Exiting xsim at Sun Dec  6 18:09:12 2026...
+Vivado Simulator v2022.2
+Copyright 1986-1999, 2001-2022 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2022.2/bin/unwrapped/win64.o/xelab.exe tb_audio_pipeline -s tb_audio_pipeline 
+Multi-threading is on. Using 10 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.pdm_capture(STARTUP_BITS=4)
+Compiling module work.pdm_decimator_default
+Compiling module work.fir_history
+Compiling module work.fir_coefficients(RESET_COEFF=16'...
+Compiling module work.fir_controller(ACC_W=36)
+Compiling module work.fir_pe_default
+Compiling module work.systolic_array_default
+Compiling module work.fir_top(RESET_COEFF=16'sb0100000...
+Compiling module work.audio_pwm_default
+Compiling module work.audio_pipeline(MIC_STARTUP_BITS=...
+Compiling module work.tb_audio_pipeline
+Built simulation snapshot tb_audio_pipeline
+
+****** xsim v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/tb_audio_pipeline/xsim_script.tcl
+# xsim {tb_audio_pipeline} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+AUDIO n=0 in=-263 out=-263 accepted_ns=64655 output_ns=64915
+AUDIO n=1 in=32767 out=32767 accepted_ns=127155 output_ns=127415
+AUDIO n=2 in=-32768 out=-6161 accepted_ns=189655 output_ns=189915
+AUDIO n=3 in=14417 out=3587 accepted_ns=252155 output_ns=252415
+AUDIO n=4 in=-14418 out=-2671 accepted_ns=314655 output_ns=314915
+AUDIO n=5 in=262 out=-3048 accepted_ns=377155 output_ns=377415
+AUDIO n=6 in=19660 out=5529 accepted_ns=439655 output_ns=439915
+AUDIO n=7 in=-24904 out=0 accepted_ns=502155 output_ns=502415
+AUDIO n=8 in=12844 out=12844 accepted_ns=564655 output_ns=564915
+AUDIO n=9 in=-6554 out=-6554 accepted_ns=627155 output_ns=627415
+PASS: tb_audio_pipeline (63 PWM periods)
+$finish called at time : 647890 ns : File "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_audio_pipeline.sv" Line 200
+exit
+INFO: [Common 17-206] Exiting xsim at Sun Dec  6 18:09:24 2026...
+Vivado Simulator v2022.2
+Copyright 1986-1999, 2001-2022 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2022.2/bin/unwrapped/win64.o/xelab.exe tb_audio_pipeline_control -s tb_audio_pipeline_control 
+Multi-threading is on. Using 10 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.pdm_capture(STARTUP_BITS=0)
+Compiling module work.pdm_decimator(BITS_PER_SAMPLE=1)
+Compiling module work.fir_history
+Compiling module work.fir_coefficients(RESET_COEFF=16'...
+Compiling module work.fir_controller(NUM_PE=1,ACC_W=36...
+Compiling module work.fir_pe_default
+Compiling module work.systolic_array(NUM_PE=1)
+Compiling module work.fir_top(NUM_PE=1,RESET_COEFF=16'...
+Compiling module work.audio_pwm_default
+Compiling module work.audio_pipeline(MIC_STARTUP_BITS=...
+Compiling module work.tb_audio_pipeline_control
+Built simulation snapshot tb_audio_pipeline_control
+
+****** xsim v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/tb_audio_pipeline_control/xsim_script.tcl
+# xsim {tb_audio_pipeline_control} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+PASS: tb_audio_pipeline_control
+$finish called at time : 5666 ns : File "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_audio_pipeline_control.sv" Line 71
+exit
+INFO: [Common 17-206] Exiting xsim at Sun Dec  6 18:09:35 2026...

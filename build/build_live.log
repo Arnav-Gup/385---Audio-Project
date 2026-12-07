@@ -1,0 +1,1430 @@
+
+****** Vivado v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source scripts/build_live.tcl
+# set root [file normalize [file join [file dirname [info script]] ..]]
+# open_project [file join $root vivado_live voicelab.xpr]
+Scanning sources...
+Finished scanning sources
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1700] Loaded user IP repository 'c:/Users/chaos/Downloads/385---Audio-Project/reference/385_lab7_2/ip_repo'.
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'D:/Vivado/2022.2/data/ip'.
+open_project: Time (s): cpu = 00:00:08 ; elapsed = 00:00:16 . Memory (MB): peak = 414.871 ; gain = 107.059
+# if {[get_property TOP [get_filesets sources_1]] ne "voicelab_live_top"} {
+#     error "This project does not have the live audio top"
+# }
+# launch_runs synth_1 -jobs 2
+INFO: [Vivado 12-4149] The synthesis checkpoint for IP 'C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.srcs/sources_1/ip/hdmi_tx_0/hdmi_tx_0.xci' is already up-to-date
+INFO: [IP_Flow 19-6924] IPCACHE: Running cache check for IP inst: clk_wiz_0
+INFO: [Vivado 12-4149] The synthesis checkpoint for IP 'C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.srcs/sources_1/ip/hdmi_tx_0/hdmi_tx_0.xci' is already up-to-date
+INFO: [IP_Flow 19-6924] IPCACHE: Running cache check for IP inst: clk_wiz_0
+INFO: [IP_Flow 19-6930] IPCACHE: runCacheChecks() number of threads = 8
+INFO: [IP_Flow 19-6921] IPCACHE: Adding cache check func to thread queue for IP voicelab_bd_axi_uartlite_0_0
+INFO: [IP_Flow 19-6921] IPCACHE: Adding cache check func to thread queue for IP voicelab_bd_clk_wiz_1_0
+INFO: [IP_Flow 19-6921] IPCACHE: Adding cache check func to thread queue for IP voicelab_bd_dlmb_bram_if_cntlr_0
+INFO: [IP_Flow 19-6921] IPCACHE: Adding cache check func to thread queue for IP voicelab_bd_dlmb_v10_0
+INFO: [IP_Flow 19-6921] IPCACHE: Adding cache check func to thread queue for IP voicelab_bd_ilmb_bram_if_cntlr_0
+INFO: [IP_Flow 19-6921] IPCACHE: Adding cache check func to thread queue for IP voicelab_bd_ilmb_v10_0
+INFO: [IP_Flow 19-6921] IPCACHE: Adding cache check func to thread queue for IP voicelab_bd_lmb_bram_0
+INFO: [IP_Flow 19-6921] IPCACHE: Adding cache check func to thread queue for IP voicelab_bd_mdm_1_0
+INFO: [IP_Flow 19-6921] IPCACHE: Adding cache check func to thread queue for IP voicelab_bd_microblaze_0_0
+INFO: [IP_Flow 19-6921] IPCACHE: Adding cache check func to thread queue for IP voicelab_bd_microblaze_0_axi_intc_0
+INFO: [IP_Flow 19-6921] IPCACHE: Adding cache check func to thread queue for IP voicelab_bd_rst_clk_wiz_1_100M_0
+INFO: [IP_Flow 19-6921] IPCACHE: Adding cache check func to thread queue for IP voicelab_bd_xbar_0
+INFO: [IP_Flow 19-8020] IPCACHE: runCacheChecks() calling threadPool finishWork()
+INFO: [IP_Flow 19-6924] IPCACHE: Running cache check for IP inst: voicelab_bd_axi_uartlite_0_0
+INFO: [IP_Flow 19-6924] IPCACHE: Running cache check for IP inst: voicelab_bd_clk_wiz_1_0
+INFO: [IP_Flow 19-6924] IPCACHE: Running cache check for IP inst: voicelab_bd_dlmb_bram_if_cntlr_0
+INFO: [IP_Flow 19-6924] IPCACHE: Running cache check for IP inst: voicelab_bd_dlmb_v10_0
+INFO: [IP_Flow 19-6924] IPCACHE: Running cache check for IP inst: voicelab_bd_rst_clk_wiz_1_100M_0
+INFO: [IP_Flow 19-6924] IPCACHE: Running cache check for IP inst: voicelab_bd_xbar_0
+INFO: [IP_Flow 19-6924] IPCACHE: Running cache check for IP inst: voicelab_bd_ilmb_bram_if_cntlr_0
+INFO: [IP_Flow 19-6924] IPCACHE: Running cache check for IP inst: voicelab_bd_ilmb_v10_0
+INFO: [IP_Flow 19-6924] IPCACHE: Running cache check for IP inst: voicelab_bd_lmb_bram_0
+INFO: [IP_Flow 19-6924] IPCACHE: Running cache check for IP inst: voicelab_bd_mdm_1_0
+INFO: [IP_Flow 19-6924] IPCACHE: Running cache check for IP inst: voicelab_bd_microblaze_0_0
+INFO: [IP_Flow 19-6924] IPCACHE: Running cache check for IP inst: voicelab_bd_microblaze_0_axi_intc_0
+WARNING: [Vivado 12-7122] Auto Incremental Compile:: No reference checkpoint was found in run synth_1. Auto-incremental flow will not be run, the standard flow will be run instead.
+[Sun Dec  6 18:10:06 2026] Launched voicelab_bd_axi_uartlite_0_0_synth_1, voicelab_bd_voicelab_0_0_synth_1, voicelab_bd_dlmb_v10_0_synth_1, voicelab_bd_dlmb_bram_if_cntlr_0_synth_1, voicelab_bd_lmb_bram_0_synth_1, voicelab_bd_ilmb_bram_if_cntlr_0_synth_1, voicelab_bd_xbar_0_synth_1, voicelab_bd_microblaze_0_axi_intc_0_synth_1, voicelab_bd_clk_wiz_1_0_synth_1, voicelab_bd_rst_clk_wiz_1_100M_0_synth_1, voicelab_bd_mdm_1_0_synth_1, voicelab_bd_microblaze_0_0_synth_1, voicelab_bd_ilmb_v10_0_synth_1, clk_wiz_0_synth_1...
+Run output will be captured here:
+voicelab_bd_axi_uartlite_0_0_synth_1: C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/voicelab_bd_axi_uartlite_0_0_synth_1/runme.log
+voicelab_bd_voicelab_0_0_synth_1: C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/voicelab_bd_voicelab_0_0_synth_1/runme.log
+voicelab_bd_dlmb_v10_0_synth_1: C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/voicelab_bd_dlmb_v10_0_synth_1/runme.log
+voicelab_bd_dlmb_bram_if_cntlr_0_synth_1: C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/voicelab_bd_dlmb_bram_if_cntlr_0_synth_1/runme.log
+voicelab_bd_lmb_bram_0_synth_1: C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/voicelab_bd_lmb_bram_0_synth_1/runme.log
+voicelab_bd_ilmb_bram_if_cntlr_0_synth_1: C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/voicelab_bd_ilmb_bram_if_cntlr_0_synth_1/runme.log
+voicelab_bd_xbar_0_synth_1: C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/voicelab_bd_xbar_0_synth_1/runme.log
+voicelab_bd_microblaze_0_axi_intc_0_synth_1: C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/voicelab_bd_microblaze_0_axi_intc_0_synth_1/runme.log
+voicelab_bd_clk_wiz_1_0_synth_1: C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/voicelab_bd_clk_wiz_1_0_synth_1/runme.log
+voicelab_bd_rst_clk_wiz_1_100M_0_synth_1: C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/voicelab_bd_rst_clk_wiz_1_100M_0_synth_1/runme.log
+voicelab_bd_mdm_1_0_synth_1: C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/voicelab_bd_mdm_1_0_synth_1/runme.log
+voicelab_bd_microblaze_0_0_synth_1: C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/voicelab_bd_microblaze_0_0_synth_1/runme.log
+voicelab_bd_ilmb_v10_0_synth_1: C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/voicelab_bd_ilmb_v10_0_synth_1/runme.log
+clk_wiz_0_synth_1: C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/clk_wiz_0_synth_1/runme.log
+[Sun Dec  6 18:10:06 2026] Launched synth_1...
+Run output will be captured here: C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/synth_1/runme.log
+launch_runs: Time (s): cpu = 00:00:01 ; elapsed = 00:00:19 . Memory (MB): peak = 448.219 ; gain = 33.348
+# wait_on_run synth_1
+[Sun Dec  6 18:10:06 2026] Waiting for synth_1 to finish...
+
+
+*** Running vivado
+    with args -log voicelab_live_top.vds -m64 -product Vivado -mode batch -messageDb vivado.pb -notrace -source voicelab_live_top.tcl
+
+
+
+****** Vivado v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source voicelab_live_top.tcl -notrace
+create_project: Time (s): cpu = 00:00:04 ; elapsed = 00:00:11 . Memory (MB): peak = 371.078 ; gain = 76.340
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1700] Loaded user IP repository 'c:/Users/chaos/Downloads/385---Audio-Project/reference/385_lab7_2/ip_repo'.
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'D:/Vivado/2022.2/data/ip'.
+add_files: Time (s): cpu = 00:00:01 ; elapsed = 00:00:10 . Memory (MB): peak = 413.219 ; gain = 17.266
+Command: synth_design -top voicelab_live_top -part xc7s50csga324-1
+Starting synth_design
+Attempting to get a license for feature 'Synthesis' and/or device 'xc7s50'
+INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xc7s50'
+INFO: [Device 21-403] Loading part xc7s50csga324-1
+INFO: [Synth 8-7079] Multithreading enabled for synth_design using a maximum of 2 processes.
+INFO: [Synth 8-7078] Launching helper process for spawning children vivado processes
+INFO: [Synth 8-7075] Helper process launched with PID 18612
+INFO: [Synth 8-11241] undeclared symbol 'REGCCE', assumed default net type 'wire' [D:/Vivado/2022.2/data/verilog/src/unimacro/BRAM_SINGLE_MACRO.v:2170]
+---------------------------------------------------------------------------------
+Starting RTL Elaboration : Time (s): cpu = 00:00:06 ; elapsed = 00:00:10 . Memory (MB): peak = 1215.043 ; gain = 408.434
+---------------------------------------------------------------------------------
+INFO: [Synth 8-6157] synthesizing module 'voicelab_live_top' [C:/Users/chaos/Downloads/385---Audio-Project/rtl/voicelab_live_top.sv:4]
+INFO: [Synth 8-6157] synthesizing module 'voicelab_bd_wrapper' [C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/hdl/voicelab_bd_wrapper.v:12]
+INFO: [Synth 8-6157] synthesizing module 'voicelab_bd' [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/synth/voicelab_bd.v:802]
+INFO: [Synth 8-6157] synthesizing module 'voicelab_bd_axi_uartlite_0_0' [C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/synth_1/.Xil/Vivado-34708-DESKTOP-2G2PMTM/realtime/voicelab_bd_axi_uartlite_0_0_stub.v:5]
+INFO: [Synth 8-6155] done synthesizing module 'voicelab_bd_axi_uartlite_0_0' (0#1) [C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/synth_1/.Xil/Vivado-34708-DESKTOP-2G2PMTM/realtime/voicelab_bd_axi_uartlite_0_0_stub.v:5]
+INFO: [Synth 8-6157] synthesizing module 'voicelab_bd_clk_wiz_1_0' [C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/synth_1/.Xil/Vivado-34708-DESKTOP-2G2PMTM/realtime/voicelab_bd_clk_wiz_1_0_stub.v:5]
+INFO: [Synth 8-6155] done synthesizing module 'voicelab_bd_clk_wiz_1_0' (0#1) [C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/synth_1/.Xil/Vivado-34708-DESKTOP-2G2PMTM/realtime/voicelab_bd_clk_wiz_1_0_stub.v:5]
+INFO: [Synth 8-6157] synthesizing module 'voicelab_bd_mdm_1_0' [C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/synth_1/.Xil/Vivado-34708-DESKTOP-2G2PMTM/realtime/voicelab_bd_mdm_1_0_stub.v:5]
+INFO: [Synth 8-6155] done synthesizing module 'voicelab_bd_mdm_1_0' (0#1) [C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/synth_1/.Xil/Vivado-34708-DESKTOP-2G2PMTM/realtime/voicelab_bd_mdm_1_0_stub.v:5]
+INFO: [Synth 8-6157] synthesizing module 'voicelab_bd_microblaze_0_0' [C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/synth_1/.Xil/Vivado-34708-DESKTOP-2G2PMTM/realtime/voicelab_bd_microblaze_0_0_stub.v:5]
+INFO: [Synth 8-6155] done synthesizing module 'voicelab_bd_microblaze_0_0' (0#1) [C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/synth_1/.Xil/Vivado-34708-DESKTOP-2G2PMTM/realtime/voicelab_bd_microblaze_0_0_stub.v:5]
+INFO: [Synth 8-6157] synthesizing module 'voicelab_bd_microblaze_0_axi_intc_0' [C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/synth_1/.Xil/Vivado-34708-DESKTOP-2G2PMTM/realtime/voicelab_bd_microblaze_0_axi_intc_0_stub.v:5]
+INFO: [Synth 8-6155] done synthesizing module 'voicelab_bd_microblaze_0_axi_intc_0' (0#1) [C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/synth_1/.Xil/Vivado-34708-DESKTOP-2G2PMTM/realtime/voicelab_bd_microblaze_0_axi_intc_0_stub.v:5]
+INFO: [Synth 8-6157] synthesizing module 'voicelab_bd_microblaze_0_axi_periph_0' [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/synth/voicelab_bd.v:1281]
+INFO: [Synth 8-6157] synthesizing module 'm00_couplers_imp_1EI8L0C' [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/synth/voicelab_bd.v:12]
+INFO: [Synth 8-6155] done synthesizing module 'm00_couplers_imp_1EI8L0C' (0#1) [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/synth/voicelab_bd.v:12]
+INFO: [Synth 8-6157] synthesizing module 'm01_couplers_imp_BM74QQ' [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/synth/voicelab_bd.v:144]
+INFO: [Synth 8-6155] done synthesizing module 'm01_couplers_imp_BM74QQ' (0#1) [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/synth/voicelab_bd.v:144]
+INFO: [Synth 8-6157] synthesizing module 'm02_couplers_imp_MYP9NL' [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/synth/voicelab_bd.v:276]
+INFO: [Synth 8-6155] done synthesizing module 'm02_couplers_imp_MYP9NL' (0#1) [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/synth/voicelab_bd.v:276]
+INFO: [Synth 8-6157] synthesizing module 's00_couplers_imp_OZ8Y18' [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/synth/voicelab_bd.v:656]
+INFO: [Synth 8-6155] done synthesizing module 's00_couplers_imp_OZ8Y18' (0#1) [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/synth/voicelab_bd.v:656]
+INFO: [Synth 8-6157] synthesizing module 'voicelab_bd_xbar_0' [C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/synth_1/.Xil/Vivado-34708-DESKTOP-2G2PMTM/realtime/voicelab_bd_xbar_0_stub.v:5]
+INFO: [Synth 8-6155] done synthesizing module 'voicelab_bd_xbar_0' (0#1) [C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/synth_1/.Xil/Vivado-34708-DESKTOP-2G2PMTM/realtime/voicelab_bd_xbar_0_stub.v:5]
+INFO: [Synth 8-6155] done synthesizing module 'voicelab_bd_microblaze_0_axi_periph_0' (0#1) [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/synth/voicelab_bd.v:1281]
+INFO: [Synth 8-6157] synthesizing module 'microblaze_0_local_memory_imp_O4226L' [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/synth/voicelab_bd.v:422]
+INFO: [Synth 8-6157] synthesizing module 'voicelab_bd_dlmb_bram_if_cntlr_0' [C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/synth_1/.Xil/Vivado-34708-DESKTOP-2G2PMTM/realtime/voicelab_bd_dlmb_bram_if_cntlr_0_stub.v:5]
+INFO: [Synth 8-6155] done synthesizing module 'voicelab_bd_dlmb_bram_if_cntlr_0' (0#1) [C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/synth_1/.Xil/Vivado-34708-DESKTOP-2G2PMTM/realtime/voicelab_bd_dlmb_bram_if_cntlr_0_stub.v:5]
+INFO: [Synth 8-6157] synthesizing module 'voicelab_bd_dlmb_v10_0' [C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/synth_1/.Xil/Vivado-34708-DESKTOP-2G2PMTM/realtime/voicelab_bd_dlmb_v10_0_stub.v:5]
+INFO: [Synth 8-6155] done synthesizing module 'voicelab_bd_dlmb_v10_0' (0#1) [C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/synth_1/.Xil/Vivado-34708-DESKTOP-2G2PMTM/realtime/voicelab_bd_dlmb_v10_0_stub.v:5]
+WARNING: [Synth 8-7071] port 'LMB_Rst' of module 'voicelab_bd_dlmb_v10_0' is unconnected for instance 'dlmb_v10' [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/synth/voicelab_bd.v:568]
+WARNING: [Synth 8-7023] instance 'dlmb_v10' of module 'voicelab_bd_dlmb_v10_0' has 25 connections declared, but only 24 given [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/synth/voicelab_bd.v:568]
+INFO: [Synth 8-6157] synthesizing module 'voicelab_bd_ilmb_bram_if_cntlr_0' [C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/synth_1/.Xil/Vivado-34708-DESKTOP-2G2PMTM/realtime/voicelab_bd_ilmb_bram_if_cntlr_0_stub.v:5]
+INFO: [Synth 8-6155] done synthesizing module 'voicelab_bd_ilmb_bram_if_cntlr_0' (0#1) [C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/synth_1/.Xil/Vivado-34708-DESKTOP-2G2PMTM/realtime/voicelab_bd_ilmb_bram_if_cntlr_0_stub.v:5]
+INFO: [Synth 8-6157] synthesizing module 'voicelab_bd_ilmb_v10_0' [C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/synth_1/.Xil/Vivado-34708-DESKTOP-2G2PMTM/realtime/voicelab_bd_ilmb_v10_0_stub.v:5]
+INFO: [Synth 8-6155] done synthesizing module 'voicelab_bd_ilmb_v10_0' (0#1) [C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/synth_1/.Xil/Vivado-34708-DESKTOP-2G2PMTM/realtime/voicelab_bd_ilmb_v10_0_stub.v:5]
+WARNING: [Synth 8-7071] port 'LMB_Rst' of module 'voicelab_bd_ilmb_v10_0' is unconnected for instance 'ilmb_v10' [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/synth/voicelab_bd.v:614]
+WARNING: [Synth 8-7023] instance 'ilmb_v10' of module 'voicelab_bd_ilmb_v10_0' has 25 connections declared, but only 24 given [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/synth/voicelab_bd.v:614]
+INFO: [Synth 8-6157] synthesizing module 'voicelab_bd_lmb_bram_0' [C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/synth_1/.Xil/Vivado-34708-DESKTOP-2G2PMTM/realtime/voicelab_bd_lmb_bram_0_stub.v:5]
+INFO: [Synth 8-6155] done synthesizing module 'voicelab_bd_lmb_bram_0' (0#1) [C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/synth_1/.Xil/Vivado-34708-DESKTOP-2G2PMTM/realtime/voicelab_bd_lmb_bram_0_stub.v:5]
+WARNING: [Synth 8-7071] port 'rsta_busy' of module 'voicelab_bd_lmb_bram_0' is unconnected for instance 'lmb_bram' [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/synth/voicelab_bd.v:639]
+WARNING: [Synth 8-7071] port 'rstb_busy' of module 'voicelab_bd_lmb_bram_0' is unconnected for instance 'lmb_bram' [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/synth/voicelab_bd.v:639]
+WARNING: [Synth 8-7023] instance 'lmb_bram' of module 'voicelab_bd_lmb_bram_0' has 16 connections declared, but only 14 given [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/synth/voicelab_bd.v:639]
+INFO: [Synth 8-6155] done synthesizing module 'microblaze_0_local_memory_imp_O4226L' (0#1) [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/synth/voicelab_bd.v:422]
+INFO: [Synth 8-6157] synthesizing module 'voicelab_bd_rst_clk_wiz_1_100M_0' [C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/synth_1/.Xil/Vivado-34708-DESKTOP-2G2PMTM/realtime/voicelab_bd_rst_clk_wiz_1_100M_0_stub.v:5]
+INFO: [Synth 8-6155] done synthesizing module 'voicelab_bd_rst_clk_wiz_1_100M_0' (0#1) [C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/synth_1/.Xil/Vivado-34708-DESKTOP-2G2PMTM/realtime/voicelab_bd_rst_clk_wiz_1_100M_0_stub.v:5]
+WARNING: [Synth 8-7071] port 'peripheral_reset' of module 'voicelab_bd_rst_clk_wiz_1_100M_0' is unconnected for instance 'rst_clk_wiz_1_100M' [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/synth/voicelab_bd.v:1231]
+WARNING: [Synth 8-7071] port 'interconnect_aresetn' of module 'voicelab_bd_rst_clk_wiz_1_100M_0' is unconnected for instance 'rst_clk_wiz_1_100M' [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/synth/voicelab_bd.v:1231]
+WARNING: [Synth 8-7023] instance 'rst_clk_wiz_1_100M' of module 'voicelab_bd_rst_clk_wiz_1_100M_0' has 10 connections declared, but only 8 given [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/synth/voicelab_bd.v:1231]
+INFO: [Synth 8-6157] synthesizing module 'voicelab_bd_voicelab_0_0' [C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/synth_1/.Xil/Vivado-34708-DESKTOP-2G2PMTM/realtime/voicelab_bd_voicelab_0_0_stub.v:5]
+INFO: [Synth 8-6155] done synthesizing module 'voicelab_bd_voicelab_0_0' (0#1) [C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/synth_1/.Xil/Vivado-34708-DESKTOP-2G2PMTM/realtime/voicelab_bd_voicelab_0_0_stub.v:5]
+INFO: [Synth 8-6155] done synthesizing module 'voicelab_bd' (0#1) [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/synth/voicelab_bd.v:802]
+INFO: [Synth 8-6155] done synthesizing module 'voicelab_bd_wrapper' (0#1) [C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/hdl/voicelab_bd_wrapper.v:12]
+INFO: [Synth 8-6157] synthesizing module 'audio_pipeline' [C:/Users/chaos/Downloads/385---Audio-Project/rtl/audio_pipeline.sv:9]
+INFO: [Synth 8-6157] synthesizing module 'pdm_capture' [C:/Users/chaos/Downloads/385---Audio-Project/rtl/pdm_capture.sv:7]
+	Parameter HALF_PERIOD_CYCLES bound to: 32'sb00000000000000000000000000011001 
+	Parameter STARTUP_BITS bound to: 32'sb00000000000000001001110001000000 
+INFO: [Synth 8-6155] done synthesizing module 'pdm_capture' (0#1) [C:/Users/chaos/Downloads/385---Audio-Project/rtl/pdm_capture.sv:7]
+INFO: [Synth 8-6157] synthesizing module 'pdm_decimator' [C:/Users/chaos/Downloads/385---Audio-Project/rtl/pdm_decimator.sv:7]
+	Parameter DATA_W bound to: 32'sb00000000000000000000000000010000 
+	Parameter BITS_PER_SAMPLE bound to: 32'sb00000000000000000000000001111101 
+INFO: [Synth 8-6155] done synthesizing module 'pdm_decimator' (0#1) [C:/Users/chaos/Downloads/385---Audio-Project/rtl/pdm_decimator.sv:7]
+INFO: [Synth 8-6157] synthesizing module 'fir_top' [C:/Users/chaos/Downloads/385---Audio-Project/rtl/fir_top.sv:8]
+	Parameter NUM_TAPS bound to: 32'sb00000000000000000000000000010000 
+	Parameter NUM_PE bound to: 32'sb00000000000000000000000000000100 
+	Parameter DATA_W bound to: 32'sb00000000000000000000000000010000 
+	Parameter COEFF_W bound to: 32'sb00000000000000000000000000010000 
+	Parameter COEFF_FRAC bound to: 32'sb00000000000000000000000000001111 
+	Parameter RESET_COEFF bound to: 16'sb0000100000000000 
+INFO: [Synth 8-6157] synthesizing module 'fir_history' [C:/Users/chaos/Downloads/385---Audio-Project/rtl/fir_history.sv:25]
+	Parameter NUM_TAPS bound to: 32'sb00000000000000000000000000010000 
+	Parameter DATA_W bound to: 32'sb00000000000000000000000000010000 
+INFO: [Synth 8-6155] done synthesizing module 'fir_history' (0#1) [C:/Users/chaos/Downloads/385---Audio-Project/rtl/fir_history.sv:25]
+INFO: [Synth 8-6157] synthesizing module 'fir_coefficients' [C:/Users/chaos/Downloads/385---Audio-Project/rtl/fir_coefficients.sv:26]
+	Parameter NUM_TAPS bound to: 32'sb00000000000000000000000000010000 
+	Parameter COEFF_W bound to: 32'sb00000000000000000000000000010000 
+	Parameter RESET_COEFF bound to: 16'sb0000100000000000 
+INFO: [Synth 8-6155] done synthesizing module 'fir_coefficients' (0#1) [C:/Users/chaos/Downloads/385---Audio-Project/rtl/fir_coefficients.sv:26]
+INFO: [Synth 8-6157] synthesizing module 'fir_controller' [C:/Users/chaos/Downloads/385---Audio-Project/rtl/fir_controller.sv:38]
+	Parameter NUM_TAPS bound to: 32'sb00000000000000000000000000010000 
+	Parameter NUM_PE bound to: 32'sb00000000000000000000000000000100 
+	Parameter DATA_W bound to: 32'sb00000000000000000000000000010000 
+	Parameter COEFF_W bound to: 32'sb00000000000000000000000000010000 
+	Parameter COEFF_FRAC bound to: 32'sb00000000000000000000000000001111 
+	Parameter ACC_W bound to: 32'sb00000000000000000000000000100100 
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [C:/Users/chaos/Downloads/385---Audio-Project/rtl/fir_controller.sv:112]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [C:/Users/chaos/Downloads/385---Audio-Project/rtl/fir_controller.sv:147]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [C:/Users/chaos/Downloads/385---Audio-Project/rtl/fir_controller.sv:188]
+INFO: [Synth 8-6155] done synthesizing module 'fir_controller' (0#1) [C:/Users/chaos/Downloads/385---Audio-Project/rtl/fir_controller.sv:38]
+INFO: [Synth 8-6157] synthesizing module 'systolic_array' [C:/Users/chaos/Downloads/385---Audio-Project/rtl/systolic_array.sv:23]
+	Parameter NUM_PE bound to: 32'sb00000000000000000000000000000100 
+	Parameter DATA_W bound to: 32'sb00000000000000000000000000010000 
+	Parameter COEFF_W bound to: 32'sb00000000000000000000000000010000 
+	Parameter ACC_W bound to: 32'sb00000000000000000000000000100100 
+INFO: [Synth 8-6157] synthesizing module 'fir_pe' [C:/Users/chaos/Downloads/385---Audio-Project/rtl/fir_pe.sv:24]
+	Parameter DATA_W bound to: 32'sb00000000000000000000000000010000 
+	Parameter COEFF_W bound to: 32'sb00000000000000000000000000010000 
+	Parameter ACC_W bound to: 32'sb00000000000000000000000000100100 
+INFO: [Synth 8-6155] done synthesizing module 'fir_pe' (0#1) [C:/Users/chaos/Downloads/385---Audio-Project/rtl/fir_pe.sv:24]
+INFO: [Synth 8-6155] done synthesizing module 'systolic_array' (0#1) [C:/Users/chaos/Downloads/385---Audio-Project/rtl/systolic_array.sv:23]
+INFO: [Synth 8-6155] done synthesizing module 'fir_top' (0#1) [C:/Users/chaos/Downloads/385---Audio-Project/rtl/fir_top.sv:8]
+INFO: [Synth 8-6157] synthesizing module 'audio_pwm' [C:/Users/chaos/Downloads/385---Audio-Project/rtl/audio_pwm.sv:7]
+	Parameter DATA_W bound to: 32'sb00000000000000000000000000010000 
+	Parameter PWM_W bound to: 32'sb00000000000000000000000000001010 
+INFO: [Synth 8-6155] done synthesizing module 'audio_pwm' (0#1) [C:/Users/chaos/Downloads/385---Audio-Project/rtl/audio_pwm.sv:7]
+INFO: [Synth 8-6155] done synthesizing module 'audio_pipeline' (0#1) [C:/Users/chaos/Downloads/385---Audio-Project/rtl/audio_pipeline.sv:9]
+INFO: [Synth 8-6155] done synthesizing module 'voicelab_live_top' (0#1) [C:/Users/chaos/Downloads/385---Audio-Project/rtl/voicelab_live_top.sv:4]
+WARNING: [Synth 8-7129] Port M_ACLK in module s00_couplers_imp_OZ8Y18 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port M_ARESETN in module s00_couplers_imp_OZ8Y18 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port S_ACLK in module s00_couplers_imp_OZ8Y18 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port S_ARESETN in module s00_couplers_imp_OZ8Y18 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port M_ACLK in module m02_couplers_imp_MYP9NL is either unconnected or has no load
+WARNING: [Synth 8-7129] Port M_ARESETN in module m02_couplers_imp_MYP9NL is either unconnected or has no load
+WARNING: [Synth 8-7129] Port S_ACLK in module m02_couplers_imp_MYP9NL is either unconnected or has no load
+WARNING: [Synth 8-7129] Port S_ARESETN in module m02_couplers_imp_MYP9NL is either unconnected or has no load
+WARNING: [Synth 8-7129] Port M_ACLK in module m01_couplers_imp_BM74QQ is either unconnected or has no load
+WARNING: [Synth 8-7129] Port M_ARESETN in module m01_couplers_imp_BM74QQ is either unconnected or has no load
+WARNING: [Synth 8-7129] Port S_ACLK in module m01_couplers_imp_BM74QQ is either unconnected or has no load
+WARNING: [Synth 8-7129] Port S_ARESETN in module m01_couplers_imp_BM74QQ is either unconnected or has no load
+WARNING: [Synth 8-7129] Port M_ACLK in module m00_couplers_imp_1EI8L0C is either unconnected or has no load
+WARNING: [Synth 8-7129] Port M_ARESETN in module m00_couplers_imp_1EI8L0C is either unconnected or has no load
+WARNING: [Synth 8-7129] Port S_ACLK in module m00_couplers_imp_1EI8L0C is either unconnected or has no load
+WARNING: [Synth 8-7129] Port S_ARESETN in module m00_couplers_imp_1EI8L0C is either unconnected or has no load
+WARNING: [Synth 8-7129] Port M00_ACLK in module voicelab_bd_microblaze_0_axi_periph_0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port M00_ARESETN in module voicelab_bd_microblaze_0_axi_periph_0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port M01_ACLK in module voicelab_bd_microblaze_0_axi_periph_0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port M01_ARESETN in module voicelab_bd_microblaze_0_axi_periph_0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port M02_ACLK in module voicelab_bd_microblaze_0_axi_periph_0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port M02_ARESETN in module voicelab_bd_microblaze_0_axi_periph_0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port S00_ACLK in module voicelab_bd_microblaze_0_axi_periph_0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port S00_ARESETN in module voicelab_bd_microblaze_0_axi_periph_0 is either unconnected or has no load
+---------------------------------------------------------------------------------
+Finished RTL Elaboration : Time (s): cpu = 00:00:08 ; elapsed = 00:00:14 . Memory (MB): peak = 1317.203 ; gain = 510.594
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:08 ; elapsed = 00:00:14 . Memory (MB): peak = 1317.203 ; gain = 510.594
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:08 ; elapsed = 00:00:14 . Memory (MB): peak = 1317.203 ; gain = 510.594
+---------------------------------------------------------------------------------
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.111 . Memory (MB): peak = 1317.203 ; gain = 0.000
+INFO: [Project 1-570] Preparing netlist for logic optimization
+
+Processing XDC Constraints
+Initializing timing engine
+Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_microblaze_0_0/voicelab_bd_microblaze_0_0/voicelab_bd_microblaze_0_0_in_context.xdc] for cell 'system_i/voicelab_bd_i/microblaze_0'
+Finished Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_microblaze_0_0/voicelab_bd_microblaze_0_0/voicelab_bd_microblaze_0_0_in_context.xdc] for cell 'system_i/voicelab_bd_i/microblaze_0'
+Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_dlmb_v10_0/voicelab_bd_dlmb_v10_0/voicelab_bd_dlmb_v10_0_in_context.xdc] for cell 'system_i/voicelab_bd_i/microblaze_0_local_memory/dlmb_v10'
+Finished Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_dlmb_v10_0/voicelab_bd_dlmb_v10_0/voicelab_bd_dlmb_v10_0_in_context.xdc] for cell 'system_i/voicelab_bd_i/microblaze_0_local_memory/dlmb_v10'
+Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_ilmb_v10_0/voicelab_bd_ilmb_v10_0/voicelab_bd_dlmb_v10_0_in_context.xdc] for cell 'system_i/voicelab_bd_i/microblaze_0_local_memory/ilmb_v10'
+Finished Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_ilmb_v10_0/voicelab_bd_ilmb_v10_0/voicelab_bd_dlmb_v10_0_in_context.xdc] for cell 'system_i/voicelab_bd_i/microblaze_0_local_memory/ilmb_v10'
+Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_dlmb_bram_if_cntlr_0/voicelab_bd_dlmb_bram_if_cntlr_0/voicelab_bd_dlmb_bram_if_cntlr_0_in_context.xdc] for cell 'system_i/voicelab_bd_i/microblaze_0_local_memory/dlmb_bram_if_cntlr'
+Finished Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_dlmb_bram_if_cntlr_0/voicelab_bd_dlmb_bram_if_cntlr_0/voicelab_bd_dlmb_bram_if_cntlr_0_in_context.xdc] for cell 'system_i/voicelab_bd_i/microblaze_0_local_memory/dlmb_bram_if_cntlr'
+Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_ilmb_bram_if_cntlr_0/voicelab_bd_ilmb_bram_if_cntlr_0/voicelab_bd_ilmb_bram_if_cntlr_0_in_context.xdc] for cell 'system_i/voicelab_bd_i/microblaze_0_local_memory/ilmb_bram_if_cntlr'
+Finished Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_ilmb_bram_if_cntlr_0/voicelab_bd_ilmb_bram_if_cntlr_0/voicelab_bd_ilmb_bram_if_cntlr_0_in_context.xdc] for cell 'system_i/voicelab_bd_i/microblaze_0_local_memory/ilmb_bram_if_cntlr'
+Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_lmb_bram_0/voicelab_bd_lmb_bram_0/voicelab_bd_lmb_bram_0_in_context.xdc] for cell 'system_i/voicelab_bd_i/microblaze_0_local_memory/lmb_bram'
+Finished Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_lmb_bram_0/voicelab_bd_lmb_bram_0/voicelab_bd_lmb_bram_0_in_context.xdc] for cell 'system_i/voicelab_bd_i/microblaze_0_local_memory/lmb_bram'
+Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_xbar_0/voicelab_bd_xbar_0/voicelab_bd_xbar_0_in_context.xdc] for cell 'system_i/voicelab_bd_i/microblaze_0_axi_periph/xbar'
+Finished Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_xbar_0/voicelab_bd_xbar_0/voicelab_bd_xbar_0_in_context.xdc] for cell 'system_i/voicelab_bd_i/microblaze_0_axi_periph/xbar'
+Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_microblaze_0_axi_intc_0/voicelab_bd_microblaze_0_axi_intc_0/voicelab_bd_microblaze_0_axi_intc_0_in_context.xdc] for cell 'system_i/voicelab_bd_i/microblaze_0_axi_intc'
+Finished Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_microblaze_0_axi_intc_0/voicelab_bd_microblaze_0_axi_intc_0/voicelab_bd_microblaze_0_axi_intc_0_in_context.xdc] for cell 'system_i/voicelab_bd_i/microblaze_0_axi_intc'
+Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_mdm_1_0/voicelab_bd_mdm_1_0/voicelab_bd_mdm_1_0_in_context.xdc] for cell 'system_i/voicelab_bd_i/mdm_1'
+Finished Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_mdm_1_0/voicelab_bd_mdm_1_0/voicelab_bd_mdm_1_0_in_context.xdc] for cell 'system_i/voicelab_bd_i/mdm_1'
+Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_clk_wiz_1_0/voicelab_bd_clk_wiz_1_0/voicelab_bd_clk_wiz_1_0_in_context.xdc] for cell 'system_i/voicelab_bd_i/clk_wiz_1'
+Finished Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_clk_wiz_1_0/voicelab_bd_clk_wiz_1_0/voicelab_bd_clk_wiz_1_0_in_context.xdc] for cell 'system_i/voicelab_bd_i/clk_wiz_1'
+Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_rst_clk_wiz_1_100M_0/voicelab_bd_rst_clk_wiz_1_100M_0/voicelab_bd_rst_clk_wiz_1_100M_0_in_context.xdc] for cell 'system_i/voicelab_bd_i/rst_clk_wiz_1_100M'
+Finished Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_rst_clk_wiz_1_100M_0/voicelab_bd_rst_clk_wiz_1_100M_0/voicelab_bd_rst_clk_wiz_1_100M_0_in_context.xdc] for cell 'system_i/voicelab_bd_i/rst_clk_wiz_1_100M'
+Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_axi_uartlite_0_0/voicelab_bd_axi_uartlite_0_0/voicelab_bd_axi_uartlite_0_0_in_context.xdc] for cell 'system_i/voicelab_bd_i/axi_uartlite_0'
+Finished Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_axi_uartlite_0_0/voicelab_bd_axi_uartlite_0_0/voicelab_bd_axi_uartlite_0_0_in_context.xdc] for cell 'system_i/voicelab_bd_i/axi_uartlite_0'
+Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0_in_context.xdc] for cell 'system_i/voicelab_bd_i/voicelab_0'
+Finished Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0_in_context.xdc] for cell 'system_i/voicelab_bd_i/voicelab_0'
+Parsing XDC File [C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/synth_1/dont_touch.xdc]
+Finished Parsing XDC File [C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/synth_1/dont_touch.xdc]
+Completed Processing XDC Constraints
+
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1426.344 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+No Unisim elements were transformed.
+
+Constraint Validation Runtime : Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.032 . Memory (MB): peak = 1426.344 ; gain = 0.000
+WARNING: [Timing 38-316] Clock period '20.000' specified during out-of-context synthesis of instance 'system_i/voicelab_bd_i/microblaze_0_local_memory/lmb_bram' at clock pin 'clka' is different from the actual clock period '10.000', this can lead to different synthesis results.
+INFO: [Synth 8-11241] undeclared symbol 'REGCCE', assumed default net type 'wire' [D:/Vivado/2022.2/data/verilog/src/unimacro/BRAM_SINGLE_MACRO.v:2170]
+---------------------------------------------------------------------------------
+Finished Constraint Validation : Time (s): cpu = 00:00:15 ; elapsed = 00:00:29 . Memory (MB): peak = 1426.371 ; gain = 619.762
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Loading Part and Timing Information
+---------------------------------------------------------------------------------
+Loading part: xc7s50csga324-1
+---------------------------------------------------------------------------------
+Finished Loading Part and Timing Information : Time (s): cpu = 00:00:15 ; elapsed = 00:00:29 . Memory (MB): peak = 1426.371 ; gain = 619.762
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying 'set_property' XDC Constraints
+---------------------------------------------------------------------------------
+Applied set_property IO_BUFFER_TYPE = NONE for Clk. (constraint file  c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_clk_wiz_1_0/voicelab_bd_clk_wiz_1_0/voicelab_bd_clk_wiz_1_0_in_context.xdc, line 3).
+Applied set_property CLOCK_BUFFER_TYPE = NONE for Clk. (constraint file  c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_clk_wiz_1_0/voicelab_bd_clk_wiz_1_0/voicelab_bd_clk_wiz_1_0_in_context.xdc, line 4).
+Applied set_property IO_BUFFER_TYPE = NONE for hdmi_tmds_clk_n. (constraint file  c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0_in_context.xdc, line 3).
+Applied set_property CLOCK_BUFFER_TYPE = NONE for hdmi_tmds_clk_n. (constraint file  c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0_in_context.xdc, line 4).
+Applied set_property IO_BUFFER_TYPE = NONE for hdmi_tmds_clk_p. (constraint file  c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0_in_context.xdc, line 5).
+Applied set_property CLOCK_BUFFER_TYPE = NONE for hdmi_tmds_clk_p. (constraint file  c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0_in_context.xdc, line 6).
+Applied set_property IO_BUFFER_TYPE = NONE for hdmi_tmds_data_n[0]. (constraint file  c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0_in_context.xdc, line 7).
+Applied set_property CLOCK_BUFFER_TYPE = NONE for hdmi_tmds_data_n[0]. (constraint file  c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0_in_context.xdc, line 8).
+Applied set_property IO_BUFFER_TYPE = NONE for hdmi_tmds_data_n[1]. (constraint file  c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0_in_context.xdc, line 9).
+Applied set_property CLOCK_BUFFER_TYPE = NONE for hdmi_tmds_data_n[1]. (constraint file  c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0_in_context.xdc, line 10).
+Applied set_property IO_BUFFER_TYPE = NONE for hdmi_tmds_data_n[2]. (constraint file  c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0_in_context.xdc, line 11).
+Applied set_property CLOCK_BUFFER_TYPE = NONE for hdmi_tmds_data_n[2]. (constraint file  c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0_in_context.xdc, line 12).
+Applied set_property IO_BUFFER_TYPE = NONE for hdmi_tmds_data_p[0]. (constraint file  c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0_in_context.xdc, line 13).
+Applied set_property CLOCK_BUFFER_TYPE = NONE for hdmi_tmds_data_p[0]. (constraint file  c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0_in_context.xdc, line 14).
+Applied set_property IO_BUFFER_TYPE = NONE for hdmi_tmds_data_p[1]. (constraint file  c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0_in_context.xdc, line 15).
+Applied set_property CLOCK_BUFFER_TYPE = NONE for hdmi_tmds_data_p[1]. (constraint file  c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0_in_context.xdc, line 16).
+Applied set_property IO_BUFFER_TYPE = NONE for hdmi_tmds_data_p[2]. (constraint file  c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0_in_context.xdc, line 17).
+Applied set_property CLOCK_BUFFER_TYPE = NONE for hdmi_tmds_data_p[2]. (constraint file  c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0_in_context.xdc, line 18).
+Applied set_property KEEP_HIERARCHY = SOFT for system_i/voicelab_bd_i. (constraint file  auto generated constraint).
+Applied set_property KEEP_HIERARCHY = SOFT for system_i/voicelab_bd_i/microblaze_0. (constraint file  auto generated constraint).
+Applied set_property KEEP_HIERARCHY = SOFT for system_i/voicelab_bd_i/microblaze_0_local_memory/dlmb_v10. (constraint file  auto generated constraint).
+Applied set_property KEEP_HIERARCHY = SOFT for system_i/voicelab_bd_i/microblaze_0_local_memory/ilmb_v10. (constraint file  auto generated constraint).
+Applied set_property KEEP_HIERARCHY = SOFT for system_i/voicelab_bd_i/microblaze_0_local_memory/dlmb_bram_if_cntlr. (constraint file  auto generated constraint).
+Applied set_property KEEP_HIERARCHY = SOFT for system_i/voicelab_bd_i/microblaze_0_local_memory/ilmb_bram_if_cntlr. (constraint file  auto generated constraint).
+Applied set_property KEEP_HIERARCHY = SOFT for system_i/voicelab_bd_i/microblaze_0_local_memory/lmb_bram. (constraint file  auto generated constraint).
+Applied set_property KEEP_HIERARCHY = SOFT for system_i/voicelab_bd_i/microblaze_0_axi_periph/xbar. (constraint file  auto generated constraint).
+Applied set_property KEEP_HIERARCHY = SOFT for system_i/voicelab_bd_i/microblaze_0_axi_periph. (constraint file  auto generated constraint).
+Applied set_property KEEP_HIERARCHY = SOFT for system_i/voicelab_bd_i/microblaze_0_axi_intc. (constraint file  auto generated constraint).
+Applied set_property KEEP_HIERARCHY = SOFT for system_i/voicelab_bd_i/mdm_1. (constraint file  auto generated constraint).
+Applied set_property KEEP_HIERARCHY = SOFT for system_i/voicelab_bd_i/clk_wiz_1. (constraint file  auto generated constraint).
+Applied set_property KEEP_HIERARCHY = SOFT for system_i/voicelab_bd_i/rst_clk_wiz_1_100M. (constraint file  auto generated constraint).
+Applied set_property KEEP_HIERARCHY = SOFT for system_i/voicelab_bd_i/axi_uartlite_0. (constraint file  auto generated constraint).
+Applied set_property KEEP_HIERARCHY = SOFT for system_i/voicelab_bd_i/voicelab_0. (constraint file  auto generated constraint).
+---------------------------------------------------------------------------------
+Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:16 ; elapsed = 00:00:29 . Memory (MB): peak = 1426.371 ; gain = 619.762
+---------------------------------------------------------------------------------
+INFO: [Synth 8-802] inferred FSM for state register 'state_reg' in module 'fir_controller'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+                    IDLE |                              000 |                              000
+                    LOAD |                              001 |                              001
+                   START |                              010 |                              010
+               WAIT_DONE |                              011 |                              011
+                  FINISH |                              100 |                              100
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'state_reg' using encoding 'sequential' in module 'fir_controller'
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:16 ; elapsed = 00:00:30 . Memory (MB): peak = 1426.371 ; gain = 619.762
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start RTL Component Statistics 
+---------------------------------------------------------------------------------
+Detailed RTL Component Info : 
++---Adders : 
+	   2 Input   10 Bit       Adders := 2     
+	   2 Input    7 Bit       Adders := 3     
+	   2 Input    5 Bit       Adders := 1     
+	   2 Input    2 Bit       Adders := 1     
++---XORs : 
+	   2 Input     16 Bit         XORs := 1     
++---Registers : 
+	               36 Bit    Registers := 5     
+	               16 Bit    Registers := 44    
+	               10 Bit    Registers := 3     
+	                9 Bit    Registers := 1     
+	                8 Bit    Registers := 1     
+	                7 Bit    Registers := 2     
+	                5 Bit    Registers := 1     
+	                2 Bit    Registers := 1     
+	                1 Bit    Registers := 17    
++---ROMs : 
+	                    ROMs := 1     
++---Muxes : 
+	   5 Input   36 Bit        Muxes := 1     
+	   2 Input   16 Bit        Muxes := 3     
+	   5 Input    3 Bit        Muxes := 1     
+	   2 Input    3 Bit        Muxes := 1     
+	   5 Input    2 Bit        Muxes := 1     
+	   2 Input    1 Bit        Muxes := 26    
+	   3 Input    1 Bit        Muxes := 3     
+	   5 Input    1 Bit        Muxes := 6     
+---------------------------------------------------------------------------------
+Finished RTL Component Statistics 
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Part Resource Summary
+---------------------------------------------------------------------------------
+Part Resources:
+DSPs: 120 (col length:60)
+BRAMs: 150 (col length: RAMB18 60 RAMB36 30)
+---------------------------------------------------------------------------------
+Finished Part Resource Summary
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Cross Boundary and Area Optimization
+---------------------------------------------------------------------------------
+WARNING: [Synth 8-7080] Parallel synthesis criteria is not met
+DSP Report: Generating DSP audio_i/fir/mac_array/gen_PE[0].PE/psum_out_reg, operation Mode is: (C'+A2*B2)'.
+DSP Report: register audio_i/fir/controller/array_coefficients_reg[0] is absorbed into DSP audio_i/fir/mac_array/gen_PE[0].PE/psum_out_reg.
+DSP Report: register audio_i/fir/controller/array_samples_reg[0] is absorbed into DSP audio_i/fir/mac_array/gen_PE[0].PE/psum_out_reg.
+DSP Report: register audio_i/fir/controller/running_sum_reg is absorbed into DSP audio_i/fir/mac_array/gen_PE[0].PE/psum_out_reg.
+DSP Report: register audio_i/fir/mac_array/gen_PE[0].PE/psum_out_reg is absorbed into DSP audio_i/fir/mac_array/gen_PE[0].PE/psum_out_reg.
+DSP Report: operator audio_i/fir/mac_array/gen_PE[0].PE/psum_out0 is absorbed into DSP audio_i/fir/mac_array/gen_PE[0].PE/psum_out_reg.
+DSP Report: operator audio_i/fir/mac_array/gen_PE[0].PE/product is absorbed into DSP audio_i/fir/mac_array/gen_PE[0].PE/psum_out_reg.
+DSP Report: Generating DSP audio_i/fir/mac_array/gen_PE[1].PE/psum_out_reg, operation Mode is: (PCIN+A2*B2)'.
+DSP Report: register audio_i/fir/controller/array_coefficients_reg[1] is absorbed into DSP audio_i/fir/mac_array/gen_PE[1].PE/psum_out_reg.
+DSP Report: register audio_i/fir/controller/array_samples_reg[1] is absorbed into DSP audio_i/fir/mac_array/gen_PE[1].PE/psum_out_reg.
+DSP Report: register audio_i/fir/mac_array/gen_PE[1].PE/psum_out_reg is absorbed into DSP audio_i/fir/mac_array/gen_PE[1].PE/psum_out_reg.
+DSP Report: operator audio_i/fir/mac_array/gen_PE[1].PE/psum_out0 is absorbed into DSP audio_i/fir/mac_array/gen_PE[1].PE/psum_out_reg.
+DSP Report: operator audio_i/fir/mac_array/gen_PE[1].PE/product is absorbed into DSP audio_i/fir/mac_array/gen_PE[1].PE/psum_out_reg.
+DSP Report: Generating DSP audio_i/fir/mac_array/gen_PE[2].PE/psum_out_reg, operation Mode is: (PCIN+A2*B2)'.
+DSP Report: register audio_i/fir/controller/array_coefficients_reg[2] is absorbed into DSP audio_i/fir/mac_array/gen_PE[2].PE/psum_out_reg.
+DSP Report: register audio_i/fir/controller/array_samples_reg[2] is absorbed into DSP audio_i/fir/mac_array/gen_PE[2].PE/psum_out_reg.
+DSP Report: register audio_i/fir/mac_array/gen_PE[2].PE/psum_out_reg is absorbed into DSP audio_i/fir/mac_array/gen_PE[2].PE/psum_out_reg.
+DSP Report: operator audio_i/fir/mac_array/gen_PE[2].PE/psum_out0 is absorbed into DSP audio_i/fir/mac_array/gen_PE[2].PE/psum_out_reg.
+DSP Report: operator audio_i/fir/mac_array/gen_PE[2].PE/product is absorbed into DSP audio_i/fir/mac_array/gen_PE[2].PE/psum_out_reg.
+DSP Report: Generating DSP audio_i/fir/mac_array/gen_PE[3].PE/psum_out_reg, operation Mode is: (PCIN+A2*B2)'.
+DSP Report: register audio_i/fir/controller/array_coefficients_reg[3] is absorbed into DSP audio_i/fir/mac_array/gen_PE[3].PE/psum_out_reg.
+DSP Report: register audio_i/fir/controller/array_samples_reg[3] is absorbed into DSP audio_i/fir/mac_array/gen_PE[3].PE/psum_out_reg.
+DSP Report: register audio_i/fir/mac_array/gen_PE[3].PE/psum_out_reg is absorbed into DSP audio_i/fir/mac_array/gen_PE[3].PE/psum_out_reg.
+DSP Report: operator audio_i/fir/mac_array/gen_PE[3].PE/psum_out0 is absorbed into DSP audio_i/fir/mac_array/gen_PE[3].PE/psum_out_reg.
+DSP Report: operator audio_i/fir/mac_array/gen_PE[3].PE/product is absorbed into DSP audio_i/fir/mac_array/gen_PE[3].PE/psum_out_reg.
+DSP Report: Generating DSP audio_i/volume_product, operation Mode is: A*B2.
+DSP Report: register audio_i/volume_product is absorbed into DSP audio_i/volume_product.
+DSP Report: operator audio_i/volume_product is absorbed into DSP audio_i/volume_product.
+WARNING: [Synth 8-7129] Port M00_ACLK in module voicelab_bd_microblaze_0_axi_periph_0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port M00_ARESETN in module voicelab_bd_microblaze_0_axi_periph_0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port M01_ACLK in module voicelab_bd_microblaze_0_axi_periph_0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port M01_ARESETN in module voicelab_bd_microblaze_0_axi_periph_0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port M02_ACLK in module voicelab_bd_microblaze_0_axi_periph_0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port M02_ARESETN in module voicelab_bd_microblaze_0_axi_periph_0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port S00_ACLK in module voicelab_bd_microblaze_0_axi_periph_0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port S00_ARESETN in module voicelab_bd_microblaze_0_axi_periph_0 is either unconnected or has no load
+---------------------------------------------------------------------------------
+Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:00:20 ; elapsed = 00:00:37 . Memory (MB): peak = 1426.371 ; gain = 619.762
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+
+ROM: Preliminary Mapping Report
++------------------+----------------------------------+---------------+----------------+
+|Module Name       | RTL Object                       | Depth x Width | Implemented As | 
++------------------+----------------------------------+---------------+----------------+
+|voicelab_live_top | audio_i/decimator/sample_out_reg | 128x16        | Block RAM      | 
++------------------+----------------------------------+---------------+----------------+
+
+
+DSP: Preliminary Mapping Report (see note below. The ' indicates corresponding REG is set)
++------------------+---------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|Module Name       | DSP Mapping   | A Size | B Size | C Size | D Size | P Size | AREG | BREG | CREG | DREG | ADREG | MREG | PREG | 
++------------------+---------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|voicelab_live_top | (C'+A2*B2)'   | 16     | 16     | 36     | -      | 36     | 1    | 1    | 1    | -    | -     | 0    | 1    | 
+|voicelab_live_top | (PCIN+A2*B2)' | 16     | 16     | -      | -      | 36     | 1    | 1    | -    | -    | -     | 0    | 1    | 
+|voicelab_live_top | (PCIN+A2*B2)' | 16     | 16     | -      | -      | 36     | 1    | 1    | -    | -    | -     | 0    | 1    | 
+|voicelab_live_top | (PCIN+A2*B2)' | 16     | 16     | -      | -      | 36     | 1    | 1    | -    | -    | -     | 0    | 1    | 
+|audio_pipeline    | A*B2          | 16     | 9      | -      | -      | 25     | 0    | 1    | -    | -    | -     | 0    | 0    | 
++------------------+---------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+
+Note: The table above is a preliminary report that shows the DSPs inferred at the current stage of the synthesis flow. Some DSP may be reimplemented as non DSP primitives later in the synthesis flow. Multiple instantiated DSPs are reported only once.
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying XDC Timing Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Applying XDC Timing Constraints : Time (s): cpu = 00:00:29 ; elapsed = 00:00:52 . Memory (MB): peak = 1426.371 ; gain = 619.762
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Timing Optimization
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Timing Optimization : Time (s): cpu = 00:00:30 ; elapsed = 00:00:53 . Memory (MB): peak = 1426.371 ; gain = 619.762
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Technology Mapping
+---------------------------------------------------------------------------------
+INFO: [Synth 8-7052] The timing for the instance audio_i/decimator/sample_out_reg (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+---------------------------------------------------------------------------------
+Finished Technology Mapping : Time (s): cpu = 00:00:30 ; elapsed = 00:00:54 . Memory (MB): peak = 1426.371 ; gain = 619.762
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished IO Insertion : Time (s): cpu = 00:00:35 ; elapsed = 00:01:03 . Memory (MB): peak = 1426.371 ; gain = 619.762
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Instances
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Instances : Time (s): cpu = 00:00:35 ; elapsed = 00:01:03 . Memory (MB): peak = 1426.371 ; gain = 619.762
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Rebuilding User Hierarchy
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Rebuilding User Hierarchy : Time (s): cpu = 00:00:35 ; elapsed = 00:01:03 . Memory (MB): peak = 1426.371 ; gain = 619.762
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Ports
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Ports : Time (s): cpu = 00:00:35 ; elapsed = 00:01:03 . Memory (MB): peak = 1426.371 ; gain = 619.762
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:35 ; elapsed = 00:01:03 . Memory (MB): peak = 1426.371 ; gain = 619.762
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Nets
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Nets : Time (s): cpu = 00:00:35 ; elapsed = 00:01:03 . Memory (MB): peak = 1426.371 ; gain = 619.762
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Writing Synthesis Report
+---------------------------------------------------------------------------------
+
+DSP Final Report (the ' indicates corresponding REG is set)
++------------------+---------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|Module Name       | DSP Mapping   | A Size | B Size | C Size | D Size | P Size | AREG | BREG | CREG | DREG | ADREG | MREG | PREG | 
++------------------+---------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|audio_pipeline    | A*B'          | 30     | 8      | -      | -      | 25     | 0    | 1    | -    | -    | -     | 0    | 0    | 
+|voicelab_live_top | (C'+A'*B')'   | 30     | 18     | 48     | -      | 0      | 1    | 1    | 1    | -    | -     | 0    | 1    | 
+|voicelab_live_top | (PCIN+A'*B')' | 30     | 18     | -      | -      | 0      | 1    | 1    | -    | -    | -     | 0    | 1    | 
+|voicelab_live_top | (PCIN+A'*B')' | 30     | 18     | -      | -      | 0      | 1    | 1    | -    | -    | -     | 0    | 1    | 
+|voicelab_live_top | (PCIN+A'*B')' | 30     | 18     | -      | -      | 36     | 1    | 1    | -    | -    | -     | 0    | 1    | 
++------------------+---------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+
+
+Report BlackBoxes: 
++------+------------------------------------+----------+
+|      |BlackBox name                       |Instances |
++------+------------------------------------+----------+
+|1     |voicelab_bd_xbar_0                  |         1|
+|2     |voicelab_bd_axi_uartlite_0_0        |         1|
+|3     |voicelab_bd_clk_wiz_1_0             |         1|
+|4     |voicelab_bd_mdm_1_0                 |         1|
+|5     |voicelab_bd_microblaze_0_0          |         1|
+|6     |voicelab_bd_microblaze_0_axi_intc_0 |         1|
+|7     |voicelab_bd_rst_clk_wiz_1_100M_0    |         1|
+|8     |voicelab_bd_voicelab_0_0            |         1|
+|9     |voicelab_bd_dlmb_bram_if_cntlr_0    |         1|
+|10    |voicelab_bd_dlmb_v10_0              |         1|
+|11    |voicelab_bd_ilmb_bram_if_cntlr_0    |         1|
+|12    |voicelab_bd_ilmb_v10_0              |         1|
+|13    |voicelab_bd_lmb_bram_0              |         1|
++------+------------------------------------+----------+
+
+Report Cell Usage: 
++------+----------------------------------+------+
+|      |Cell                              |Count |
++------+----------------------------------+------+
+|1     |voicelab_bd_axi_uartlite_0        |     1|
+|2     |voicelab_bd_clk_wiz_1             |     1|
+|3     |voicelab_bd_dlmb_bram_if_cntlr    |     1|
+|4     |voicelab_bd_dlmb_v10              |     1|
+|5     |voicelab_bd_ilmb_bram_if_cntlr    |     1|
+|6     |voicelab_bd_ilmb_v10              |     1|
+|7     |voicelab_bd_lmb_bram              |     1|
+|8     |voicelab_bd_mdm_1                 |     1|
+|9     |voicelab_bd_microblaze_0          |     1|
+|10    |voicelab_bd_microblaze_0_axi_intc |     1|
+|11    |voicelab_bd_rst_clk_wiz_1_100M    |     1|
+|12    |voicelab_bd_voicelab_0            |     1|
+|13    |voicelab_bd_xbar                  |     1|
+|14    |CARRY4                            |    20|
+|15    |DSP48E1                           |     5|
+|17    |LUT1                              |    38|
+|18    |LUT2                              |    60|
+|19    |LUT3                              |    63|
+|20    |LUT4                              |    23|
+|21    |LUT5                              |    44|
+|22    |LUT6                              |   150|
+|23    |RAMB18E1                          |     1|
+|24    |FDRE                              |   684|
+|25    |FDSE                              |    24|
+|26    |IBUF                              |     3|
+|27    |OBUF                              |     4|
++------+----------------------------------+------+
+---------------------------------------------------------------------------------
+Finished Writing Synthesis Report : Time (s): cpu = 00:00:35 ; elapsed = 00:01:03 . Memory (MB): peak = 1426.371 ; gain = 619.762
+---------------------------------------------------------------------------------
+Synthesis finished with 0 errors, 0 critical warnings and 9 warnings.
+Synthesis Optimization Runtime : Time (s): cpu = 00:00:26 ; elapsed = 00:00:59 . Memory (MB): peak = 1426.371 ; gain = 510.594
+Synthesis Optimization Complete : Time (s): cpu = 00:00:36 ; elapsed = 00:01:03 . Memory (MB): peak = 1426.371 ; gain = 619.762
+INFO: [Project 1-571] Translating synthesized netlist
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.070 . Memory (MB): peak = 1426.371 ; gain = 0.000
+INFO: [Netlist 29-17] Analyzing 26 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-570] Preparing netlist for logic optimization
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1426.371 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+No Unisim elements were transformed.
+
+Synth Design complete, checksum: 5109754
+INFO: [Common 17-83] Releasing license: Synthesis
+89 Infos, 44 Warnings, 0 Critical Warnings and 0 Errors encountered.
+synth_design completed successfully
+synth_design: Time (s): cpu = 00:00:39 ; elapsed = 00:01:17 . Memory (MB): peak = 1426.371 ; gain = 996.141
+INFO: [Common 17-1381] The checkpoint 'C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/synth_1/voicelab_live_top.dcp' has been generated.
+INFO: [runtcl-4] Executing : report_utilization -file voicelab_live_top_utilization_synth.rpt -pb voicelab_live_top_utilization_synth.pb
+INFO: [Common 17-206] Exiting Vivado at Sun Dec  6 18:26:06 2026...
+[Sun Dec  6 18:26:09 2026] synth_1 finished
+wait_on_runs: Time (s): cpu = 00:00:04 ; elapsed = 00:16:03 . Memory (MB): peak = 449.695 ; gain = 1.477
+# if {![string match "*Complete*" [get_property STATUS [get_runs synth_1]]]} {
+#     error "Live synthesis failed"
+# }
+# launch_runs impl_1 -to_step write_bitstream -jobs 2
+INFO: [Vivado 12-4149] The synthesis checkpoint for IP 'C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.srcs/sources_1/ip/hdmi_tx_0/hdmi_tx_0.xci' is already up-to-date
+INFO: [Vivado 12-4149] The synthesis checkpoint for IP 'C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.srcs/sources_1/ip/clk_wiz_0/clk_wiz_0.xci' is already up-to-date
+INFO: [Vivado 12-4149] The synthesis checkpoint for IP 'C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.srcs/sources_1/ip/hdmi_tx_0/hdmi_tx_0.xci' is already up-to-date
+[Sun Dec  6 18:26:20 2026] Launched impl_1...
+Run output will be captured here: C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/impl_1/runme.log
+launch_runs: Time (s): cpu = 00:00:00 ; elapsed = 00:00:11 . Memory (MB): peak = 449.695 ; gain = 0.000
+# wait_on_run impl_1
+[Sun Dec  6 18:26:20 2026] Waiting for impl_1 to finish...
+
+
+*** Running vivado
+    with args -log voicelab_live_top.vdi -applog -m64 -product Vivado -messageDb vivado.pb -mode batch -source voicelab_live_top.tcl -notrace
+
+
+
+****** Vivado v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source voicelab_live_top.tcl -notrace
+create_project: Time (s): cpu = 00:00:05 ; elapsed = 00:00:08 . Memory (MB): peak = 371.098 ; gain = 63.555
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1700] Loaded user IP repository 'c:/Users/chaos/Downloads/385---Audio-Project/reference/385_lab7_2/ip_repo'.
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'D:/Vivado/2022.2/data/ip'.
+add_files: Time (s): cpu = 00:00:02 ; elapsed = 00:00:06 . Memory (MB): peak = 433.086 ; gain = 29.242
+Command: link_design -top voicelab_live_top -part xc7s50csga324-1
+Design is defaulting to srcset: sources_1
+Design is defaulting to constrset: constrs_1
+INFO: [Device 21-403] Loading part xc7s50csga324-1
+INFO: [Project 1-454] Reading design checkpoint 'c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_axi_uartlite_0_0/voicelab_bd_axi_uartlite_0_0.dcp' for cell 'system_i/voicelab_bd_i/axi_uartlite_0'
+INFO: [Project 1-454] Reading design checkpoint 'c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_clk_wiz_1_0/voicelab_bd_clk_wiz_1_0.dcp' for cell 'system_i/voicelab_bd_i/clk_wiz_1'
+INFO: [Project 1-454] Reading design checkpoint 'c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_mdm_1_0/voicelab_bd_mdm_1_0.dcp' for cell 'system_i/voicelab_bd_i/mdm_1'
+INFO: [Project 1-454] Reading design checkpoint 'c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_microblaze_0_0/voicelab_bd_microblaze_0_0.dcp' for cell 'system_i/voicelab_bd_i/microblaze_0'
+INFO: [Project 1-454] Reading design checkpoint 'c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_microblaze_0_axi_intc_0/voicelab_bd_microblaze_0_axi_intc_0.dcp' for cell 'system_i/voicelab_bd_i/microblaze_0_axi_intc'
+INFO: [Project 1-454] Reading design checkpoint 'c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_rst_clk_wiz_1_100M_0/voicelab_bd_rst_clk_wiz_1_100M_0.dcp' for cell 'system_i/voicelab_bd_i/rst_clk_wiz_1_100M'
+INFO: [Project 1-454] Reading design checkpoint 'c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_voicelab_0_0/voicelab_bd_voicelab_0_0.dcp' for cell 'system_i/voicelab_bd_i/voicelab_0'
+INFO: [Project 1-454] Reading design checkpoint 'c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_xbar_0/voicelab_bd_xbar_0.dcp' for cell 'system_i/voicelab_bd_i/microblaze_0_axi_periph/xbar'
+INFO: [Project 1-454] Reading design checkpoint 'c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_dlmb_bram_if_cntlr_0/voicelab_bd_dlmb_bram_if_cntlr_0.dcp' for cell 'system_i/voicelab_bd_i/microblaze_0_local_memory/dlmb_bram_if_cntlr'
+INFO: [Project 1-454] Reading design checkpoint 'c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_dlmb_v10_0/voicelab_bd_dlmb_v10_0.dcp' for cell 'system_i/voicelab_bd_i/microblaze_0_local_memory/dlmb_v10'
+INFO: [Project 1-454] Reading design checkpoint 'c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_ilmb_bram_if_cntlr_0/voicelab_bd_ilmb_bram_if_cntlr_0.dcp' for cell 'system_i/voicelab_bd_i/microblaze_0_local_memory/ilmb_bram_if_cntlr'
+INFO: [Project 1-454] Reading design checkpoint 'c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_ilmb_v10_0/voicelab_bd_ilmb_v10_0.dcp' for cell 'system_i/voicelab_bd_i/microblaze_0_local_memory/ilmb_v10'
+INFO: [Project 1-454] Reading design checkpoint 'c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_lmb_bram_0/voicelab_bd_lmb_bram_0.dcp' for cell 'system_i/voicelab_bd_i/microblaze_0_local_memory/lmb_bram'
+INFO: [Project 1-454] Reading design checkpoint 'c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/ip/clk_wiz_0/clk_wiz_0.dcp' for cell 'system_i/voicelab_bd_i/voicelab_0/inst/implementation/clk_wiz'
+INFO: [Project 1-454] Reading design checkpoint 'c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/ip/hdmi_tx_0/hdmi_tx_0.dcp' for cell 'system_i/voicelab_bd_i/voicelab_0/inst/implementation/vga_to_hdmi'
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.396 . Memory (MB): peak = 873.832 ; gain = 0.000
+INFO: [Netlist 29-17] Analyzing 480 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 1 CPU seconds
+INFO: [Project 1-479] Netlist was created with Vivado 2022.2
+INFO: [Project 1-570] Preparing netlist for logic optimization
+Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_microblaze_0_0/voicelab_bd_microblaze_0_0.xdc] for cell 'system_i/voicelab_bd_i/microblaze_0/U0'
+Finished Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_microblaze_0_0/voicelab_bd_microblaze_0_0.xdc] for cell 'system_i/voicelab_bd_i/microblaze_0/U0'
+Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_microblaze_0_axi_intc_0/voicelab_bd_microblaze_0_axi_intc_0.xdc] for cell 'system_i/voicelab_bd_i/microblaze_0_axi_intc/U0'
+Finished Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_microblaze_0_axi_intc_0/voicelab_bd_microblaze_0_axi_intc_0.xdc] for cell 'system_i/voicelab_bd_i/microblaze_0_axi_intc/U0'
+Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_clk_wiz_1_0/voicelab_bd_clk_wiz_1_0_board.xdc] for cell 'system_i/voicelab_bd_i/clk_wiz_1/inst'
+Finished Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_clk_wiz_1_0/voicelab_bd_clk_wiz_1_0_board.xdc] for cell 'system_i/voicelab_bd_i/clk_wiz_1/inst'
+Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_clk_wiz_1_0/voicelab_bd_clk_wiz_1_0.xdc] for cell 'system_i/voicelab_bd_i/clk_wiz_1/inst'
+INFO: [Timing 38-35] Done setting XDC timing constraints. [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_clk_wiz_1_0/voicelab_bd_clk_wiz_1_0.xdc:57]
+INFO: [Timing 38-2] Deriving generated clocks [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_clk_wiz_1_0/voicelab_bd_clk_wiz_1_0.xdc:57]
+get_clocks: Time (s): cpu = 00:00:08 ; elapsed = 00:00:14 . Memory (MB): peak = 1466.352 ; gain = 456.211
+Finished Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_clk_wiz_1_0/voicelab_bd_clk_wiz_1_0.xdc] for cell 'system_i/voicelab_bd_i/clk_wiz_1/inst'
+Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_rst_clk_wiz_1_100M_0/voicelab_bd_rst_clk_wiz_1_100M_0_board.xdc] for cell 'system_i/voicelab_bd_i/rst_clk_wiz_1_100M/U0'
+Finished Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_rst_clk_wiz_1_100M_0/voicelab_bd_rst_clk_wiz_1_100M_0_board.xdc] for cell 'system_i/voicelab_bd_i/rst_clk_wiz_1_100M/U0'
+Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_rst_clk_wiz_1_100M_0/voicelab_bd_rst_clk_wiz_1_100M_0.xdc] for cell 'system_i/voicelab_bd_i/rst_clk_wiz_1_100M/U0'
+Finished Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_rst_clk_wiz_1_100M_0/voicelab_bd_rst_clk_wiz_1_100M_0.xdc] for cell 'system_i/voicelab_bd_i/rst_clk_wiz_1_100M/U0'
+Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_axi_uartlite_0_0/voicelab_bd_axi_uartlite_0_0_board.xdc] for cell 'system_i/voicelab_bd_i/axi_uartlite_0/U0'
+Finished Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_axi_uartlite_0_0/voicelab_bd_axi_uartlite_0_0_board.xdc] for cell 'system_i/voicelab_bd_i/axi_uartlite_0/U0'
+Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_axi_uartlite_0_0/voicelab_bd_axi_uartlite_0_0.xdc] for cell 'system_i/voicelab_bd_i/axi_uartlite_0/U0'
+Finished Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_axi_uartlite_0_0/voicelab_bd_axi_uartlite_0_0.xdc] for cell 'system_i/voicelab_bd_i/axi_uartlite_0/U0'
+Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/ip/clk_wiz_0/clk_wiz_0_board.xdc] for cell 'system_i/voicelab_bd_i/voicelab_0/inst/implementation/clk_wiz/inst'
+Finished Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/ip/clk_wiz_0/clk_wiz_0_board.xdc] for cell 'system_i/voicelab_bd_i/voicelab_0/inst/implementation/clk_wiz/inst'
+Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/ip/clk_wiz_0/clk_wiz_0.xdc] for cell 'system_i/voicelab_bd_i/voicelab_0/inst/implementation/clk_wiz/inst'
+Finished Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/ip/clk_wiz_0/clk_wiz_0.xdc] for cell 'system_i/voicelab_bd_i/voicelab_0/inst/implementation/clk_wiz/inst'
+Parsing XDC File [C:/Users/chaos/Downloads/385---Audio-Project/constraints/voicelab_debug.xdc]
+Finished Parsing XDC File [C:/Users/chaos/Downloads/385---Audio-Project/constraints/voicelab_debug.xdc]
+Parsing XDC File [C:/Users/chaos/Downloads/385---Audio-Project/constraints/urbana_audio_template.xdc]
+Finished Parsing XDC File [C:/Users/chaos/Downloads/385---Audio-Project/constraints/urbana_audio_template.xdc]
+Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_microblaze_0_axi_intc_0/voicelab_bd_microblaze_0_axi_intc_0_clocks.xdc] for cell 'system_i/voicelab_bd_i/microblaze_0_axi_intc/U0'
+Finished Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_microblaze_0_axi_intc_0/voicelab_bd_microblaze_0_axi_intc_0_clocks.xdc] for cell 'system_i/voicelab_bd_i/microblaze_0_axi_intc/U0'
+Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_mdm_1_0/voicelab_bd_mdm_1_0.xdc] for cell 'system_i/voicelab_bd_i/mdm_1/U0'
+Finished Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_mdm_1_0/voicelab_bd_mdm_1_0.xdc] for cell 'system_i/voicelab_bd_i/mdm_1/U0'
+Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/ip/clk_wiz_0/clk_wiz_0_late.xdc] for cell 'system_i/voicelab_bd_i/voicelab_0/inst/implementation/clk_wiz/inst'
+Finished Parsing XDC File [c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/ip/clk_wiz_0/clk_wiz_0_late.xdc] for cell 'system_i/voicelab_bd_i/voicelab_0/inst/implementation/clk_wiz/inst'
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Generating merged BMM file for the design top 'voicelab_live_top'...
+INFO: [Memdata 28-144] Successfully populated the BRAM INIT strings from the following elf files: c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_microblaze_0_0/data/mb_bootloop_le.elf 
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.021 . Memory (MB): peak = 1466.352 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 241 instances were transformed.
+  LUT6_2 => LUT6_2 (LUT5, LUT6): 145 instances
+  RAM16X1D => RAM32X1D (RAMD32(x2)): 32 instances
+  RAM32X1D => RAM32X1D (RAMD32(x2)): 64 instances
+
+28 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+link_design completed successfully
+link_design: Time (s): cpu = 00:00:17 ; elapsed = 00:00:38 . Memory (MB): peak = 1466.352 ; gain = 1033.266
+Command: opt_design
+Attempting to get a license for feature 'Implementation' and/or device 'xc7s50'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7s50'
+Running DRC as a precondition to command opt_design
+
+Starting DRC Task
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Project 1-461] DRC finished with 0 Errors
+INFO: [Project 1-462] Please refer to the DRC report (report_drc) for more information.
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:03 . Memory (MB): peak = 1466.352 ; gain = 0.000
+
+Starting Cache Timing Information Task
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+Ending Cache Timing Information Task | Checksum: 1aa8aaed2
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.890 . Memory (MB): peak = 1486.602 ; gain = 20.250
+
+Starting Logic Optimization Task
+
+Phase 1 Retarget
+INFO: [Opt 31-1287] Pulled Inverter system_i/voicelab_bd_i/mdm_1/U0/MDM_Core_I1/JTAG_CONTROL_I/Use_BSCAN.FDC_I/Use_Serial_Unified_Completion.Completion_Status_Register.sample_1[15]_i_1 into driver instance system_i/voicelab_bd_i/mdm_1/U0/MDM_Core_I1/JTAG_CONTROL_I/Use_BSCAN.FDC_I/Use_Serial_Unified_Completion.Completion_Status_Register.sample_1[15]_i_2, which resulted in an inversion of 14 pins
+INFO: [Opt 31-138] Pushed 4 inverter(s) to 4 load pin(s).
+INFO: [Opt 31-49] Retargeted 0 cell(s).
+Phase 1 Retarget | Checksum: 20cd13b2d
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:01 . Memory (MB): peak = 1813.504 ; gain = 0.000
+INFO: [Opt 31-389] Phase Retarget created 167 cells and removed 250 cells
+INFO: [Opt 31-1021] In phase Retarget, 3 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+
+Phase 2 Constant propagation
+INFO: [Opt 31-138] Pushed 8 inverter(s) to 14 load pin(s).
+Phase 2 Constant propagation | Checksum: 1308c2f6a
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:01 . Memory (MB): peak = 1813.504 ; gain = 0.000
+INFO: [Opt 31-389] Phase Constant propagation created 121 cells and removed 287 cells
+INFO: [Opt 31-1021] In phase Constant propagation, 1 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+
+Phase 3 Sweep
+Phase 3 Sweep | Checksum: 194e5ba1f
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:02 . Memory (MB): peak = 1813.504 ; gain = 0.000
+INFO: [Opt 31-389] Phase Sweep created 1 cells and removed 69 cells
+INFO: [Opt 31-1021] In phase Sweep, 1 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+
+Phase 4 BUFG optimization
+INFO: [Opt 31-194] Inserted BUFG system_i/voicelab_bd_i/mdm_1/U0/Use_E2.BSCAN_I/Dbg_Update_0_BUFG_inst to drive 40 load(s) on clock net system_i/voicelab_bd_i/mdm_1/U0/Use_E2.BSCAN_I/Dbg_Update_0_BUFG
+INFO: [Opt 31-193] Inserted 1 BUFG(s) on clock nets
+Phase 4 BUFG optimization | Checksum: 19f2f40a8
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:02 . Memory (MB): peak = 1813.504 ; gain = 0.000
+INFO: [Opt 31-662] Phase BUFG optimization created 1 cells of which 1 are BUFGs and removed 0 cells.
+
+Phase 5 Shift Register Optimization
+INFO: [Opt 31-1064] SRL Remap converted 0 SRLs to 0 registers and converted 0 registers of register chains to 0 SRLs
+Phase 5 Shift Register Optimization | Checksum: 19f2f40a8
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:02 . Memory (MB): peak = 1813.504 ; gain = 0.000
+INFO: [Opt 31-389] Phase Shift Register Optimization created 0 cells and removed 0 cells
+
+Phase 6 Post Processing Netlist
+Phase 6 Post Processing Netlist | Checksum: 16d20cacc
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:02 . Memory (MB): peak = 1813.504 ; gain = 0.000
+INFO: [Opt 31-389] Phase Post Processing Netlist created 0 cells and removed 0 cells
+INFO: [Opt 31-1021] In phase Post Processing Netlist, 1 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+Opt_design Change Summary
+=========================
+
+
+-------------------------------------------------------------------------------------------------------------------------
+|  Phase                        |  #Cells created  |  #Cells Removed  |  #Constrained objects preventing optimizations  |
+-------------------------------------------------------------------------------------------------------------------------
+|  Retarget                     |             167  |             250  |                                              3  |
+|  Constant propagation         |             121  |             287  |                                              1  |
+|  Sweep                        |               1  |              69  |                                              1  |
+|  BUFG optimization            |               1  |               0  |                                              0  |
+|  Shift Register Optimization  |               0  |               0  |                                              0  |
+|  Post Processing Netlist      |               0  |               0  |                                              1  |
+-------------------------------------------------------------------------------------------------------------------------
+
+
+
+Starting Connectivity Check Task
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.028 . Memory (MB): peak = 1813.504 ; gain = 0.000
+Ending Logic Optimization Task | Checksum: 174764ccc
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:02 . Memory (MB): peak = 1813.504 ; gain = 0.000
+
+Starting Power Optimization Task
+INFO: [Pwropt 34-132] Skipping clock gating for clocks with a period < 2.00 ns.
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Pwropt 34-9] Applying IDT optimizations ...
+INFO: [Pwropt 34-10] Applying ODC optimizations ...
+Running Vector-less Activity Propagation...
+
+Finished Running Vector-less Activity Propagation
+
+
+Starting PowerOpt Patch Enables Task
+INFO: [Pwropt 34-162] WRITE_MODE attribute of 0 BRAM(s) out of a total of 11 has been updated to save power. Run report_power_opt to get a complete listing of the BRAMs updated.
+INFO: [Pwropt 34-201] Structural ODC has moved 0 WE to EN ports
+Number of BRAM Ports augmented: 0 newly gated: 0 Total Ports: 22
+Ending PowerOpt Patch Enables Task | Checksum: 174764ccc
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.193 . Memory (MB): peak = 1928.750 ; gain = 0.000
+Ending Power Optimization Task | Checksum: 174764ccc
+
+Time (s): cpu = 00:00:04 ; elapsed = 00:00:05 . Memory (MB): peak = 1928.750 ; gain = 115.246
+
+Starting Final Cleanup Task
+Ending Final Cleanup Task | Checksum: 174764ccc
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.003 . Memory (MB): peak = 1928.750 ; gain = 0.000
+
+Starting Netlist Obfuscation Task
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.035 . Memory (MB): peak = 1928.750 ; gain = 0.000
+Ending Netlist Obfuscation Task | Checksum: 174764ccc
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.039 . Memory (MB): peak = 1928.750 ; gain = 0.000
+INFO: [Common 17-83] Releasing license: Implementation
+57 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+opt_design completed successfully
+opt_design: Time (s): cpu = 00:00:11 ; elapsed = 00:00:17 . Memory (MB): peak = 1928.750 ; gain = 462.398
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Write XDEF Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.060 . Memory (MB): peak = 1928.750 ; gain = 0.000
+INFO: [Common 17-1381] The checkpoint 'C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/impl_1/voicelab_live_top_opt.dcp' has been generated.
+INFO: [runtcl-4] Executing : report_drc -file voicelab_live_top_drc_opted.rpt -pb voicelab_live_top_drc_opted.pb -rpx voicelab_live_top_drc_opted.rpx
+Command: report_drc -file voicelab_live_top_drc_opted.rpt -pb voicelab_live_top_drc_opted.pb -rpx voicelab_live_top_drc_opted.rpx
+INFO: [IP_Flow 19-1839] IP Catalog is up to date.
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 2-168] The results of DRC are in file C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/impl_1/voicelab_live_top_drc_opted.rpt.
+report_drc completed successfully
+Command: place_design
+Attempting to get a license for feature 'Implementation' and/or device 'xc7s50'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7s50'
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+Running DRC as a precondition to command place_design
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+
+Starting Placer Task
+INFO: [Place 30-611] Multithreading enabled for place_design using a maximum of 2 CPUs
+
+Phase 1 Placer Initialization
+
+Phase 1.1 Placer Initialization Netlist Sorting
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.021 . Memory (MB): peak = 1928.750 ; gain = 0.000
+Phase 1.1 Placer Initialization Netlist Sorting | Checksum: 16bbbf40e
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.049 . Memory (MB): peak = 1928.750 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.018 . Memory (MB): peak = 1928.750 ; gain = 0.000
+
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device | Checksum: 124bfe3f4
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.927 . Memory (MB): peak = 1928.750 ; gain = 0.000
+
+Phase 1.3 Build Placer Netlist Model
+Phase 1.3 Build Placer Netlist Model | Checksum: 1d72604a5
+
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:03 . Memory (MB): peak = 1928.750 ; gain = 0.000
+
+Phase 1.4 Constrain Clocks/Macros
+Phase 1.4 Constrain Clocks/Macros | Checksum: 1d72604a5
+
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:03 . Memory (MB): peak = 1928.750 ; gain = 0.000
+Phase 1 Placer Initialization | Checksum: 1d72604a5
+
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:03 . Memory (MB): peak = 1928.750 ; gain = 0.000
+
+Phase 2 Global Placement
+
+Phase 2.1 Floorplanning
+Phase 2.1 Floorplanning | Checksum: 1ce765bc8
+
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:04 . Memory (MB): peak = 1928.750 ; gain = 0.000
+
+Phase 2.2 Update Timing before SLR Path Opt
+Phase 2.2 Update Timing before SLR Path Opt | Checksum: 1412436aa
+
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:04 . Memory (MB): peak = 1928.750 ; gain = 0.000
+
+Phase 2.3 Post-Processing in Floorplanning
+Phase 2.3 Post-Processing in Floorplanning | Checksum: 1412436aa
+
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:04 . Memory (MB): peak = 1928.750 ; gain = 0.000
+
+Phase 2.4 Global Placement Core
+
+Phase 2.4.1 UpdateTiming Before Physical Synthesis
+Phase 2.4.1 UpdateTiming Before Physical Synthesis | Checksum: 170856d0b
+
+Time (s): cpu = 00:00:09 ; elapsed = 00:00:12 . Memory (MB): peak = 1928.750 ; gain = 0.000
+
+Phase 2.4.2 Physical Synthesis In Placer
+INFO: [Physopt 32-1035] Found 0 LUTNM shape to break, 228 LUT instances to create LUTNM shape
+INFO: [Physopt 32-1044] Break lutnm for timing: one critical 0, two critical 0, total 0, new lutff created 0
+INFO: [Physopt 32-1138] End 1 Pass. Optimized 102 nets or LUTs. Breaked 0 LUT, combined 102 existing LUTs and moved 0 existing LUT
+INFO: [Physopt 32-65] No nets found for high-fanout optimization.
+INFO: [Physopt 32-232] Optimized 0 net. Created 0 new instance.
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-456] No candidate cells for DSP register optimization found in the design.
+INFO: [Physopt 32-775] End 2 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-1123] No candidate cells found for Shift Register to Pipeline optimization
+INFO: [Physopt 32-775] End 2 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-677] No candidate cells for Shift Register optimization found in the design
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-526] No candidate cells for BRAM register optimization found in the design
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-846] No candidate cells for URAM register optimization found in the design
+INFO: [Physopt 32-775] End 2 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-949] No candidate nets found for dynamic/static region interface net replication
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.018 . Memory (MB): peak = 1928.750 ; gain = 0.000
+
+Summary of Physical Synthesis Optimizations
+============================================
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+|  Optimization                                     |  Added Cells  |  Removed Cells  |  Optimized Cells/Nets  |  Dont Touch  |  Iterations  |  Elapsed   |
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+|  LUT Combining                                    |            0  |            102  |                   102  |           0  |           1  |  00:00:00  |
+|  Retime                                           |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Very High Fanout                                 |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  DSP Register                                     |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Shift Register to Pipeline                       |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Shift Register                                   |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  BRAM Register                                    |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  URAM Register                                    |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Dynamic/Static Region Interface Net Replication  |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Total                                            |            0  |            102  |                   102  |           0  |           9  |  00:00:00  |
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+Phase 2.4.2 Physical Synthesis In Placer | Checksum: 14261b793
+
+Time (s): cpu = 00:00:10 ; elapsed = 00:00:13 . Memory (MB): peak = 1928.750 ; gain = 0.000
+Phase 2.4 Global Placement Core | Checksum: 192384fc2
+
+Time (s): cpu = 00:00:10 ; elapsed = 00:00:13 . Memory (MB): peak = 1928.750 ; gain = 0.000
+Phase 2 Global Placement | Checksum: 192384fc2
+
+Time (s): cpu = 00:00:10 ; elapsed = 00:00:13 . Memory (MB): peak = 1928.750 ; gain = 0.000
+
+Phase 3 Detail Placement
+
+Phase 3.1 Commit Multi Column Macros
+Phase 3.1 Commit Multi Column Macros | Checksum: 1428d708e
+
+Time (s): cpu = 00:00:11 ; elapsed = 00:00:14 . Memory (MB): peak = 1928.750 ; gain = 0.000
+
+Phase 3.2 Commit Most Macros & LUTRAMs
+Phase 3.2 Commit Most Macros & LUTRAMs | Checksum: 26371a795
+
+Time (s): cpu = 00:00:11 ; elapsed = 00:00:15 . Memory (MB): peak = 1928.750 ; gain = 0.000
+
+Phase 3.3 Area Swap Optimization
+Phase 3.3 Area Swap Optimization | Checksum: 1a5fba098
+
+Time (s): cpu = 00:00:11 ; elapsed = 00:00:16 . Memory (MB): peak = 1928.750 ; gain = 0.000
+
+Phase 3.4 Pipeline Register Optimization
+Phase 3.4 Pipeline Register Optimization | Checksum: 1f91ab31f
+
+Time (s): cpu = 00:00:11 ; elapsed = 00:00:16 . Memory (MB): peak = 1928.750 ; gain = 0.000
+
+Phase 3.5 Small Shape Detail Placement
+Phase 3.5 Small Shape Detail Placement | Checksum: 1432abef1
+
+Time (s): cpu = 00:00:13 ; elapsed = 00:00:19 . Memory (MB): peak = 1928.750 ; gain = 0.000
+
+Phase 3.6 Re-assign LUT pins
+Phase 3.6 Re-assign LUT pins | Checksum: 17bee8d34
+
+Time (s): cpu = 00:00:13 ; elapsed = 00:00:20 . Memory (MB): peak = 1928.750 ; gain = 0.000
+
+Phase 3.7 Pipeline Register Optimization
+Phase 3.7 Pipeline Register Optimization | Checksum: 1ec1a18f8
+
+Time (s): cpu = 00:00:13 ; elapsed = 00:00:20 . Memory (MB): peak = 1928.750 ; gain = 0.000
+Phase 3 Detail Placement | Checksum: 1ec1a18f8
+
+Time (s): cpu = 00:00:13 ; elapsed = 00:00:20 . Memory (MB): peak = 1928.750 ; gain = 0.000
+
+Phase 4 Post Placement Optimization and Clean-Up
+
+Phase 4.1 Post Commit Optimization
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+
+Phase 4.1.1 Post Placement Optimization
+Post Placement Optimization Initialization | Checksum: 1715fa66a
+
+Phase 4.1.1.1 BUFG Insertion
+
+Starting Physical Synthesis Task
+
+Phase 1 Physical Synthesis Initialization
+INFO: [Physopt 32-721] Multithreading enabled for phys_opt_design using a maximum of 2 CPUs
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=0.314 | TNS=0.000 |
+Phase 1 Physical Synthesis Initialization | Checksum: 9d7c75e5
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.411 . Memory (MB): peak = 1928.750 ; gain = 0.000
+INFO: [Place 46-56] BUFG insertion identified 0 candidate nets. Inserted BUFG: 0, Replicated BUFG Driver: 0, Skipped due to Placement/Routing Conflicts: 0, Skipped due to Timing Degradation: 0, Skipped due to Illegal Netlist: 0.
+Ending Physical Synthesis Task | Checksum: 137a72382
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.472 . Memory (MB): peak = 1928.750 ; gain = 0.000
+Phase 4.1.1.1 BUFG Insertion | Checksum: 1715fa66a
+
+Time (s): cpu = 00:00:15 ; elapsed = 00:00:23 . Memory (MB): peak = 1928.750 ; gain = 0.000
+
+Phase 4.1.1.2 Post Placement Timing Optimization
+INFO: [Place 30-746] Post Placement Timing Summary WNS=0.613. For the most accurate timing information please run report_timing.
+Phase 4.1.1.2 Post Placement Timing Optimization | Checksum: 187eed2bd
+
+Time (s): cpu = 00:00:15 ; elapsed = 00:00:24 . Memory (MB): peak = 1928.750 ; gain = 0.000
+
+Time (s): cpu = 00:00:15 ; elapsed = 00:00:24 . Memory (MB): peak = 1928.750 ; gain = 0.000
+Phase 4.1 Post Commit Optimization | Checksum: 187eed2bd
+
+Time (s): cpu = 00:00:15 ; elapsed = 00:00:24 . Memory (MB): peak = 1928.750 ; gain = 0.000
+
+Phase 4.2 Post Placement Cleanup
+Phase 4.2 Post Placement Cleanup | Checksum: 187eed2bd
+
+Time (s): cpu = 00:00:15 ; elapsed = 00:00:24 . Memory (MB): peak = 1928.750 ; gain = 0.000
+
+Phase 4.3 Placer Reporting
+
+Phase 4.3.1 Print Estimated Congestion
+INFO: [Place 30-612] Post-Placement Estimated Congestion 
+ ____________________________________________________
+|           | Global Congestion | Short Congestion  |
+| Direction | Region Size       | Region Size       |
+|___________|___________________|___________________|
+|      North|                1x1|                1x1|
+|___________|___________________|___________________|
+|      South|                1x1|                2x2|
+|___________|___________________|___________________|
+|       East|                1x1|                1x1|
+|___________|___________________|___________________|
+|       West|                1x1|                1x1|
+|___________|___________________|___________________|
+
+Phase 4.3.1 Print Estimated Congestion | Checksum: 187eed2bd
+
+Time (s): cpu = 00:00:16 ; elapsed = 00:00:24 . Memory (MB): peak = 1928.750 ; gain = 0.000
+Phase 4.3 Placer Reporting | Checksum: 187eed2bd
+
+Time (s): cpu = 00:00:16 ; elapsed = 00:00:24 . Memory (MB): peak = 1928.750 ; gain = 0.000
+
+Phase 4.4 Final Placement Cleanup
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.017 . Memory (MB): peak = 1928.750 ; gain = 0.000
+
+Time (s): cpu = 00:00:16 ; elapsed = 00:00:24 . Memory (MB): peak = 1928.750 ; gain = 0.000
+Phase 4 Post Placement Optimization and Clean-Up | Checksum: 201ff93d4
+
+Time (s): cpu = 00:00:16 ; elapsed = 00:00:24 . Memory (MB): peak = 1928.750 ; gain = 0.000
+Ending Placer Task | Checksum: 17ac4413d
+
+Time (s): cpu = 00:00:16 ; elapsed = 00:00:24 . Memory (MB): peak = 1928.750 ; gain = 0.000
+INFO: [Common 17-83] Releasing license: Implementation
+97 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+place_design completed successfully
+place_design: Time (s): cpu = 00:00:18 ; elapsed = 00:00:27 . Memory (MB): peak = 1928.750 ; gain = 0.000
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Write XDEF Complete: Time (s): cpu = 00:00:02 ; elapsed = 00:00:01 . Memory (MB): peak = 1928.750 ; gain = 0.000
+INFO: [Common 17-1381] The checkpoint 'C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/impl_1/voicelab_live_top_placed.dcp' has been generated.
+INFO: [runtcl-4] Executing : report_io -file voicelab_live_top_io_placed.rpt
+report_io: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.075 . Memory (MB): peak = 1928.750 ; gain = 0.000
+INFO: [runtcl-4] Executing : report_utilization -file voicelab_live_top_utilization_placed.rpt -pb voicelab_live_top_utilization_placed.pb
+INFO: [runtcl-4] Executing : report_control_sets -verbose -file voicelab_live_top_control_sets_placed.rpt
+report_control_sets: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.028 . Memory (MB): peak = 1928.750 ; gain = 0.000
+Command: phys_opt_design
+Attempting to get a license for feature 'Implementation' and/or device 'xc7s50'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7s50'
+
+Starting Initial Update Timing Task
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:01 . Memory (MB): peak = 1928.750 ; gain = 0.000
+INFO: [Vivado_Tcl 4-383] Design worst setup slack (WNS) is greater than or equal to 0.000 ns. Skipping all physical synthesis optimizations.
+INFO: [Vivado_Tcl 4-232] No setup violation found. The netlist was not modified.
+INFO: [Common 17-83] Releasing license: Implementation
+106 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+phys_opt_design completed successfully
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Write XDEF Complete: Time (s): cpu = 00:00:02 ; elapsed = 00:00:01 . Memory (MB): peak = 1928.750 ; gain = 0.000
+INFO: [Common 17-1381] The checkpoint 'C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/impl_1/voicelab_live_top_physopt.dcp' has been generated.
+Command: route_design
+Attempting to get a license for feature 'Implementation' and/or device 'xc7s50'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7s50'
+Running DRC as a precondition to command route_design
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+
+
+Starting Routing Task
+INFO: [Route 35-254] Multithreading enabled for route_design using a maximum of 2 CPUs
+
+Phase 1 Build RT Design
+Checksum: PlaceDB: ae643ea5 ConstDB: 0 ShapeSum: cc600298 RouteDB: 0
+Post Restoration Checksum: NetGraph: e8f4cdb3 NumContArr: 63f97909 Constraints: 0 Timing: 0
+Phase 1 Build RT Design | Checksum: 14cee46bc
+
+Time (s): cpu = 00:00:22 ; elapsed = 00:00:35 . Memory (MB): peak = 1942.664 ; gain = 13.914
+
+Phase 2 Router Initialization
+
+Phase 2.1 Fix Topology Constraints
+Phase 2.1 Fix Topology Constraints | Checksum: 14cee46bc
+
+Time (s): cpu = 00:00:22 ; elapsed = 00:00:36 . Memory (MB): peak = 1948.699 ; gain = 19.949
+
+Phase 2.2 Pre Route Cleanup
+Phase 2.2 Pre Route Cleanup | Checksum: 14cee46bc
+
+Time (s): cpu = 00:00:22 ; elapsed = 00:00:36 . Memory (MB): peak = 1948.699 ; gain = 19.949
+ Number of Nodes with overlaps = 0
+
+Phase 2.3 Update Timing
+Phase 2.3 Update Timing | Checksum: 223ba3082
+
+Time (s): cpu = 00:00:24 ; elapsed = 00:00:39 . Memory (MB): peak = 1959.855 ; gain = 31.105
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=0.655  | TNS=0.000  | WHS=-0.309 | THS=-71.283|
+
+
+Router Utilization Summary
+  Global Vertical Routing Utilization    = 0.00677669 %
+  Global Horizontal Routing Utilization  = 0.00130141 %
+  Routable Net Status*
+  *Does not include unroutable nets such as driverless and loadless.
+  Run report_route_status for detailed report.
+  Number of Failed Nets               = 5726
+    (Failed Nets is the sum of unrouted and partially routed nets)
+  Number of Unrouted Nets             = 5726
+  Number of Partially Routed Nets     = 0
+  Number of Node Overlaps             = 0
+
+Phase 2 Router Initialization | Checksum: 1a27dc782
+
+Time (s): cpu = 00:00:25 ; elapsed = 00:00:41 . Memory (MB): peak = 1991.738 ; gain = 62.988
+
+Phase 3 Initial Routing
+
+Phase 3.1 Global Routing
+Phase 3.1 Global Routing | Checksum: 1a27dc782
+
+Time (s): cpu = 00:00:25 ; elapsed = 00:00:41 . Memory (MB): peak = 1991.738 ; gain = 62.988
+Phase 3 Initial Routing | Checksum: 195308a62
+
+Time (s): cpu = 00:00:27 ; elapsed = 00:00:42 . Memory (MB): peak = 1991.738 ; gain = 62.988
+
+Phase 4 Rip-up And Reroute
+
+Phase 4.1 Global Iteration 0
+ Number of Nodes with overlaps = 583
+ Number of Nodes with overlaps = 63
+ Number of Nodes with overlaps = 23
+ Number of Nodes with overlaps = 6
+ Number of Nodes with overlaps = 3
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=0.124  | TNS=0.000  | WHS=N/A    | THS=N/A    |
+
+Phase 4.1 Global Iteration 0 | Checksum: 1ef59591f
+
+Time (s): cpu = 00:00:30 ; elapsed = 00:00:48 . Memory (MB): peak = 1991.738 ; gain = 62.988
+
+Phase 4.2 Global Iteration 1
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=0.124  | TNS=0.000  | WHS=N/A    | THS=N/A    |
+
+Phase 4.2 Global Iteration 1 | Checksum: 22041af65
+
+Time (s): cpu = 00:00:30 ; elapsed = 00:00:49 . Memory (MB): peak = 1991.738 ; gain = 62.988
+Phase 4 Rip-up And Reroute | Checksum: 22041af65
+
+Time (s): cpu = 00:00:30 ; elapsed = 00:00:49 . Memory (MB): peak = 1991.738 ; gain = 62.988
+
+Phase 5 Delay and Skew Optimization
+
+Phase 5.1 Delay CleanUp
+
+Phase 5.1.1 Update Timing
+Phase 5.1.1 Update Timing | Checksum: 155dc45da
+
+Time (s): cpu = 00:00:30 ; elapsed = 00:00:49 . Memory (MB): peak = 1991.738 ; gain = 62.988
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=0.203  | TNS=0.000  | WHS=N/A    | THS=N/A    |
+
+Phase 5.1 Delay CleanUp | Checksum: 155dc45da
+
+Time (s): cpu = 00:00:30 ; elapsed = 00:00:49 . Memory (MB): peak = 1991.738 ; gain = 62.988
+
+Phase 5.2 Clock Skew Optimization
+Phase 5.2 Clock Skew Optimization | Checksum: 155dc45da
+
+Time (s): cpu = 00:00:30 ; elapsed = 00:00:49 . Memory (MB): peak = 1991.738 ; gain = 62.988
+Phase 5 Delay and Skew Optimization | Checksum: 155dc45da
+
+Time (s): cpu = 00:00:30 ; elapsed = 00:00:49 . Memory (MB): peak = 1991.738 ; gain = 62.988
+
+Phase 6 Post Hold Fix
+
+Phase 6.1 Hold Fix Iter
+
+Phase 6.1.1 Update Timing
+Phase 6.1.1 Update Timing | Checksum: 22570f004
+
+Time (s): cpu = 00:00:31 ; elapsed = 00:00:50 . Memory (MB): peak = 1991.738 ; gain = 62.988
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=0.203  | TNS=0.000  | WHS=0.019  | THS=0.000  |
+
+Phase 6.1 Hold Fix Iter | Checksum: 18ad7fda2
+
+Time (s): cpu = 00:00:31 ; elapsed = 00:00:50 . Memory (MB): peak = 1991.738 ; gain = 62.988
+Phase 6 Post Hold Fix | Checksum: 18ad7fda2
+
+Time (s): cpu = 00:00:31 ; elapsed = 00:00:50 . Memory (MB): peak = 1991.738 ; gain = 62.988
+
+Phase 7 Route finalize
+
+Router Utilization Summary
+  Global Vertical Routing Utilization    = 1.86351 %
+  Global Horizontal Routing Utilization  = 2.19664 %
+  Routable Net Status*
+  *Does not include unroutable nets such as driverless and loadless.
+  Run report_route_status for detailed report.
+  Number of Failed Nets               = 0
+    (Failed Nets is the sum of unrouted and partially routed nets)
+  Number of Unrouted Nets             = 0
+  Number of Partially Routed Nets     = 0
+  Number of Node Overlaps             = 0
+
+Phase 7 Route finalize | Checksum: 14b327497
+
+Time (s): cpu = 00:00:31 ; elapsed = 00:00:50 . Memory (MB): peak = 1991.738 ; gain = 62.988
+
+Phase 8 Verifying routed nets
+
+ Verification completed successfully
+Phase 8 Verifying routed nets | Checksum: 14b327497
+
+Time (s): cpu = 00:00:31 ; elapsed = 00:00:50 . Memory (MB): peak = 1991.738 ; gain = 62.988
+
+Phase 9 Depositing Routes
+Phase 9 Depositing Routes | Checksum: 195f3700c
+
+Time (s): cpu = 00:00:31 ; elapsed = 00:00:51 . Memory (MB): peak = 1991.738 ; gain = 62.988
+
+Phase 10 Post Router Timing
+INFO: [Route 35-57] Estimated Timing Summary | WNS=0.203  | TNS=0.000  | WHS=0.019  | THS=0.000  |
+
+INFO: [Route 35-327] The final timing numbers are based on the router estimated timing analysis. For a complete and accurate timing signoff, please run report_timing_summary.
+Phase 10 Post Router Timing | Checksum: 195f3700c
+
+Time (s): cpu = 00:00:31 ; elapsed = 00:00:52 . Memory (MB): peak = 1991.738 ; gain = 62.988
+INFO: [Route 35-16] Router Completed Successfully
+
+Time (s): cpu = 00:00:31 ; elapsed = 00:00:52 . Memory (MB): peak = 1991.738 ; gain = 62.988
+
+Routing Is Done.
+INFO: [Common 17-83] Releasing license: Implementation
+122 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+route_design completed successfully
+route_design: Time (s): cpu = 00:00:34 ; elapsed = 00:00:54 . Memory (MB): peak = 1991.738 ; gain = 62.988
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Write XDEF Complete: Time (s): cpu = 00:00:03 ; elapsed = 00:00:02 . Memory (MB): peak = 2010.352 ; gain = 18.613
+INFO: [Common 17-1381] The checkpoint 'C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/impl_1/voicelab_live_top_routed.dcp' has been generated.
+INFO: [runtcl-4] Executing : report_drc -file voicelab_live_top_drc_routed.rpt -pb voicelab_live_top_drc_routed.pb -rpx voicelab_live_top_drc_routed.rpx
+Command: report_drc -file voicelab_live_top_drc_routed.rpt -pb voicelab_live_top_drc_routed.pb -rpx voicelab_live_top_drc_routed.rpx
+INFO: [IP_Flow 19-1839] IP Catalog is up to date.
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 2-168] The results of DRC are in file C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/impl_1/voicelab_live_top_drc_routed.rpt.
+report_drc completed successfully
+INFO: [runtcl-4] Executing : report_methodology -file voicelab_live_top_methodology_drc_routed.rpt -pb voicelab_live_top_methodology_drc_routed.pb -rpx voicelab_live_top_methodology_drc_routed.rpx
+Command: report_methodology -file voicelab_live_top_methodology_drc_routed.rpt -pb voicelab_live_top_methodology_drc_routed.pb -rpx voicelab_live_top_methodology_drc_routed.rpx
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [DRC 23-133] Running Methodology with 2 threads
+INFO: [Vivado_Tcl 2-1520] The results of Report Methodology are in file C:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.runs/impl_1/voicelab_live_top_methodology_drc_routed.rpt.
+report_methodology completed successfully
+report_methodology: Time (s): cpu = 00:00:05 ; elapsed = 00:00:05 . Memory (MB): peak = 2015.684 ; gain = 0.000
+INFO: [runtcl-4] Executing : report_power -file voicelab_live_top_power_routed.rpt -pb voicelab_live_top_power_summary_routed.pb -rpx voicelab_live_top_power_routed.rpx
+Command: report_power -file voicelab_live_top_power_routed.rpt -pb voicelab_live_top_power_summary_routed.pb -rpx voicelab_live_top_power_routed.rpx
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+Running Vector-less Activity Propagation...
+
+Finished Running Vector-less Activity Propagation
+WARNING: [Power 33-332] Found switching activity that implies high-fanout reset nets being asserted for excessive periods of time which may result in inaccurate power analysis.
+Resolution: To review and fix problems, please run Power Constraints Advisor in the GUI from Tools > Power Constraints Advisor or run report_power with the -advisory option to generate a text report.
+134 Infos, 1 Warnings, 0 Critical Warnings and 0 Errors encountered.
+report_power completed successfully
+INFO: [runtcl-4] Executing : report_route_status -file voicelab_live_top_route_status.rpt -pb voicelab_live_top_route_status.pb
+INFO: [runtcl-4] Executing : report_timing_summary -max_paths 10 -report_unconstrained -file voicelab_live_top_timing_summary_routed.rpt -pb voicelab_live_top_timing_summary_routed.pb -rpx voicelab_live_top_timing_summary_routed.rpx -warn_on_violation 
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min_max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 2 CPUs
+INFO: [runtcl-4] Executing : report_incremental_reuse -file voicelab_live_top_incremental_reuse_routed.rpt
+INFO: [Vivado_Tcl 4-1062] Incremental flow is disabled. No incremental reuse Info to report.
+INFO: [runtcl-4] Executing : report_clock_utilization -file voicelab_live_top_clock_utilization_routed.rpt
+INFO: [runtcl-4] Executing : report_bus_skew -warn_on_violation -file voicelab_live_top_bus_skew_routed.rpt -pb voicelab_live_top_bus_skew_routed.pb -rpx voicelab_live_top_bus_skew_routed.rpx
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min_max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 2 CPUs
+Command: write_bitstream -force voicelab_live_top.bit
+Attempting to get a license for feature 'Implementation' and/or device 'xc7s50'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7s50'
+Running DRC as a precondition to command write_bitstream
+INFO: [IP_Flow 19-1839] IP Catalog is up to date.
+INFO: [DRC 23-27] Running DRC with 2 threads
+WARNING: [DRC DPIP-1] Input pipelining: DSP audio_i/volume_product input audio_i/volume_product/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+INFO: [Vivado 12-3199] DRC finished with 0 Errors, 1 Warnings
+INFO: [Vivado 12-3200] Please refer to the DRC report (report_drc) for more information.
+INFO: [Designutils 20-2272] Running write_bitstream with 2 threads.
+Loading data files...
+Loading site data...
+Loading route data...
+Processing options...
+Creating bitmap...
+Creating bitstream...
+Writing bitstream ./voicelab_live_top.bit...
+INFO: [Vivado 12-1842] Bitgen Completed Successfully.
+INFO: [Project 1-1876] WebTalk data collection is mandatory when using a ULT device. To see the specific WebTalk data collected for your design, open the usage_statistics_webtalk.html or usage_statistics_webtalk.xml file in the implementation directory.
+INFO: [Common 17-83] Releasing license: Implementation
+12 Infos, 1 Warnings, 0 Critical Warnings and 0 Errors encountered.
+write_bitstream completed successfully
+write_bitstream: Time (s): cpu = 00:00:16 ; elapsed = 00:00:23 . Memory (MB): peak = 2474.410 ; gain = 458.727
+INFO: [Common 17-206] Exiting Vivado at Sun Dec  6 18:30:07 2026...
+[Sun Dec  6 18:30:12 2026] impl_1 finished
+wait_on_runs: Time (s): cpu = 00:00:02 ; elapsed = 00:03:53 . Memory (MB): peak = 449.695 ; gain = 0.000
+# if {![string match "*Complete*" [get_property STATUS [get_runs impl_1]]]} {
+#     error "Live implementation failed"
+# }
+# open_run impl_1
+INFO: [Device 21-403] Loading part xc7s50csga324-1
+Netlist sorting complete. Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.365 . Memory (MB): peak = 850.617 ; gain = 0.000
+INFO: [Netlist 29-17] Analyzing 480 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-479] Netlist was created with Vivado 2022.2
+INFO: [Project 1-570] Preparing netlist for logic optimization
+INFO: [Timing 38-478] Restoring timing data from binary archive.
+INFO: [Timing 38-479] Binary timing data restore complete.
+INFO: [Project 1-856] Restoring constraints from binary archive.
+INFO: [Project 1-853] Binary constraint restore complete.
+Reading XDEF placement.
+Reading placer database...
+Reading XDEF routing.
+Read XDEF Files: Time (s): cpu = 00:00:01 ; elapsed = 00:00:01 . Memory (MB): peak = 1462.426 ; gain = 4.953
+Restored from archive | CPU: 1.000000 secs | Memory: 0.000000 MB |
+Finished XDEF File Restore: Time (s): cpu = 00:00:01 ; elapsed = 00:00:01 . Memory (MB): peak = 1462.426 ; gain = 4.953
+Generating merged BMM file for the design top 'voicelab_live_top'...
+INFO: [Memdata 28-144] Successfully populated the BRAM INIT strings from the following elf files: c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_microblaze_0_0/data/mb_bootloop_le.elf 
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.019 . Memory (MB): peak = 1473.805 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 242 instances were transformed.
+  LUT6_2 => LUT6_2 (LUT5, LUT6): 145 instances
+  RAM16X1D => RAM32X1D (RAMD32(x2)): 32 instances
+  RAM32X1D => RAM32X1D (RAMD32(x2)): 64 instances
+  SRLC16E => SRL16E: 1 instance 
+
+open_run: Time (s): cpu = 00:00:14 ; elapsed = 00:00:27 . Memory (MB): peak = 1473.805 ; gain = 1024.109
+# set out [file join $root build live]
+# file mkdir $out
+# report_timing_summary -report_unconstrained -file [file join $out timing.rpt]
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min_max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 2 CPUs
+# report_utilization -file [file join $out utilization.rpt]
+# report_cdc -details -file [file join $out cdc.rpt]
+INFO: [Timing 38-91] UpdateTimingParams: No interconnect No Cell Dly, Speed grade: -1, Delay Type: min_max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 2 CPUs
+INFO: [Timing 38-314] The report_cdc command only analyzes and reports clock domain crossing paths where clocks have been defined on both source and destination sides. Ports with no input delay constraint are skipped. Please run check_timing to verify there are no missing clock definitions in your design, nor any unconstrained input port.
+# report_drc -file [file join $out drc.rpt]
+Command: report_drc -file C:/Users/chaos/Downloads/385---Audio-Project/build/live/drc.rpt
+INFO: [IP_Flow 19-1839] IP Catalog is up to date.
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 2-168] The results of DRC are in file C:/Users/chaos/Downloads/385---Audio-Project/build/live/drc.rpt.
+report_drc completed successfully
+# foreach delay_type {max min} {
+#     set worst [get_timing_paths -delay_type $delay_type -max_paths 1]
+#     if {![llength $worst] || [get_property SLACK $worst] < 0} {
+#         error "Live build has missing or negative $delay_type timing slack"
+#     }
+# }
+# write_hw_platform -fixed -include_bit -force -file [file join $out voicelab_live.xsa]
+INFO: [Project 1-1918] Creating Hardware Platform: C:/Users/chaos/Downloads/385---Audio-Project/build/live/voicelab_live.xsa ...
+INFO: [Project 1-1943] The Hardware Platform can be used for Hardware
+INFO: [Project 1-1941] Successfully created Hardware Platform: C:/Users/chaos/Downloads/385---Audio-Project/build/live/voicelab_live.xsa
+INFO: [Hsi 55-2053] elapsed time for repository (D:/Vivado/2022.2/data/embeddedsw) loading 2 seconds
+# file copy -force [file join $root vivado_live voicelab.runs impl_1 voicelab_live_top.bit] [file join $out voicelab_live.bit]
+# puts "PASS: live audio implementation and hardware export"
+PASS: live audio implementation and hardware export
+INFO: [Common 17-206] Exiting Vivado at Sun Dec  6 18:30:53 2026...

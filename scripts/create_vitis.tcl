@@ -16,4 +16,7 @@ platform generate
 app create -name voicelab_app -platform voicelab_platform -domain standalone_domain -template {Empty Application(C)}
 importsources -name voicelab_app -path [file join $root firmware]
 app build -name voicelab_app
+set output [file dirname $hardware]
+set stem [file rootname [file tail $hardware]]
+file copy -force [file join $workspace voicelab_app Debug voicelab_app.elf] [file join $output ${stem}.elf]
 puts "Firmware built against the generated VoiceLab hardware platform."

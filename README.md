@@ -2,6 +2,10 @@
 
 ## Live audio baseline
 
+For the full build/program procedure and acceptance checks, see
+[Integrated live bring-up](docs/LIVE_BRINGUP.md). To build everything on
+this machine, run `./scripts/build_all_live.ps1` from the repository root.
+
 `voicelab_live_top` connects the Urbana microphone, PDM decimator, folded
 16-tap FIR, and PWM output to the shared MicroBlaze/AXI clock domain. The
 HDMI design receives raw and processed PCM and their independent valid
@@ -19,7 +23,8 @@ your tool installation paths:
 ```
 
 The live project is `vivado_live/voicelab.xpr`. Use the matching BIT/XSA
-under `build/live/` and ELF under `vitis_workspace_live/voicelab_app/Debug/`.
+under `build/live/`; the matching ELF is copied there as well as remaining
+under `vitis_workspace_live/voicelab_app/Debug/`.
 Use UART and HDMI to check bypass, FIR, preset changes, mute, and deadline
 status on the board. The standalone `urbana_audio_top.sv` and
 `constraints/urbana_audio.xdc` are for audio-only bring-up and are not the

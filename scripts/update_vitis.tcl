@@ -1,9 +1,19 @@
-# Refresh the existing Vitis platform after the final matching debug XSA export.
+# Refresh the platform AND imported firmware after the final matching XSA export.
 set root [file normalize [file join [file dirname [info script]] ..]]
-setws [file join $root vitis_workspace]
+set hardware [file join $root build voicelab_debug.xsa]
+if {[llength $argv] > 0} {set hardware [file normalize [lindex $argv 0]]}
+set workspace [file join $root vitis_workspace]
+if {[file tail $hardware] eq "voicelab_live.xsa"} {
+    set workspace [file join $root vitis_workspace_live]
+}
+setws $workspace
 platform active voicelab_platform
-platform config -updatehw [file join $root build voicelab_debug.xsa]
+platform config -updatehw $hardware
 platform generate
+foreach source [glob [file join $root firmware *.c] [file join $root firmware *.h]] {
+    file copy -force $source [file join $workspace voicelab_app src [file tail $source]]
+}
 app build -name voicelab_app
-file copy -force [file join $root vitis_workspace voicelab_app Debug voicelab_app.elf] [file join $root build voicelab_debug.elf]
-puts "Refreshed BSP/application against the final VoiceLab debug XSA."
+set stem [file rootname [file tail $hardware]]
+file copy -force [file join $workspace voicelab_app Debug voicelab_app.elf] [file join [file dirname $hardware] ${stem}.elf]
+puts "Refreshed BSP and current firmware against $hardware."

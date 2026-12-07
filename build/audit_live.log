@@ -1,0 +1,74 @@
+
+****** Vivado v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source scripts/audit_build.tcl
+# set root [file normalize [file join [file dirname [info script]] ..]]
+# set target debug
+# if {[llength $argv]} {set target [lindex $argv 0]}
+# if {$target ni {debug live}} {error "Use -tclargs debug or live"}
+# set project_dir [expr {$target eq "live" ? "vivado_live" : "vivado"}]
+# set out [expr {$target eq "live" ? [file join $root build live] : [file join $root build]}]
+# set prefix [expr {$target eq "live" ? "" : "debug_"}]
+# open_project [file join $root $project_dir voicelab.xpr]
+Scanning sources...
+Finished scanning sources
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1700] Loaded user IP repository 'c:/Users/chaos/Downloads/385---Audio-Project/reference/385_lab7_2/ip_repo'.
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'D:/Vivado/2022.2/data/ip'.
+open_project: Time (s): cpu = 00:00:10 ; elapsed = 00:00:20 . Memory (MB): peak = 433.422 ; gain = 125.473
+# open_run impl_1
+INFO: [Device 21-403] Loading part xc7s50csga324-1
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.397 . Memory (MB): peak = 836.070 ; gain = 0.000
+INFO: [Netlist 29-17] Analyzing 480 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 2 CPU seconds
+INFO: [Project 1-479] Netlist was created with Vivado 2022.2
+INFO: [Project 1-570] Preparing netlist for logic optimization
+INFO: [Timing 38-478] Restoring timing data from binary archive.
+INFO: [Timing 38-479] Binary timing data restore complete.
+INFO: [Project 1-856] Restoring constraints from binary archive.
+INFO: [Project 1-853] Binary constraint restore complete.
+Reading XDEF placement.
+Reading placer database...
+Reading XDEF routing.
+Read XDEF Files: Time (s): cpu = 00:00:01 ; elapsed = 00:00:02 . Memory (MB): peak = 1447.312 ; gain = 2.980
+Restored from archive | CPU: 1.000000 secs | Memory: 0.000000 MB |
+Finished XDEF File Restore: Time (s): cpu = 00:00:01 ; elapsed = 00:00:02 . Memory (MB): peak = 1447.312 ; gain = 2.980
+Generating merged BMM file for the design top 'voicelab_live_top'...
+INFO: [Memdata 28-144] Successfully populated the BRAM INIT strings from the following elf files: c:/Users/chaos/Downloads/385---Audio-Project/vivado_live/voicelab.gen/sources_1/bd/voicelab_bd/ip/voicelab_bd_microblaze_0_0/data/mb_bootloop_le.elf 
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.017 . Memory (MB): peak = 1458.414 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 242 instances were transformed.
+  LUT6_2 => LUT6_2 (LUT5, LUT6): 145 instances
+  RAM16X1D => RAM32X1D (RAMD32(x2)): 32 instances
+  RAM32X1D => RAM32X1D (RAMD32(x2)): 64 instances
+  SRLC16E => SRL16E: 1 instance 
+
+open_run: Time (s): cpu = 00:00:17 ; elapsed = 00:00:50 . Memory (MB): peak = 1458.414 ; gain = 1024.992
+# set pipeline [get_cells -hier -quiet -filter {NAME =~ *wr_en_q_reg*}]
+# if {![llength $pipeline]} {error "Final implementation does not contain the expected RAM write pipeline"}
+# if {[llength [get_cells -hier -quiet -filter {NAME =~ *wr_allow*}]]} {error "Stale reset gate implementation"}
+# puts "AUDIT PASS: RAM write pipeline present: $pipeline"
+AUDIT PASS: RAM write pipeline present: system_i/voicelab_bd_i/voicelab_0/inst/implementation/graphics/processed_buffer/wr_en_q_reg system_i/voicelab_bd_i/voicelab_0/inst/implementation/graphics/raw_buffer/wr_en_q_reg
+# if {[llength [get_cells -hier -quiet -filter {IS_BLACKBOX == 1}]]} {error "Unresolved implementation black box"}
+# if {$target eq "live"} {
+#     set dsp [get_cells -hier -quiet -filter {REF_NAME == DSP48E1 && NAME =~ *audio_i*}]
+#     if {[llength $dsp] < 4} {error "Expected the real four-PE audio FIR in the live implementation"}
+#     set wave_bram [get_cells -hier -quiet -filter {REF_NAME == RAMB18E1 && NAME =~ *voicelab*}]
+#     if {[llength $wave_bram] < 2} {error "Expected both waveform BRAMs in the live implementation"}
+#     puts "AUDIT PASS: live audio DSP cells: [llength $dsp]"
+#     puts "AUDIT PASS: waveform RAMB18 cells: [llength $wave_bram]"
+# }
+AUDIT PASS: live audio DSP cells: 5
+AUDIT PASS: waveform RAMB18 cells: 2
+# report_clocks -file [file join $out ${prefix}clocks.rpt]
+# report_drc -file [file join $out ${prefix}drc.rpt]
+Command: report_drc -file C:/Users/chaos/Downloads/385---Audio-Project/build/live/drc.rpt
+INFO: [IP_Flow 19-1839] IP Catalog is up to date.
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 2-168] The results of DRC are in file C:/Users/chaos/Downloads/385---Audio-Project/build/live/drc.rpt.
+report_drc completed successfully
+report_drc: Time (s): cpu = 00:00:04 ; elapsed = 00:00:06 . Memory (MB): peak = 1498.434 ; gain = 40.020
+INFO: [Common 17-206] Exiting Vivado at Sun Dec  6 18:32:28 2026...

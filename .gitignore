@@ -22,3 +22,14 @@ __pycache__/
 !reference/**/*.log
 vivado_live/
 vitis_workspace_live/
+!/build/live/
+/build/live/*
+!/build/live/voicelab_live.bit
+!/build/live/voicelab_live.xsa
+!/build/live/voicelab_live.elf
+!/build/live/*.rpt
+!/build/live/*.json
+!/build/live/xparameters.h
+!/build/live/firmware_size.txt
+!/build/live/tests/
+!/build/live/tests/tb_*.log
