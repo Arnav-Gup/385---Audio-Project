@@ -6,8 +6,8 @@ For the full build/program procedure and acceptance checks, see
 [Integrated live bring-up](docs/LIVE_BRINGUP.md). To build everything on
 this machine, run `./scripts/build_all_live.ps1` from the repository root.
 
-`voicelab_live_top` connects the Urbana microphone, PDM decimator, folded
-16-tap FIR, and PWM output to the shared MicroBlaze/AXI clock domain. The
+`voicelab_live_top` connects the Urbana microphone, two-stage PDM decimator, folded
+16-tap FIR, and fractional PWM output to the shared MicroBlaze/AXI clock domain. The
 HDMI design receives raw and processed PCM and their independent valid
 pulses. The separate synthetic debug project remains available.
 

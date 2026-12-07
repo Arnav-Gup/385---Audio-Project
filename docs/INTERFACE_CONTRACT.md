@@ -20,7 +20,7 @@ Directions below are relative to the new BD, so PCM is an input to Arnav's logic
 | audio_resetn | out | 1 | Invert for Krishna active-high reset |
 | pcm_in | in | signed 16 | Raw post-decimator sample |
 | pcm_in_valid | in | 1 | One clock pulse per raw sample |
-| pcm_out | in | signed 16 | Final selected/gained sample, before PWM |
+| pcm_out | in | signed 16 | Selected PCM after register-controlled volume, before headphone conditioning |
 | pcm_out_valid | in | 1 | Independent processed-sample pulse |
 | busy | in | 1 | High until all in-flight FIR work drains |
 | deadline_misses | in | 32 | Saturating count of enabled samples missed while busy, clears on reset |

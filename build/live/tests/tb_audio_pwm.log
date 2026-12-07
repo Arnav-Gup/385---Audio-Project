@@ -2,13 +2,13 @@
 # xsim v2022.2 (64-bit)
 # SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
 # IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
-# Start of session at: Sun Dec  6 18:09:02 2026
-# Process ID: 29232
-# Current directory: C:/Users/chaos/Downloads/385---Audio-Project/build/tests/current
+# Start of session at: Mon Dec  7 00:51:36 2026
+# Process ID: 15132
+# Current directory: C:/Users/knpla/.codex/worktrees/cic/385---Audio-Project/build/tests/current
 # Command line: xsim.exe -log tb_audio_pwm.log -mode tcl -source {xsim.dir/tb_audio_pwm/xsim_script.tcl}
-# Log file: C:/Users/chaos/Downloads/385---Audio-Project/build/tests/current/tb_audio_pwm.log
-# Journal file: C:/Users/chaos/Downloads/385---Audio-Project/build/tests/current\xsim.jou
-# Running On: DESKTOP-2G2PMTM, OS: Windows, CPU Frequency: 2208 MHz, CPU Physical cores: 6, Host memory: 17075 MB
+# Log file: C:/Users/knpla/.codex/worktrees/cic/385---Audio-Project/build/tests/current/tb_audio_pwm.log
+# Journal file: C:/Users/knpla/.codex/worktrees/cic/385---Audio-Project/build/tests/current\xsim.jou
+# Running On: LAPTOP-87QVIUAS, OS: Windows, CPU Frequency: 2112 MHz, CPU Physical cores: 4, Host memory: 16882 MB
 #-----------------------------------------------------------
 source xsim.dir/tb_audio_pwm/xsim_script.tcl
 # xsim {tb_audio_pwm} -autoloadwcfg -runall
@@ -20,6 +20,6 @@ PWM edge check: 1023 high clocks, 1 low clocks
 PWM edge check: 1023 high clocks, 1 low clocks
 PWM edge check: 512 high clocks, 512 low clocks
 PASS: tb_audio_pwm
-$finish called at time : 61450 ns : File "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_audio_pwm.sv" Line 51
+$finish called at time : 61450 ns : File "C:/Users/knpla/.codex/worktrees/cic/385---Audio-Project/tests/tb_audio_pwm.sv" Line 51
 exit
-INFO: [Common 17-206] Exiting xsim at Sun Dec  6 18:09:04 2026...
+INFO: [Common 17-206] Exiting xsim at Mon Dec  7 00:51:39 2026...

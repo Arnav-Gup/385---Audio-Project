@@ -16,7 +16,9 @@ module audio_pipeline #(
     parameter int FIR_PES         = 4,     // Number of physically instantiated PEs
     parameter int COEFF_W         = 16,    // Coefficient word width
     parameter int COEFF_FRAC      = 15,    // Fractional bits in each coefficient
-    parameter logic signed [COEFF_W-1:0] RESET_COEFF = 2048 // Default tap weight
+    parameter logic signed [COEFF_W-1:0] RESET_COEFF = 2048, // Default tap weight
+    parameter bit USE_URBANA_CIC = (DATA_W == 16 && BITS_PER_SAMPLE == 125),
+    parameter bit URBANA_HEADPHONE_OUTPUT = 0 // Center PCM and apply safe listening gain
 )(
     input logic clk,       // Shared system clock (100 MHz on Urbana)
     input logic rst,       // Synchronous active-high reset
@@ -49,6 +51,7 @@ module audio_pipeline #(
     logic use_fir;                         // Held mode for the in-flight sample
     logic [7:0] saved_volume;              // Held gain for the in-flight sample
     logic was_enabled;                    // Detect a disable edge even between PCM samples.
+    logic playback_silent;              // Mute state aligned with pcm_out_valid
     logic saved_mute;                      // Held mute for the in-flight sample
     wire signed [DATA_W-1:0] selected_sample; // Matched FIR or raw amplitude
     wire signed [DATA_W+8:0] volume_product;  // Wide signed product including gain bits
@@ -68,10 +71,17 @@ module audio_pipeline #(
         .pdm_bit(pdm_bit), .pdm_valid(pdm_valid)
     );
 
-    pdm_decimator #(.DATA_W(DATA_W), .BITS_PER_SAMPLE(BITS_PER_SAMPLE)) decimator (
-        .clk(clk), .rst(rst), .pdm_bit(pdm_bit), .pdm_valid(pdm_valid),
-        .sample_out(pcm_in), .sample_valid(pcm_in_valid)
-    );
+    if (USE_URBANA_CIC && DATA_W == 16 && BITS_PER_SAMPLE == 125) begin : g_urbana_cic
+        pdm_decimator_two_stage decimator (
+            .clk(clk), .rst(rst), .pdm_bit(pdm_bit), .pdm_valid(pdm_valid),
+            .sample(pcm_in), .sample_valid(pcm_in_valid)
+        );
+    end else begin : g_boxcar
+        pdm_decimator #(.DATA_W(DATA_W), .BITS_PER_SAMPLE(BITS_PER_SAMPLE)) decimator (
+            .clk(clk), .rst(rst), .pdm_bit(pdm_bit), .pdm_valid(pdm_valid),
+            .sample_out(pcm_in), .sample_valid(pcm_in_valid)
+        );
+    end
 
     fir_top #(
         .NUM_TAPS(FIR_TAPS), .NUM_PE(FIR_PES), .DATA_W(DATA_W),
@@ -82,8 +92,21 @@ module audio_pipeline #(
         .sample_out(fir_sample), .output_valid(fir_valid), .busy(core_busy)
     );
 
-    audio_pwm #(.DATA_W(DATA_W), .PWM_W(PWM_W)) playback (
-        .clk(clk), .rst(rst), .sample_in(pcm_out),
+    wire signed [DATA_W-1:0] playback_sample;
+    if (URBANA_HEADPHONE_OUTPUT && DATA_W == 16) begin : g_headphone_output
+        // Preserve raw and processed PCM for the graphics and meter outputs.
+        urbana_headphone_level headphone_level (
+            .clk(clk), .rst(rst), .silence(playback_silent),
+            .pcm_in(pcm_out), .pcm_valid(pcm_out_valid), .headphone_pcm(playback_sample)
+        );
+    end else begin : g_direct_pwm
+        assign playback_sample = pcm_out;
+    end
+
+    audio_pwm #(
+        .DATA_W(DATA_W), .PWM_W(PWM_W), .FRACTIONAL_DUTY(URBANA_HEADPHONE_OUTPUT)
+    ) playback (
+        .clk(clk), .rst(rst), .sample_in(playback_sample),
         .sample_valid(pcm_out_valid), .pwm_out(pwm_out)
     );
 
@@ -93,6 +116,7 @@ module audio_pipeline #(
             use_fir       <= 1'b0;
             saved_volume  <= '0;
             saved_mute    <= 1'b0;
+            playback_silent <= 1'b1;
             pcm_out       <= '0;
             pcm_out_valid <= 1'b0;
             was_enabled     <= 1'b0;
@@ -107,6 +131,7 @@ module audio_pipeline #(
                 pcm_out       <= '0;
                 pcm_out_valid <= was_enabled || pcm_in_valid;
                 saved_mute    <= 1'b1;
+                playback_silent <= 1'b1;
             end else begin
                 if (pcm_in_valid && fir_busy && !(&deadline_misses))
                     deadline_misses <= deadline_misses + 1'b1;
@@ -120,6 +145,7 @@ module audio_pipeline #(
 
                 if (fir_valid) begin
                     pcm_out_valid <= 1'b1;
+                    playback_silent <= saved_mute || (saved_volume == 0);
                     if (saved_mute)
                         pcm_out <= '0;
                     else if (saved_volume == 8'd255)

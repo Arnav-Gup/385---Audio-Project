@@ -1,0 +1,23 @@
+#-----------------------------------------------------------
+# xsim v2022.2 (64-bit)
+# SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+# IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+# Start of session at: Mon Dec  7 00:52:17 2026
+# Process ID: 25568
+# Current directory: C:/Users/knpla/.codex/worktrees/cic/385---Audio-Project/build/tests/current
+# Command line: xsim.exe -log tb_pdm_decimator_two_stage.log -mode tcl -source {xsim.dir/tb_pdm_decimator_two_stage/xsim_script.tcl}
+# Log file: C:/Users/knpla/.codex/worktrees/cic/385---Audio-Project/build/tests/current/tb_pdm_decimator_two_stage.log
+# Journal file: C:/Users/knpla/.codex/worktrees/cic/385---Audio-Project/build/tests/current\xsim.jou
+# Running On: LAPTOP-87QVIUAS, OS: Windows, CPU Frequency: 2112 MHz, CPU Physical cores: 4, Host memory: 16882 MB
+#-----------------------------------------------------------
+source xsim.dir/tb_pdm_decimator_two_stage/xsim_script.tcl
+# xsim {tb_pdm_decimator_two_stage} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+Tone 0 Hz, mean absolute PCM 0
+Tone 1000 Hz, mean absolute PCM 4943
+Tone 20000 Hz, mean absolute PCM 1
+PASS: tb_pdm_decimator_two_stage silence, sample rate, voice band and alias rejection
+$finish called at time : 9611760 ns : File "C:/Users/knpla/.codex/worktrees/cic/385---Audio-Project/tests/tb_pdm_decimator_two_stage.sv" Line 53
+exit
+INFO: [Common 17-206] Exiting xsim at Mon Dec  7 00:52:21 2026...

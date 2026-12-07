@@ -13,7 +13,7 @@ From the repository root in PowerShell:
 & ./scripts/build_all_live.ps1 -VivadoBin 'D:/Vivado/2022.2/bin' -VitisBin 'D:/Vitis/2022.2/bin'
 ```
 
-This regenerates `vivado_live/voicelab.xpr`, runs 14 RTL benches, implements
+This regenerates `vivado_live/voicelab.xpr`, runs 16 RTL benches, implements
 the live top, checks setup/hold timing, builds firmware against its XSA,
 and verifies that the exported XSA contains the exact delivered bitstream.
 It also checks that the Vitis sources and ELF match the repository and
@@ -64,7 +64,7 @@ sources before rebuilding. Rebuild the hardware if RTL or constraints change.
    the UART application into MicroBlaze memory.
 4. Open the board UART at **115200 baud, 8 data bits, no parity, 1 stop bit**.
    Firmware starts disabled and muted. Press **E**, speak near the onboard
-   microphone, then **S**. Bypass is the startup mode, volume is 64/255.
+   microphone, then **S**. Bypass is the startup mode, volume is 128/255.
 5. Check that input and output level values react to speech, audio is heard
    in both channels, and HDMI shows LIVE AUDIO with two moving waveforms.
    The microphone startup discard is 20 ms; each 256-sample trace covers
@@ -85,6 +85,14 @@ and mute the pipeline, wait for FIR idle, load all 16 taps, then restore the
 prior control state. The FIR maintains its history during bypass. The same
 mono PWM signal feeds left and right outputs.
 
+Both playback modes use a three-stage CIC to convert 2 MHz PDM to 80 kHz
+PCM, followed by a low-pass FIR and 5:1 decimation to 16 kHz.
+The UART volume acts before the headphone DC blocker and bounded
+playback gain. The PCM fed to the HDMI waveforms and level meters is taken
+upstream of that headphone stage. Fractional PWM carries fine duty updates
+across periods to reduce rounding error. Start with bypass and lower the UART
+volume if louder speech sounds raspy.
+
 The controls currently use UART. `usb_input.c` decodes keyboard reports,
 but USB host enumeration/controller integration remains pending because the
 USB host stack was not supplied. Do not expect a USB keyboard alone to
@@ -92,7 +100,7 @@ control this build.
 
 ## Verification scope and troubleshooting
 
-Fourteen self-checking RTL tests cover individual units and the joint
+Sixteen self-checking RTL tests cover individual units and the joint
 AXI-to-audio-to-graphics boundary. The system bench models PDM pin timing,
 programs signed FIR coefficients over AXI, changes mode during a sample,
 checks gain/mute and rejected unsafe coefficient writes, compares output

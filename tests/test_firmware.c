@@ -30,7 +30,7 @@ int main(void)
     usb_keyboard_state keyboard={{0}};
     uint8_t report[8]={0};
     assert(audio_initialize(&d,0)==0);
-    assert(regs[0]==AUDIO_MUTE && regs[AUDIO_VOLUME/4]==64);
+    assert(regs[0]==AUDIO_MUTE && regs[AUDIO_VOLUME/4]==128);
     assert(coeff_writes==16 && bad_writes==0);
     ui_key(&d,'e'); assert(regs[0]==AUDIO_ENABLE);
     ui_key(&d,'2'); assert(regs[AUDIO_MODE/4]==1);

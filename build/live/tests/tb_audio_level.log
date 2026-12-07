@@ -2,19 +2,19 @@
 # xsim v2022.2 (64-bit)
 # SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
 # IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
-# Start of session at: Sun Dec  6 18:07:35 2026
-# Process ID: 45432
-# Current directory: C:/Users/chaos/Downloads/385---Audio-Project/build/tests/current
+# Start of session at: Mon Dec  7 00:48:50 2026
+# Process ID: 25524
+# Current directory: C:/Users/knpla/.codex/worktrees/cic/385---Audio-Project/build/tests/current
 # Command line: xsim.exe -log tb_audio_level.log -mode tcl -source {xsim.dir/tb_audio_level/xsim_script.tcl}
-# Log file: C:/Users/chaos/Downloads/385---Audio-Project/build/tests/current/tb_audio_level.log
-# Journal file: C:/Users/chaos/Downloads/385---Audio-Project/build/tests/current\xsim.jou
-# Running On: DESKTOP-2G2PMTM, OS: Windows, CPU Frequency: 2208 MHz, CPU Physical cores: 6, Host memory: 17075 MB
+# Log file: C:/Users/knpla/.codex/worktrees/cic/385---Audio-Project/build/tests/current/tb_audio_level.log
+# Journal file: C:/Users/knpla/.codex/worktrees/cic/385---Audio-Project/build/tests/current\xsim.jou
+# Running On: LAPTOP-87QVIUAS, OS: Windows, CPU Frequency: 2112 MHz, CPU Physical cores: 4, Host memory: 16882 MB
 #-----------------------------------------------------------
 source xsim.dir/tb_audio_level/xsim_script.tcl
 # xsim {tb_audio_level} -autoloadwcfg -runall
 Time resolution is 1 ps
 run -all
 PASS tb_audio_level
-$finish called at time : 510 ns : File "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_audio_level.sv" Line 22
+$finish called at time : 510 ns : File "C:/Users/knpla/.codex/worktrees/cic/385---Audio-Project/tests/tb_audio_level.sv" Line 22
 exit
-INFO: [Common 17-206] Exiting xsim at Sun Dec  6 18:07:37 2026...
+INFO: [Common 17-206] Exiting xsim at Mon Dec  7 00:48:53 2026...

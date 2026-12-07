@@ -45,7 +45,7 @@ int audio_initialize(audio_device *dev, uintptr_t base)
 {
     dev->base = base;
     audio_write(dev, AUDIO_CONTROL, AUDIO_MUTE);
-    audio_set_volume(dev, 64);
+    audio_set_volume(dev, 128);
     if (audio_set_mode(dev, 0) || audio_load_filter(dev, filter_lowpass, 100000)) return -1;
     /* Stay disabled/muted until the user presses E after board checks. */
     return 0;

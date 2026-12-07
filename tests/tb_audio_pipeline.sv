@@ -19,7 +19,7 @@ module tb_audio_pipeline;
     wire pcm_in_valid, pcm_out_valid, fir_busy, overrun;
     wire [31:0] deadline_misses;
 
-    audio_pipeline #(.MIC_STARTUP_BITS(STARTUP_BITS)) dut (.*);
+    audio_pipeline #(.MIC_STARTUP_BITS(STARTUP_BITS), .URBANA_HEADPHONE_OUTPUT(1)) dut (.*);
 
     int mic_periods = 0;  // Number of falling microphone edges modeled
     int bit_pulses = 0;   // Number of valid bits delivered after startup
@@ -61,6 +61,9 @@ module tb_audio_pipeline;
         mic_data = 1'bz;
     end
 
+    // Calculated from three independent length-25 moving averages and the Q17 FIR.
+    localparam int EXPECTED_PCM [0:WINDOWS-1] = '{-2, 1, -2, 2, -1, -24, 110, -291, 537, -696};
+
     // Verify startup discard, phase and one valid event per 500 ns period.
     time last_bit_time = 0;
     always @(posedge dut.pdm_valid) begin
@@ -76,6 +79,7 @@ module tb_audio_pipeline;
     // The reference tracks the raw PCM history independently from DUT registers.
     int reference_history [0:15];
     int expected_output [0:WINDOWS-1];
+    logic expected_silence [0:WINDOWS-1];
     time accepted_at [0:WINDOWS-1];
     time last_input_at = 0;
     int raw_expected, raw_mac, selected_expected;
@@ -84,13 +88,13 @@ module tb_audio_pipeline;
         if (!rst && pcm_in_valid) begin
             assert (!fir_busy && input_count < WINDOWS)
                 else $fatal(1, "Unexpected PCM arrival");
-            assert (bit_pulses == (input_count + 1) * 125)
+            assert (bit_pulses >= (input_count + 1) * 125 && bit_pulses < (input_count + 1) * 125 + 25)
                 else $fatal(1, "Incorrect number of PDM bits per PCM word");
             if (input_count != 0)
                 assert ($time - last_input_at == 62500) else $fatal(1, "Wrong PCM rate");
             last_input_at = $time;
 
-            raw_expected = (ones_for_window(input_count) * 65535 + 62) / 125 - 32768;
+            raw_expected = EXPECTED_PCM[input_count];
             assert (pcm_in === 16'(raw_expected))
                 else $fatal(1, "Raw PCM %0d: expected %0d, got %0d", input_count, raw_expected, pcm_in);
 
@@ -114,6 +118,7 @@ module tb_audio_pipeline;
                 selected_expected = (selected_expected * int'(volume)) >>> 8;
 
             expected_output[input_count] = selected_expected;
+            expected_silence[input_count] = mute || (volume == 0);
             accepted_at[input_count] = $time;
             input_count++;
         end
@@ -140,21 +145,37 @@ module tb_audio_pipeline;
 
     // Track PWM slots independently from the DUT. Sample the pin after each
     // clock and compare its exact edge position with the most recent PCM word.
-    int phase, pending, active;
+    int phase, pending, active, fraction;
+    int dc, headphone_amplitude;
     int pwm_checks = 0;
     always @(posedge clk) begin
         if (rst) begin
             phase = 0;
-            pending = 512;
+            pending = 32768;
+            fraction = 0;
+            dc = 0;
             active = 512;
         end else begin
             phase = (phase + 1) % 1024;
             if (phase == 0) begin
-                active = pending;
+                active = (pending + fraction) / 64;
+                fraction = (pending + fraction) % 64;
                 pwm_checks++;
             end
-            if (pcm_out_valid)
-                pending = (int'(pcm_out) + 32768) / 64;
+            if (pcm_out_valid) begin
+                if (expected_silence[output_count-1]) begin
+                    dc = 0;
+                    pending = 32768;
+                end else begin
+                    headphone_amplitude = 4 * (int'(pcm_out) - (dc >>> 7));
+                    if (headphone_amplitude > 2048)
+                        headphone_amplitude = 2048;
+                    else if (headphone_amplitude < -2048)
+                        headphone_amplitude = -2048;
+                    pending = headphone_amplitude + 32768;
+                    dc += ((128 * int'(pcm_out) - dc) >>> 7);
+                end
+            end
         end
         #1;
         assert (pwm_out === (phase < active)) else $fatal(1, "Integrated PWM mismatch");

@@ -33,7 +33,7 @@ module voicelab_live_top (
         .audio_clk(audio_clk), .audio_resetn(audio_resetn)
     );
 
-    audio_pipeline audio_i (
+    audio_pipeline #(.URBANA_HEADPHONE_OUTPUT(1)) audio_i (
         .clk(audio_clk), .rst(!audio_resetn), .mic_data(MIC_DATA), .mic_clk(MIC_CLK),
         .enable(enable), .mute(mute), .mode(mode), .volume(volume),
         .coeff_we(coeff_we), .coeff_addr(coeff_addr), .coeff_data(coeff_data),

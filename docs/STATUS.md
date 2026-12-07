@@ -1,6 +1,22 @@
 # VoiceLab progress
 
-## Live audio integration
+## Board-tested standalone audio
+
+The Urbana standalone A/B test produced intelligible speech with the CIC
+converter. The latest path uses CIC decimation from 2 MHz to 80 kHz, a
+129-tap decimating low-pass FIR to 16 kHz, and fractional headphone PWM.
+The onboard checks found a quieter background with fractional PWM and the
+expected softer sound with SW0 set to the systolic moving-average effect.
+The latest bypass ILA comparison found zero playback clamp hits. A low
+residual noise floor remains audible.
+
+The standalone and live tops share the audio preprocessing, FIR, and
+headphone output. Live UART startup volume is 128/255. Integrated
+headphone and HDMI listening acceptance uses the matching live artifacts.
+All 16 RTL benches passed. The live implementation met timing with
+1.819 ns setup slack and 0.023 ns hold slack.
+
+## Previous live audio integration
 
 On December 6, 2026, pulled partner commit `08a2cf0` with the actual PDM,
 PWM and four-PE/16-tap FIR subsystem. Inspected its ports, signed arithmetic,
