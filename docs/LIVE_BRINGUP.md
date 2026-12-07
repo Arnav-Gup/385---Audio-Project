@@ -1,7 +1,7 @@
 # Integrated VoiceLab baseline
 
 This target combines Krishna's `audio_pipeline` and FIR source with Arnav's
-AXI registers, MicroBlaze application and HDMI graphics. The project uses
+AXI registers, MicroBlaze application, HDMI graphics, and USB keyboard host. The project uses
 Vivado/Vitis 2022.2, Urbana `xc7s50csga324-1`, and a shared BD-generated
 100 MHz audio/AXI clock. Work in this repository, not the old Lab 7 project.
 
@@ -21,10 +21,18 @@ records SHA-256 hashes in `build/live/manifest.json`. Python 3 is required
 for the final package verification. Generated Vivado/Vitis workspaces are
 local; reproduce them with the scripts after pulling the repository.
 
+Open `vivado_live/voicelab.xpr` in Vivado. In Vitis 2022.2, select
+`vitis_workspace_live` as the workspace and look for `voicelab_platform`
+and `voicelab_app`. The platform runs the standalone domain on
+`microblaze_0`. For a shorter Windows path, both Vitis Tcl scripts accept
+the workspace directory after the XSA path. Pass the same workspace path
+to `python scripts/package_live.py` when using this option.
+
 The generated project's top is **voicelab_live_top**, with
 **DEBUG_SYNTHETIC=0**. Its active pin constraints are
-`voicelab_debug.xdc` (clock/reset/UART/HDMI pins) and
-`urbana_audio_template.xdc` (live microphone/audio pins). Do not add
+`voicelab_debug.xdc` (clock/reset/UART/HDMI pins),
+`urbana_audio_template.xdc` (live microphone/audio pins), and
+`urbana_usb_host.xdc` (MAX3421E SPI and reset pins). Do not add
 `urbana_audio.xdc`; that belongs to the separate standalone audio top.
 
 The final matching programming files are:
@@ -57,18 +65,30 @@ sources before rebuilding. Rebuild the hardware if RTL or constraints change.
    `vivado -mode batch -source scripts/check_board.tcl`.
 3. With only the intended Urbana connected, run
    `xsct scripts/program_live.tcl`. This loads the BIT into volatile FPGA
-   configuration and downloads/runs the ELF. The script has not been
-   exercised against a physical board in this workspace; the manual route
-   is Program Device with the BIT in Vivado, then launch the matching ELF
+   configuration and downloads/runs the ELF. You can also use Program
+   Device with the BIT in Vivado, then launch the matching ELF
    on `microblaze_0` in Vitis. Programming the BIT alone does not install
    the UART application into MicroBlaze memory.
-4. Open the board UART at **115200 baud, 8 data bits, no parity, 1 stop bit**.
-   Firmware starts disabled and muted. Press **E**, speak near the onboard
-   microphone, then **S**. Bypass is the startup mode, volume is 128/255.
-5. Check that input and output level values react to speech, audio is heard
-   in both channels, and HDMI shows LIVE AUDIO with two moving waveforms.
-   The microphone startup discard is 20 ms; each 256-sample trace covers
-   16 ms. A monitor/frame update adds display latency independently of audio.
+4. Connect a wired USB HID boot keyboard directly to the Urbana **USB-A
+   host port**. Open the board UART at **115200 baud, 8 data bits, no parity,
+   1 stop bit** to see `USB host ready` and `USB keyboard connected` when the
+   firmware starts and the keyboard enumerates. Direct full-speed and
+   low-speed boot keyboards are supported. Use a plain keyboard for the
+   first check, since hubs and devices that require HID report protocol
+   are outside this baseline.
+5. Firmware starts disabled and muted in Normal mode at volume 128/255.
+   Press **E** on the board keyboard to enable playback. From the Vitis
+   Serial Terminal, enter **E** in the text box and click **Send**. Speak
+   near the onboard microphone and send **S** over UART to see the levels.
+6. Check that you hear audio in both channels and that HDMI shows **LIVE
+   AUDIO**. The blue input trace shows signed PCM after PDM decimation.
+   The green output trace shows the signed PCM after mode selection,
+   gain, and mute, before headphone-specific conditioning and PWM. Each trace covers 256 samples, or
+   16 ms at 16 kHz. The two displays capture independently, so compare
+   shape and amplitude rather than assuming matching sample indices.
+   The rings follow input and output peak magnitude, the green bar shows
+   output peak, and the blue bar shows volume. The active mode and
+   playback state should update when commands reach the board.
 
 | Key | Action |
 |---|---|
@@ -77,7 +97,7 @@ sources before rebuilding. Rebuild the hardware if RTL or constraints change.
 | + / - | Increase / decrease volume |
 | M | Toggle mute |
 | L / H | Load 16-tap moving-average / high-pass coefficients safely |
-| S | Print control, mode, volume, input/output level, missed deadlines |
+| S (UART only) | Print control, mode, volume, input/output level, missed deadlines |
 
 Verify mute, volume, bypass/FIR, both presets, disable/re-enable and BTN0
 reset. The deadline count should remain zero. Preset writes briefly disable
@@ -93,10 +113,31 @@ upstream of that headphone stage. Fractional PWM carries fine duty updates
 across periods to reduce rounding error. Start with bypass and lower the UART
 volume if louder speech sounds raspy.
 
-The controls currently use UART. `usb_input.c` decodes keyboard reports,
-but USB host enumeration/controller integration remains pending because the
-USB host stack was not supplied. Do not expect a USB keyboard alone to
-control this build.
+The keyboard can also be unplugged and reattached. Confirm the UART
+connection messages and use **1**, **2**, **M**, and **+/−** on the board
+keyboard while watching HDMI. The host uses AXI GPIO to talk SPI to the
+Urbana's MAX3421E. The MicroBlaze decodes boot reports and issues the same
+commands as UART. Key repeats require releasing and pressing the key again.
+Physical keyboard and HDMI acceptance of this update remain pending.
+
+## Check the FIR response
+
+Play a steady **1 kHz sine** from a phone or speaker next to the Urbana mic.
+With playback enabled and volume fixed, select **1** and note the relative
+input and output levels. Press **L** to load the 16-tap moving average and
+**2** to enable FIR. The input should remain present while the output gets
+much smaller. Then press **H** to load the complementary high-pass preset.
+The output tone should increase again. Compare using the same source
+placement and volume. **L/H** changes coefficients, and **2** selects FIR.
+
+At precisely 16 kHz, a 16-sample window contains one period of a 1 kHz
+sine. The equal taps cancel the tone and retain DC. The complementary
+preset subtracts that average from the newest sample, so it preserves the
+1 kHz component and rejects DC. The audio jack is AC-coupled, so check DC
+digitally using `tb_fir_top`. That bench drives a constant offset and a
+1 kHz sample sequence and verifies both presets sample by sample. A
+physical microphone or speaker can add noise and other frequencies, so
+the board listening test checks a strong reduction rather than exact zero.
 
 ## Verification scope and troubleshooting
 
@@ -107,6 +148,15 @@ checks gain/mute and rejected unsafe coefficient writes, compares output
 samples to an independent arithmetic reference, and renders both snapshot
 traces. Simulation does not verify analog sound quality or the physical
 board. See `STATUS.md` for measured timing and outstanding acceptance.
+
+The focused USB host C test emulates the MAX3421E SPI registers and checks
+full-speed and low-speed enumeration, report dispatch, held keys, and
+reconnection. It can be built from the repository root with host GCC:
+
+```powershell
+gcc -std=c11 -Wall -Wextra -Werror -Itests/usb_host_mock -Itests -Ifirmware firmware/usb_host.c firmware/usb_input.c tests/test_usb_host.c -o build/test_usb_host.exe
+& .\build\test_usb_host.exe
+```
 
 If HDMI has waves but headphones are silent, check E/M/volume, normal mode
 with 1, the audio jack and external speaker volume. If input level stays

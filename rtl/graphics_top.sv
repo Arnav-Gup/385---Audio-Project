@@ -15,6 +15,7 @@ module graphics_top (
 );
     logic [7:0] rd_addr;
     logic signed [15:0] input_sample, output_sample;
+    logic signed [15:0] previous_input, previous_output;
     logic input_valid, output_valid, frame_start;
     logic [9:0] drawX, drawY;
     logic [43:0] latest_metadata, frame_metadata;
@@ -22,7 +23,7 @@ module graphics_top (
     logic [11:0] wave_color, background, pixel_color;
     // Switch during vertical blank; subsequent visible pixels use the new bank.
     assign frame_start = (scanX == 0 && scanY == 480);
-    assign rd_addr = (scanX >= 192 && scanX < 448) ? (scanX - 10'd192) : 8'd0;
+    assign rd_addr = (scanX < 320) ? 8'(scanX-10'd48) : 8'(scanX-10'd336);
     waveform_buffer raw_buffer (
         .audio_clk(audio_clk), .audio_reset(audio_reset), .sample_in(pcm_in), .sample_valid(pcm_in_valid),
         .pixel_clk(pixel_clk), .pixel_reset(pixel_reset), .frame_start(frame_start),
@@ -44,21 +45,25 @@ module graphics_top (
         if (pixel_reset)
         begin
             drawX <= 0; drawY <= 0; hsync <= 0; vsync <= 0; vde <= 0; frame_metadata <= 0;
+            previous_input <= 0; previous_output <= 0;
         end
         else
         begin
             drawX <= scanX; drawY <= scanY;
             hsync <= scan_hsync; vsync <= scan_vsync; vde <= scan_vde;
+            previous_input <= input_sample; previous_output <= output_sample;
             if (frame_start) frame_metadata <= latest_metadata;
         end
     end
     waveform_renderer waves (
         .drawX(drawX), .drawY(drawY), .input_sample(input_sample), .output_sample(output_sample),
+        .previous_input(previous_input), .previous_output(previous_output),
         .input_valid(input_valid), .output_valid(output_valid), .wave_on(wave_on), .wave_color(wave_color)
     );
     ui_renderer ui (
         .drawX(drawX), .drawY(drawY), .mode(frame_metadata[43:42]),
-        .enable(frame_metadata[33]), .mute(frame_metadata[32]), .output_level(frame_metadata[15:0]),
+        .enable(frame_metadata[33]), .mute(frame_metadata[32]), .volume(frame_metadata[41:34]),
+        .input_level(frame_metadata[31:16]), .output_level(frame_metadata[15:0]),
         .debug_source(debug_source), .background(background), .text_on(text_on)
     );
     always_comb

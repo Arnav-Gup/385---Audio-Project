@@ -143,12 +143,12 @@ module tb_voicelab_system;
             $fatal(1, "Real PCM taps did not publish both waveform snapshots");
         if (input_level == 0 || output_level == 0 || deadline_misses != 0)
             $fatal(1, "Level/deadline integration failed");
-        for (int y = 96; y < 400; y++) begin
-            for (int x = 192; x < 448; x++) begin
+        for (int y = 283; y < 370; y++) begin
+            for (int x = 48; x < 592; x++) begin
                 @(negedge pixel_clk); scanX = x; scanY = y;
                 @(posedge pixel_clk); #1;
-                if ({red,green,blue} == 12'h4df) raw_pixels++;
-                if ({red,green,blue} == 12'h5f8) processed_pixels++;
+                if ({red,green,blue} == 12'h5af && x < 304) raw_pixels++;
+                if ({red,green,blue} == 12'h3da && x >= 336) processed_pixels++;
             end
         end
         if (raw_pixels < 500 || processed_pixels < 500)

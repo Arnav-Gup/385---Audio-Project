@@ -42,14 +42,20 @@ module tb_graphics;
                     if(!vde && {red,green,blue}!==0) $fatal(1,"Unblanked pixel");
                     if(frame_number==1 && x<640 && y<480) begin
                         $fwrite(f,"%0d %0d %0d\n",red*17,green*17,blue*17);captured=captured+1;
-                        if(x==64 && y==18 && {red,green,blue}!==12'heef)
-                            $fatal(1,"Title font pixel missing");
-                        if(x==384 && y==18 && dut.ui.character!==7'd83)
+                        if(x==40 && y==34 && dut.ui.character!==7'd86)
+                            $fatal(1,"Title glyph missing");
+                        if(x==480 && y==34 && dut.ui.character!==7'd83)
                             $fatal(1,"Synthetic debug label missing");
-                        if(x==200 && y==190 && {red,green,blue}!==12'h4df)
+                        if(x==176 && y==327 && {red,green,blue}!==12'h5af)
                             $fatal(1,"Raw signed mapping/BRAM latency wrong");
-                        if(x==200 && y==321 && {red,green,blue}!==12'h5f8)
+                        if(x==464 && y==326 && {red,green,blue}!==12'h3da)
                             $fatal(1,"Output signed mapping/independent valid wrong");
+                        if(x==180 && y==389 && {red,green,blue}!==12'h35c)
+                            $fatal(1,"FIR mode highlight missing");
+                        if(x==550 && y==440 && {red,green,blue}!==12'h345)
+                            $fatal(1,"Volume meter exceeds half scale");
+                        if(x==534 && y==440 && {red,green,blue}!==12'h79f)
+                            $fatal(1,"Volume meter below half scale");
                     end
                 end
             end

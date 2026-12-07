@@ -1,5 +1,46 @@
 # VoiceLab progress
 
+## Combined Urbana baseline
+
+The live build includes the tested two-stage microphone decimator and
+fractional headphone PWM, the programmable systolic FIR, and the
+MicroBlaze-controlled HDMI dashboard and USB keyboard host.
+
+- Vivado 2022.2 routed the combined design with 1.368 ns setup slack,
+  0.030 ns hold slack, and zero failing endpoints.
+- All 16 RTL benches passed. The system bench compared 330 PCM results
+  and checked both rendered traces. The firmware and USB host C tests passed.
+- Vitis 2022.2 built the application from the implemented hardware export.
+  The package check verified the BIT, XSA, ELF, and firmware sources.
+- JTAG detected the Urbana. Physical acceptance of the combined audio,
+  HDMI, and keyboard build is pending.
+
+## HDMI dashboard and USB keyboard baseline
+
+- HDMI has side-by-side 256-sample input and output plots. Each plot spans
+  about 16 ms at 16 kHz. The plots share a fixed vertical scale and clip
+  at their edges. The capture windows are independent.
+- The center rings follow input and output peak levels. The controls show
+  Normal or FIR, enabled/muted/disabled state, output level, and gain.
+  These values come from the frame-synchronized hardware state.
+- A live-only AXI GPIO maps to the onboard MAX3421E host controller.
+  MicroBlaze enumerates directly attached USB boot keyboards and forwards
+  their key reports to the same audio controls as UART.
+- All 14 RTL benches passed, including 330 checked PCM results and both
+  rendered traces in the AXI/audio/graphics integration test. The FIR
+  unit bench confirms moving-average rejection of a 1 kHz tone with DC
+  retained and high-pass rejection of DC with that tone retained.
+- Host C driver and USB tests passed, including full-/low-speed enumeration,
+  key reports, held keys and hotplug in the modeled SPI/USB connection.
+- The combined dashboard and USB implementation met routed timing in
+  Vivado 2022.2: +0.144 ns setup, +0.025 ns hold, and zero failing endpoints.
+  CDC reported 14 informational synchronizer crossings and no warnings.
+  Resource use was 3,725 LUTs, 2,959 registers, and 8 DSP48 blocks.
+- The FPGA was visible over JTAG early in this build. The programming
+  connection disappeared before board acceptance. The new build still
+  needs physical HDMI and keyboard tests. Audible microphone playback was
+  confirmed on the prior UART-controlled build.
+
 ## Board-tested standalone audio
 
 The Urbana standalone A/B test produced intelligible speech with the CIC

@@ -7,6 +7,7 @@ set target debug
 if {[llength $argv] > 0} {set target [lindex $argv 0]}
 if {$target ni {debug live}} {error "Use -tclargs debug or -tclargs live"}
 set project_dir [file join $root [expr {$target eq "live" ? "vivado_live" : "vivado"}]]
+if {[llength $argv] > 1} {set project_dir [file normalize [lindex $argv 1]]}
 create_project voicelab $project_dir -part xc7s50csga324-1 -force
 set_property target_language Verilog [current_project]
 set_property ip_repo_paths [list [file join $ref ip_repo]] [current_project]
@@ -53,6 +54,19 @@ set_property CONFIG.POLARITY ACTIVE_LOW $p
 connect_bd_net $p [get_bd_pins rst_clk_wiz_1_100M/peripheral_aresetn]
 # Reuse the verified existing HDMI peripheral address, now vacated in the NEW BD.
 assign_bd_address -offset 0x44A00000 -range 4K -target_address_space [get_bd_addr_spaces microblaze_0/Data] [get_bd_addr_segs -of_objects [get_bd_intf_pins voicelab_0/S_AXI]] -force
+if {$target eq "live"} {
+    # CPU-controlled mode-0 SPI to the Urbana MAX3421E, independent of audio.
+    set_property CONFIG.NUM_MI 4 [get_bd_cells microblaze_0_axi_periph]
+    set usb_gpio [create_bd_cell -type ip -vlnv xilinx.com:ip:axi_gpio:2.0 usb_host_gpio]
+    set_property -dict [list CONFIG.C_IS_DUAL 1 CONFIG.C_GPIO_WIDTH 3 CONFIG.C_GPIO2_WIDTH 1 \
+        CONFIG.C_ALL_OUTPUTS 1 CONFIG.C_ALL_INPUTS_2 1 CONFIG.C_DOUT_DEFAULT 0x00000004] $usb_gpio
+    connect_bd_intf_net [get_bd_intf_pins microblaze_0_axi_periph/M03_AXI] [get_bd_intf_pins usb_host_gpio/S_AXI]
+    connect_bd_net [get_bd_pins clk_wiz_1/clk_out1] [get_bd_pins usb_host_gpio/s_axi_aclk] [get_bd_pins microblaze_0_axi_periph/M03_ACLK]
+    connect_bd_net [get_bd_pins rst_clk_wiz_1_100M/peripheral_aresetn] [get_bd_pins usb_host_gpio/s_axi_aresetn] [get_bd_pins microblaze_0_axi_periph/M03_ARESETN]
+    connect_bd_net [create_bd_port -dir O -from 2 -to 0 usb_spi_out] [get_bd_pins usb_host_gpio/gpio_io_o]
+    connect_bd_net [create_bd_port -dir I -from 0 -to 0 usb_spi_miso] [get_bd_pins usb_host_gpio/gpio2_io_i]
+    assign_bd_address -offset 0x40000000 -range 64K -target_address_space [get_bd_addr_spaces microblaze_0/Data] [get_bd_addr_segs -of_objects [get_bd_intf_pins usb_host_gpio/S_AXI]] -force
+}
 validate_bd_design
 save_bd_design
 generate_target all [get_files $bd_copy]
@@ -63,6 +77,8 @@ set_property USED_IN_SYNTHESIS false [get_files voicelab_debug.xdc]
 if {$target eq "live"} {
     add_files -fileset constrs_1 [file join $root constraints urbana_audio_template.xdc]
     set_property USED_IN_SYNTHESIS false [get_files urbana_audio_template.xdc]
+    add_files -fileset constrs_1 [file join $root constraints urbana_usb_host.xdc]
+    set_property USED_IN_SYNTHESIS false [get_files urbana_usb_host.xdc]
     set_property top voicelab_live_top [current_fileset]
 } else {
     set_property top voicelab_debug_top [current_fileset]

@@ -1,14 +1,14 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
--------------------------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2022.2 (win64) Build 3671981 Fri Oct 14 05:00:03 MDT 2022
-| Date         : Mon Dec  7 01:05:36 2026
+| Date         : Mon Dec  7 01:43:02 2026
 | Host         : LAPTOP-87QVIUAS running 64-bit major release  (build 9200)
-| Command      : report_drc -file C:/Users/knpla/.codex/worktrees/cic/385---Audio-Project/build/live/drc.rpt
+| Command      : report_drc -file C:/Users/knpla/.codex/worktrees/f/385---Audio-Project/build/live/drc.rpt
 | Design       : voicelab_live_top
 | Device       : xc7s50csga324-1
 | Speed File   : -1
 | Design State : Fully Routed
--------------------------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------------------
 
 Report DRC
 

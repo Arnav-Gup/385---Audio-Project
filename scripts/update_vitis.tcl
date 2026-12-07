@@ -6,6 +6,7 @@ set workspace [file join $root vitis_workspace]
 if {[file tail $hardware] eq "voicelab_live.xsa"} {
     set workspace [file join $root vitis_workspace_live]
 }
+if {[llength $argv] > 1} {set workspace [file normalize [lindex $argv 1]]}
 setws $workspace
 platform active voicelab_platform
 platform config -updatehw $hardware

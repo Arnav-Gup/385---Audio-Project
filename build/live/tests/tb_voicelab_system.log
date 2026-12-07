@@ -2,21 +2,21 @@
 # xsim v2022.2 (64-bit)
 # SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
 # IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
-# Start of session at: Mon Dec  7 00:53:07 2026
-# Process ID: 9160
-# Current directory: C:/Users/knpla/.codex/worktrees/cic/385---Audio-Project/build/tests/current
+# Start of session at: Mon Dec  7 01:22:41 2026
+# Process ID: 11856
+# Current directory: C:/Users/knpla/.codex/worktrees/f/385---Audio-Project/build/tests/current
 # Command line: xsim.exe -log tb_voicelab_system.log -mode tcl -source {xsim.dir/tb_voicelab_system/xsim_script.tcl}
-# Log file: C:/Users/knpla/.codex/worktrees/cic/385---Audio-Project/build/tests/current/tb_voicelab_system.log
-# Journal file: C:/Users/knpla/.codex/worktrees/cic/385---Audio-Project/build/tests/current\xsim.jou
+# Log file: C:/Users/knpla/.codex/worktrees/f/385---Audio-Project/build/tests/current/tb_voicelab_system.log
+# Journal file: C:/Users/knpla/.codex/worktrees/f/385---Audio-Project/build/tests/current\xsim.jou
 # Running On: LAPTOP-87QVIUAS, OS: Windows, CPU Frequency: 2112 MHz, CPU Physical cores: 4, Host memory: 16882 MB
 #-----------------------------------------------------------
 source xsim.dir/tb_voicelab_system/xsim_script.tcl
 # xsim {tb_voicelab_system} -autoloadwcfg -runall
 Time resolution is 1 ps
 run -all
-PASS tb_voicelab_system: 349 PCM results, 768/768 waveform pixels
-$finish called at time : 21867701 ns : File "C:/Users/knpla/.codex/worktrees/cic/385---Audio-Project/tests/tb_voicelab_system.sv" Line 157
-run: Time (s): cpu = 00:00:00 ; elapsed = 00:00:21 . Memory (MB): peak = 244.969 ; gain = 0.000
+PASS tb_voicelab_system: 330 PCM results, 2088/2186 waveform pixels
+$finish called at time : 20647861 ns : File "C:/Users/knpla/.codex/worktrees/f/385---Audio-Project/tests/tb_voicelab_system.sv" Line 157
+run: Time (s): cpu = 00:00:01 ; elapsed = 00:00:29 . Memory (MB): peak = 245.023 ; gain = 0.000
 exit
-INFO: xsimkernel Simulation Memory Usage: 10088 KB (Peak: 10088 KB), Simulation CPU Usage: 20546 ms
-INFO: [Common 17-206] Exiting xsim at Mon Dec  7 00:53:31 2026...
+INFO: xsimkernel Simulation Memory Usage: 11048 KB (Peak: 11048 KB), Simulation CPU Usage: 22578 ms
+INFO: [Common 17-206] Exiting xsim at Mon Dec  7 01:23:13 2026...

@@ -3,6 +3,7 @@ from pathlib import Path
 import hashlib
 import json
 import shutil
+import sys
 import zipfile
 
 root = Path(__file__).resolve().parents[1]
@@ -15,7 +16,7 @@ with zipfile.ZipFile(xsa) as archive:
     embedded = [n for n in archive.namelist() if n.endswith(".bit")]
     assert len(embedded) == 1
     assert digest(archive.read(embedded[0])) == digest(bit.read_bytes()), "XSA/BIT mismatch"
-workspace = root / "vitis_workspace_live"
+workspace = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else root / "vitis_workspace_live"
 assert digest((workspace / "voicelab_platform/hw/voicelab_live.xsa").read_bytes()) == digest(xsa.read_bytes()), "BSP/XSA mismatch"
 assert (workspace / "voicelab_app/Debug/voicelab_app.elf").read_bytes() == elf.read_bytes(), "ELF mismatch"
 for source in (root / "firmware").iterdir():

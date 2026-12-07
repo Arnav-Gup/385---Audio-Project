@@ -1,4 +1,4 @@
-# VoiceLab - Arnav baseline workspace
+# VoiceLab
 
 ## Live audio baseline
 
@@ -6,10 +6,14 @@ For the full build/program procedure and acceptance checks, see
 [Integrated live bring-up](docs/LIVE_BRINGUP.md). To build everything on
 this machine, run `./scripts/build_all_live.ps1` from the repository root.
 
-`voicelab_live_top` connects the Urbana microphone, two-stage PDM decimator, folded
-16-tap FIR, and fractional PWM output to the shared MicroBlaze/AXI clock domain. The
-HDMI design receives raw and processed PCM and their independent valid
-pulses. The separate synthetic debug project remains available.
+`voicelab_live_top` connects the Urbana microphone, two-stage PDM decimator,
+folded 16-tap FIR, and fractional PWM output to the shared MicroBlaze/AXI
+clock domain. The HDMI dashboard shows side-by-side waveforms from microphone PCM and
+the selected, volume-adjusted PCM sent to PWM. It highlights Normal or
+FIR, shows playback state, and displays peak activity and volume.
+Use the Urbana USB-A host port for a wired USB HID boot keyboard or use
+the programming USB port's UART at 115200 8N1. The separate synthetic
+debug project remains available.
 
 Build the live target with Vivado/Vitis 2022.2 for the Urbana
 `xc7s50csga324-1`. Run these commands from the repository root, substituting
@@ -25,8 +29,10 @@ your tool installation paths:
 The live project is `vivado_live/voicelab.xpr`. Use the matching BIT/XSA
 under `build/live/`; the matching ELF is copied there as well as remaining
 under `vitis_workspace_live/voicelab_app/Debug/`.
-Use UART and HDMI to check bypass, FIR, preset changes, mute, and deadline
-status on the board. The standalone `urbana_audio_top.sv` and
+Use USB keyboard, UART, and HDMI to check bypass, FIR, preset changes, mute,
+and deadline status on the board. The FPGA audio path has separate digital
+FIR response checks for a 1 kHz tone and DC. Physical acceptance of the new
+keyboard and HDMI dashboard is pending. The standalone `urbana_audio_top.sv` and
 `constraints/urbana_audio.xdc` are for audio-only bring-up and are not the
 joint live top or its constraint set.
 
@@ -38,8 +44,8 @@ See the [interface contract](docs/INTERFACE_CONTRACT.md) and
 |---|---|
 | rtl | Modular AXI/register control, peak detector, dual-clock waveform snapshots, renderer/UI, reset/metadata bridges, peripheral and debug shell |
 | constraints | VoiceLab pin-only XDC derived from Lab 7; primary clock is defined once by the BD clock wizard |
-| firmware | C driver, safe coefficient programming, low/high-pass presets, UART application, USB boot-keyboard report adapter |
-| tests | Self-checking AXI, signed peak, asynchronous snapshot and graphics simulations; C driver/input tests |
+| firmware | C driver, safe coefficient programming, low/high-pass presets, UART controls, MAX3421E host driver and USB boot keyboard controls |
+| tests | Self-checking AXI, signed peak, waveform and graphics simulations, FIR response checks, and C tests for the driver and USB host |
 | scripts | New Vivado project generation, debug bitstream build, RTL tests, Vitis platform/application generation |
 | docs | Supplied handoff copy, extracted document context, integration contract and progress/limitations |
 | reference | Extracted Lab 7 archive; reused course clock/timing/font/HDMI/processor infrastructure |
@@ -64,7 +70,8 @@ For an existing Vitis workspace after a new hardware export, run `xsct scripts/u
 
 Program the generated debug bitstream and matching firmware ELF, connect HDMI and a UART terminal at 115200 8N1. Firmware starts disabled/muted. **E** enables, **D** disables, **1/2** selects normal/FIR, **+/-** changes volume, **M** mutes, **L/H** loads moving-average/high-pass presets, **S** prints status. In this debug build the FIR label is a control exercise and output is simply attenuated synthetic PCM. No headphones test is possible with this build.
 
-`usb_input.c` handles report decoding and key edges only. No USB host controller, hardware ports or USB driver were in the supplied archive. Connect the actual Lab 7 USB host stack to `usb_input_report()` when supplied; until then UART provides working application controls. The USB requirement is still pending board integration.
+The live target includes the MAX3421E USB path. The synthetic debug target
+uses UART controls.
 
 ## Engineering notes
 

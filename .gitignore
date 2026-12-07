@@ -21,7 +21,9 @@ __pycache__/
 !/build/tests/tb_*.log
 !reference/**/*.log
 vivado_live/
+vivado_baseline/
 vitis_workspace_live/
+vitis_workspace_baseline/
 !/build/live/
 /build/live/*
 !/build/live/voicelab_live.bit
