@@ -2,8 +2,8 @@
 # xsim v2022.2 (64-bit)
 # SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
 # IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
-# Start of session at: Sun Dec  6 18:08:54 2026
-# Process ID: 36372
+# Start of session at: Sun Dec  6 19:45:04 2026
+# Process ID: 48620
 # Current directory: C:/Users/chaos/Downloads/385---Audio-Project/build/tests/current
 # Command line: xsim.exe -log tb_fir_top.log -mode tcl -source {xsim.dir/tb_fir_top/xsim_script.tcl}
 # Log file: C:/Users/chaos/Downloads/385---Audio-Project/build/tests/current/tb_fir_top.log
@@ -14,9 +14,11 @@ source xsim.dir/tb_fir_top/xsim_script.tcl
 # xsim {tb_fir_top} -autoloadwcfg -runall
 Time resolution is 1 ps
 run -all
+PASS: 1 kHz and DC separation with 4 PEs
 PASS: FIR pipeline with 4 PEs
+PASS: 1 kHz and DC separation with 3 PEs
 PASS: FIR pipeline with 3 PEs
 PASS: tb_fir_top
-$finish called at time : 19396 ns : File "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_fir_top.sv" Line 13
+$finish called at time : 41006 ns : File "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_fir_top.sv" Line 13
 exit
-INFO: [Common 17-206] Exiting xsim at Sun Dec  6 18:08:56 2026...
+INFO: [Common 17-206] Exiting xsim at Sun Dec  6 19:45:07 2026...

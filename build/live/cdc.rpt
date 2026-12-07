@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
 -----------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2022.2 (win64) Build 3671981 Fri Oct 14 05:00:03 MDT 2022
-| Date         : Sun Dec  6 18:30:42 2026
+| Date         : Sun Dec  6 20:03:22 2026
 | Host         : DESKTOP-2G2PMTM running 64-bit major release  (build 9200)
 | Command      : report_cdc -details -file C:/Users/chaos/Downloads/385---Audio-Project/build/live/cdc.rpt
 | Design       : voicelab_live_top
@@ -13,7 +13,7 @@ CDC Report
 
 ID     Severity  Count  Description
 -----  --------  -----  ------------------------------------------
-CDC-3  Info         13  1-bit synchronized with ASYNC_REG property
+CDC-3  Info         14  1-bit synchronized with ASYNC_REG property
 
 Source Clock: input port clock
 Destination Clock: clk_out1_voicelab_bd_clk_wiz_1_0
@@ -24,6 +24,7 @@ Row  ID     Severity  Description                                 Depth  Excepti
   1  CDC-3  Info      1-bit synchronized with ASYNC_REG property      2  False Path  MIC_DATA        audio_i/capture/mic_meta_reg/D
   2  CDC-3  Info      1-bit synchronized with ASYNC_REG property      4  False Path  uart_rtl_0_rxd  system_i/voicelab_bd_i/axi_uartlite_0/U0/UARTLITE_CORE_I/UARTLITE_RX_I/INPUT_DOUBLE_REGS3/GENERATE_LEVEL_P_S_CDC.SINGLE_BIT.CROSS_PLEVEL_IN2SCNDRY_IN_cdc_to/D
   3  CDC-3  Info      1-bit synchronized with ASYNC_REG property      4  False Path  reset_rtl_0     system_i/voicelab_bd_i/rst_clk_wiz_1_100M/U0/EXT_LPF/ACTIVE_LOW_EXT.ACT_LO_EXT/GENERATE_LEVEL_P_S_CDC.SINGLE_BIT.CROSS_PLEVEL_IN2SCNDRY_IN_cdc_to/D
+  4  CDC-3  Info      1-bit synchronized with ASYNC_REG property      7  False Path  USB_SPI_MISO    usb_miso_meta_reg/D
 
 Source Clock: system_i/voicelab_bd_i/mdm_1/U0/Use_E2.BSCAN_I/Use_E2.BSCANE2_I/DRCK
 Destination Clock: clk_out1_voicelab_bd_clk_wiz_1_0

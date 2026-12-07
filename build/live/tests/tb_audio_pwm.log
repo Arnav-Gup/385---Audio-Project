@@ -2,8 +2,8 @@
 # xsim v2022.2 (64-bit)
 # SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
 # IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
-# Start of session at: Sun Dec  6 18:09:02 2026
-# Process ID: 29232
+# Start of session at: Sun Dec  6 19:45:14 2026
+# Process ID: 46252
 # Current directory: C:/Users/chaos/Downloads/385---Audio-Project/build/tests/current
 # Command line: xsim.exe -log tb_audio_pwm.log -mode tcl -source {xsim.dir/tb_audio_pwm/xsim_script.tcl}
 # Log file: C:/Users/chaos/Downloads/385---Audio-Project/build/tests/current/tb_audio_pwm.log
@@ -22,4 +22,4 @@ PWM edge check: 512 high clocks, 512 low clocks
 PASS: tb_audio_pwm
 $finish called at time : 61450 ns : File "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_audio_pwm.sv" Line 51
 exit
-INFO: [Common 17-206] Exiting xsim at Sun Dec  6 18:09:04 2026...
+INFO: [Common 17-206] Exiting xsim at Sun Dec  6 19:45:16 2026...

@@ -582,6 +582,29 @@
 
 /******************************************************************/
 
+/* Definitions for driver GPIO */
+#define XPAR_XGPIO_NUM_INSTANCES 1
+
+/* Definitions for peripheral USB_HOST_GPIO */
+#define XPAR_USB_HOST_GPIO_BASEADDR 0x40000000
+#define XPAR_USB_HOST_GPIO_HIGHADDR 0x4000FFFF
+#define XPAR_USB_HOST_GPIO_DEVICE_ID 0
+#define XPAR_USB_HOST_GPIO_INTERRUPT_PRESENT 0
+#define XPAR_USB_HOST_GPIO_IS_DUAL 1
+
+
+/******************************************************************/
+
+/* Canonical definitions for peripheral USB_HOST_GPIO */
+#define XPAR_GPIO_0_BASEADDR 0x40000000
+#define XPAR_GPIO_0_HIGHADDR 0x4000FFFF
+#define XPAR_GPIO_0_DEVICE_ID XPAR_USB_HOST_GPIO_DEVICE_ID
+#define XPAR_GPIO_0_INTERRUPT_PRESENT 0
+#define XPAR_GPIO_0_IS_DUAL 1
+
+
+/******************************************************************/
+
 #define XPAR_INTC_MAX_NUM_INTR_INPUTS 1
 #define XPAR_XINTC_HAS_IPR 1
 #define XPAR_XINTC_HAS_SIE 1
