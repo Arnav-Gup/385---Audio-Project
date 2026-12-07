@@ -4,6 +4,7 @@
 #include "sleep.h"
 #include "audio_driver.h"
 #include "ui.h"
+#include "usb_host.h"
 
 /* Select ONLY a generated symbol, never a guessed MMIO base address. */
 #if defined(XPAR_VOICELAB_0_BASEADDR)
@@ -28,6 +29,7 @@ int main(void)
     }
     xil_printf("VoiceLab: E enable, D disable, 1 normal, 2 FIR, +/- volume, M mute\r\n");
     xil_printf("L moving-average, H high-pass, S status. Starts disabled/muted; press E.\r\n");
+    usb_host_init();
     while (1) {
         if (!XUartLite_IsReceiveEmpty(UART_BASE)) {
             char key=(char)XUartLite_RecvByte(UART_BASE);
@@ -39,8 +41,7 @@ int main(void)
                     audio_read(&audio,AUDIO_OUTPUT_LEVEL),audio_read(&audio,AUDIO_DEADLINE_MISSES));
             }
         }
-        /* Add real USB host service here when its hardware/library is supplied.
-         * Dispatch reports with usb_input_report(); CPU never handles PCM. */
+        usb_host_poll(&audio);
         usleep(1000);
     }
 }

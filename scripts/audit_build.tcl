@@ -3,6 +3,7 @@ set target debug
 if {[llength $argv]} {set target [lindex $argv 0]}
 if {$target ni {debug live}} {error "Use -tclargs debug or live"}
 set project_dir [expr {$target eq "live" ? "vivado_live" : "vivado"}]
+if {[llength $argv] > 1} {set project_dir [file normalize [lindex $argv 1]]}
 set out [expr {$target eq "live" ? [file join $root build live] : [file join $root build]}]
 set prefix [expr {$target eq "live" ? "" : "debug_"}]
 open_project [file join $root $project_dir voicelab.xpr]

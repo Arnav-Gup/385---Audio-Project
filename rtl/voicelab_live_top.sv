@@ -7,6 +7,8 @@ module voicelab_live_top (
     output wire uart_rtl_0_txd,
     input logic MIC_DATA,
     output wire MIC_CLK, SPKL, SPKR,
+    input logic USB_SPI_MISO,
+    output wire USB_SPI_MOSI, USB_SPI_CCLK, USB_SS_B, USB_RESET_B,
     output wire hdmi_tmds_clk_n, hdmi_tmds_clk_p,
     output wire [2:0] hdmi_tmds_data_n, hdmi_tmds_data_p
 );
@@ -19,6 +21,15 @@ module voicelab_live_top (
     wire [7:0] volume;
     wire [3:0] coeff_addr;
     wire pwm_out;
+    (* ASYNC_REG = "TRUE" *) logic usb_miso_meta, usb_miso_sync;
+
+    // SPI is bit-banged over AXI, leaving multiple 100 MHz cycles to settle.
+    always_ff @(posedge audio_clk) begin
+        usb_miso_meta <= USB_SPI_MISO;
+        usb_miso_sync <= usb_miso_meta;
+    end
+
+    assign USB_RESET_B = audio_resetn;
 
     voicelab_bd_wrapper system_i (
         .clk_100MHz(Clk), .reset_rtl_0(!reset_rtl_0),
@@ -30,6 +41,7 @@ module voicelab_live_top (
         .busy(busy), .deadline_misses(deadline_misses),
         .enable(enable), .mute(mute), .mode(mode), .volume(volume),
         .coeff_we(coeff_we), .coeff_addr(coeff_addr), .coeff_data(coeff_data),
+        .usb_spi_out({USB_SS_B, USB_SPI_MOSI, USB_SPI_CCLK}), .usb_spi_miso(usb_miso_sync),
         .audio_clk(audio_clk), .audio_resetn(audio_resetn)
     );
 

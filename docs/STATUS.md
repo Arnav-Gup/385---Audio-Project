@@ -1,5 +1,31 @@
 # VoiceLab progress
 
+## HDMI dashboard and USB keyboard baseline
+
+- HDMI has side-by-side 256-sample input and output plots. Each plot spans
+  about 16 ms at 16 kHz. The plots share a fixed vertical scale and clip
+  at their edges. The capture windows are independent.
+- The center rings follow input and output peak levels. The controls show
+  Normal or FIR, enabled/muted/disabled state, output level, and gain.
+  These values come from the frame-synchronized hardware state.
+- A live-only AXI GPIO maps to the onboard MAX3421E host controller.
+  MicroBlaze enumerates directly attached USB boot keyboards and forwards
+  their key reports to the same audio controls as UART.
+- All 14 RTL benches passed, including 330 checked PCM results and both
+  rendered traces in the AXI/audio/graphics integration test. The FIR
+  unit bench confirms moving-average rejection of a 1 kHz tone with DC
+  retained and high-pass rejection of DC with that tone retained.
+- Host C driver and USB tests passed, including full-/low-speed enumeration,
+  key reports, held keys and hotplug in the modeled SPI/USB connection.
+- The combined dashboard and USB implementation met routed timing in
+  Vivado 2022.2: +0.144 ns setup, +0.025 ns hold, and zero failing endpoints.
+  CDC reported 14 informational synchronizer crossings and no warnings.
+  Resource use was 3,725 LUTs, 2,959 registers, and 8 DSP48 blocks.
+- The FPGA was visible over JTAG early in this build. The programming
+  connection disappeared before board acceptance. The new build still
+  needs physical HDMI and keyboard tests. Audible microphone playback was
+  confirmed on the prior UART-controlled build.
+
 ## Live audio integration
 
 On December 6, 2026, pulled partner commit `08a2cf0` with the actual PDM,

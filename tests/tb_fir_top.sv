@@ -14,7 +14,7 @@ module tb_fir_top;
     end
 
     initial begin
-        #50000;
+        #100000;
         $fatal(1, "FIR testbench timed out");
     end
 endmodule
@@ -24,6 +24,11 @@ module fir_top_test #(parameter int NUM_PE = 4)(
 );
     localparam int NUM_TAPS = 16;
     localparam int NUM_GROUPS = (NUM_TAPS + NUM_PE - 1) / NUM_PE;
+    // One signed 1 kHz period at the baseline 16 kHz sample rate.
+    localparam logic signed [15:0] TONE [0:15] = '{
+        0, 3061, 5657, 7391, 8000, 7391, 5657, 3061,
+        0, -3061, -5657, -7391, -8000, -7391, -5657, -3061
+    };
 
     logic clk, reset;
     logic sample_valid, coeff_we;
@@ -198,6 +203,24 @@ module fir_top_test #(parameter int NUM_PE = 4)(
         expect_sample(-1); // The two newest samples sum to -1.
         send_sample(-32768);
         expect_sample(-32768);
+
+        // Sixteen equal taps reject a full 1 kHz period while retaining DC.
+        for (int k = 0; k < NUM_TAPS; k++)
+            write_coefficient(4'(k), 2048);
+        for (int k = 0; k < 32; k++) begin
+            send_sample(TONE[k % 16] + 16'sd3000);
+            if (k >= 15) expect_sample(3000);
+            else wait (output_valid);
+        end
+
+        // Identity minus moving average cancels that DC and retains the tone.
+        for (int k = 0; k < NUM_TAPS; k++)
+            write_coefficient(4'(k), (k == 0) ? 30720 : -2048);
+        for (int k = 0; k < 32; k++) begin
+            send_sample(TONE[k % 16] + 16'sd3000);
+            expect_sample(TONE[k % 16]);
+        end
+        $display("PASS: 1 kHz and DC separation with %0d PEs", NUM_PE);
 
         $display("PASS: FIR pipeline with %0d PEs", NUM_PE);
         passed = 1;

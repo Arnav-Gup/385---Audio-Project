@@ -1,15 +1,18 @@
 # Generate the live project first with create_project.tcl -tclargs live.
 set root [file normalize [file join [file dirname [info script]] ..]]
-open_project [file join $root vivado_live voicelab.xpr]
+set project_dir [file join $root vivado_live]
+if {[llength $argv]} {set project_dir [file normalize [lindex $argv 0]]}
+set jobs 4
+open_project [file join $project_dir voicelab.xpr]
 if {[get_property TOP [get_filesets sources_1]] ne "voicelab_live_top"} {
     error "This project does not have the live audio top"
 }
-launch_runs synth_1 -jobs 2
+launch_runs synth_1 -jobs $jobs
 wait_on_run synth_1
 if {![string match "*Complete*" [get_property STATUS [get_runs synth_1]]]} {
     error "Live synthesis failed"
 }
-launch_runs impl_1 -to_step write_bitstream -jobs 2
+launch_runs impl_1 -to_step write_bitstream -jobs $jobs
 wait_on_run impl_1
 if {![string match "*Complete*" [get_property STATUS [get_runs impl_1]]]} {
     error "Live implementation failed"
@@ -28,5 +31,5 @@ foreach delay_type {max min} {
     }
 }
 write_hw_platform -fixed -include_bit -force -file [file join $out voicelab_live.xsa]
-file copy -force [file join $root vivado_live voicelab.runs impl_1 voicelab_live_top.bit] [file join $out voicelab_live.bit]
+file copy -force [file join $project_dir voicelab.runs impl_1 voicelab_live_top.bit] [file join $out voicelab_live.bit]
 puts "PASS: live audio implementation and hardware export"
