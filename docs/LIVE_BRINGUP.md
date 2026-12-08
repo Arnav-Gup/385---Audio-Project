@@ -98,6 +98,7 @@ sources before rebuilding. Rebuild the hardware if RTL or constraints change.
 | M | Toggle mute |
 | L / H | Load 16-tap moving-average / high-pass coefficients safely |
 | S (UART only) | Print control, mode, volume, input/output level, missed deadlines |
+| U (UART only) | Print USB controller, enumeration and receive FIFO status |
 
 Verify mute, volume, bypass/FIR, both presets, disable/re-enable and BTN0
 reset. The deadline count should remain zero. Preset writes briefly disable
@@ -118,7 +119,8 @@ connection messages and use **1**, **2**, **M**, and **+/−** on the board
 keyboard while watching HDMI. The host uses AXI GPIO to talk SPI to the
 Urbana's MAX3421E. The MicroBlaze decodes boot reports and issues the same
 commands as UART. Key repeats require releasing and pressing the key again.
-Physical keyboard and HDMI acceptance of this update remain pending.
+The combined baseline was reported working on the Urbana on December 8,
+2026. See [VoiceLab progress](STATUS.md) for the USB bring-up changes.
 
 ## Check the FIR response
 

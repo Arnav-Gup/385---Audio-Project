@@ -12,8 +12,20 @@ MicroBlaze-controlled HDMI dashboard and USB keyboard host.
   and checked both rendered traces. The firmware and USB host C tests passed.
 - Vitis 2022.2 built the application from the implemented hardware export.
   The package check verified the BIT, XSA, ELF, and firmware sources.
-- JTAG detected the Urbana. Physical acceptance of the combined audio,
-  HDMI, and keyboard build is pending.
+- The combined baseline was reported working on the Urbana on December 8,
+  2026.
+
+### USB keyboard bring-up
+
+- Read the MAX3421E bus state recorded on attach and detach so enumeration
+  can proceed when the sample command's readback stays set.
+- Wait for the receive FIFO to publish a packet after an IN transfer and
+  drain pending packets before starting an endpoint-zero request.
+- Added the UART `U` command to show controller status, the enumeration
+  step and transfer result, and receive byte counts.
+- Extended the USB regression test to cover the sample-command readback,
+  delayed receive-ready, and a leftover two-byte packet. Rebuilt and
+  verified the MicroBlaze ELF against the original combined XSA and BIT.
 
 ## HDMI dashboard and USB keyboard baseline
 

@@ -23,7 +23,7 @@ enum {
     TOKEN_OUT_STATUS = 0xa0,
     RESULT_OK = 0, RESULT_NAK = 4, RESULT_TOGERR = 6, RESULT_TIMEOUT = 0xff,
     GPIO_OUT = 0, GPIO_IN = 8, SPI_CLOCK = 1, SPI_MOSI = 2, SPI_SS = 4,
-    KEYBOARD_ADDRESS = 1, BOOT_REPORT_SIZE = 8,
+    KEYBOARD_ADDRESS = 1, BOOT_REPORT_SIZE = 8, RX_FIFO_BUFFERS = 2,
     DESC_DEVICE = 1, DESC_CONFIGURATION = 2, DESC_INTERFACE = 4, DESC_ENDPOINT = 5,
     USB_GET_DESCRIPTOR = 6, USB_SET_ADDRESS = 5, USB_SET_CONFIGURATION = 9,
     HID_SET_PROTOCOL = 11
@@ -39,6 +39,14 @@ static struct {
     unsigned in_toggle;
     unsigned packet0;
     unsigned mode;
+    const char *enum_step;
+    unsigned enum_token;
+    unsigned enum_result;
+    unsigned rx_expected;
+    unsigned rx_received;
+    unsigned rx_packet;
+    unsigned rx_irq;
+    unsigned rx_discarded;
     uint8_t configuration[512];
     int ready;
     int chip_found;
@@ -117,8 +125,10 @@ static unsigned transaction(unsigned token, unsigned endpoint)
 
 static int control_token(unsigned token)
 {
+    host.enum_token = token;
     for (unsigned i = 0; i < 30; ++i) {
         unsigned result = transaction(token, 0);
+        host.enum_result = result;
         if (result != RESULT_NAK) return result == RESULT_OK ? 0 : -1;
         usleep(1000);
     }
@@ -131,6 +141,21 @@ static int control(unsigned type, unsigned request, unsigned value, unsigned ind
 {
     uint8_t setup[8] = {type, request, value & 0xff, value >> 8,
                         index & 0xff, index >> 8, length & 0xff, length >> 8};
+    host.rx_expected = length;
+    host.rx_received = 0;
+    host.rx_packet = 0;
+    host.rx_irq = 0;
+    host.rx_discarded = 0;
+    /* A failed request can leave up to two packets queued. Clear them before SETUP. */
+    for (unsigned i = 0; i < RX_FIFO_BUFFERS && (reg_read(R_HIRQ) & RCVDAV); ++i) {
+        receive_packet(0, 0);
+        ++host.rx_discarded;
+    }
+    host.rx_irq = reg_read(R_HIRQ);
+    if (host.rx_irq & RCVDAV) {
+        host.enum_result = RESULT_TIMEOUT;
+        return -1;
+    }
     fifo_write(R_SUDFIFO, setup, sizeof setup);
     if (control_token(TOKEN_SETUP)) return -1;
 
@@ -139,10 +164,17 @@ static int control(unsigned type, unsigned request, unsigned value, unsigned ind
         reg_write(R_HCTL, DATA1_RECEIVE);
         while (received < length) {
             if (control_token(TOKEN_IN)) return -1;
-            if (!(reg_read(R_HIRQ) & RCVDAV)) return -1;
+            /* Read the FIFO only after the controller publishes the packet. */
+            for (unsigned i = 0; i < 32; ++i) {
+                host.rx_irq = reg_read(R_HIRQ);
+                if (host.rx_irq & RCVDAV) break;
+            }
+            if (!(host.rx_irq & RCVDAV)) return -1;
             unsigned packet = receive_packet(data + received, length - received);
+            host.rx_packet = packet;
             if (packet > length - received) return -1;
             received += packet;
+            host.rx_received = received;
             if (packet < host.packet0) break;
         }
         reg_write(R_HCTL, DATA1_SEND);
@@ -184,41 +216,61 @@ static int enumerate(void)
     uint8_t *config = host.configuration;
     reg_write(R_PERADDR, 0);
     host.packet0 = 8;
+    host.enum_step = "device-header";
     if (control(0x80, USB_GET_DESCRIPTOR, DESC_DEVICE << 8, 0, device, 8) != 8 ||
         device[1] != DESC_DEVICE) return -1;
     host.packet0 = device[7];
     if (host.packet0 != 8 && host.packet0 != 16 && host.packet0 != 32 && host.packet0 != 64)
         return -1;
+    host.enum_step = "set-address";
     if (control(0, USB_SET_ADDRESS, KEYBOARD_ADDRESS, 0, 0, 0) < 0) return -1;
     usleep(2000);
     reg_write(R_PERADDR, KEYBOARD_ADDRESS);
+    host.enum_step = "device-descriptor";
     if (control(0x80, USB_GET_DESCRIPTOR, DESC_DEVICE << 8, 0, device, sizeof device) != (int)sizeof device ||
         device[1] != DESC_DEVICE) return -1;
 
     for (unsigned i = 0; i < device[17]; ++i) {
         unsigned descriptor = (DESC_CONFIGURATION << 8) | i;
+        host.enum_step = "config-header";
         if (control(0x80, USB_GET_DESCRIPTOR, descriptor, 0, config, 9) != 9 ||
             config[1] != DESC_CONFIGURATION) return -1;
         unsigned length = config[2] | ((unsigned)config[3] << 8);
         if (length < 9 || length > sizeof host.configuration) continue;
-        if (control(0x80, USB_GET_DESCRIPTOR, descriptor, 0, config, length) != (int)length ||
-            find_boot_keyboard(config, length)) continue;
-        if (control(0, USB_SET_CONFIGURATION, config[5], 0, 0, 0) < 0 ||
-            control(0x21, HID_SET_PROTOCOL, 0, host.interface, 0, 0) < 0) return -1;
+        host.enum_step = "config-descriptor";
+        if (control(0x80, USB_GET_DESCRIPTOR, descriptor, 0, config, length) != (int)length)
+            continue;
+        host.enum_step = "find-boot-interface";
+        if (find_boot_keyboard(config, length)) continue;
+        host.enum_step = "set-configuration";
+        if (control(0, USB_SET_CONFIGURATION, config[5], 0, 0, 0) < 0) return -1;
+        host.enum_step = "set-boot-protocol";
+        if (control(0x21, HID_SET_PROTOCOL, 0, host.interface, 0, 0) < 0) return -1;
         host.in_toggle = DATA0_RECEIVE;
+        host.enum_step = "configured";
         return 0;
     }
     return -1;
 }
 
-/* Interpret J and K relative to MODE_LOW, then select actual device speed. */
-static unsigned sample_bus(void)
+void usb_host_print_status(void)
 {
-    reg_write(R_HCTL, SAMPLE_BUS);
-    for (unsigned i = 0; i < 32; ++i) {
-        if (!(reg_read(R_HCTL) & SAMPLE_BUS)) return reg_read(R_HRSL) & 0xc0;
-    }
-    return 0;
+    unsigned revision = reg_read(R_REVISION);
+    unsigned mode = reg_read(R_MODE);
+    unsigned irq = reg_read(R_HIRQ);
+    unsigned port_enabled = reg_read(R_IOPINS1) & 1u;
+    unsigned control = reg_read(R_HCTL);
+    unsigned status = reg_read(R_HRSL);
+
+    xil_printf("USB diag rev=%x ready=%d mode=%x irq=%x vbus_ctl=%d bus=%d hctl=%x result=%x\r\n",
+               revision, host.ready, mode, irq, port_enabled, status & 0xc0, control, status & 0x0f);
+    if (host.enum_step)
+        xil_printf("USB enum step=%s token=%x result=%x\r\n",
+                   host.enum_step, host.enum_token, host.enum_result);
+    if (host.rx_expected)
+        xil_printf("USB rx got=%d want=%d packet=%d max=%d irq=%x discarded=%d\r\n",
+                   host.rx_received, host.rx_expected, host.rx_packet, host.packet0,
+                   host.rx_irq, host.rx_discarded);
 }
 
 static void set_mode(unsigned mode)
@@ -234,6 +286,7 @@ static void drop_keyboard(void)
     host.failures = 0;
     host.keys = (usb_keyboard_state){{0}};
     set_mode(MODE_HOST);
+    reg_write(R_HCTL, SAMPLE_BUS);
 }
 
 void usb_host_init(void)
@@ -251,6 +304,7 @@ void usb_host_init(void)
     reg_write(R_IOPINS1, 1);   /* Urbana GPOUT0 enables the USB-A power switch. */
     set_mode(MODE_HOST);
     reg_write(R_HIRQ, 0xff);
+    reg_write(R_HCTL, SAMPLE_BUS);
     host.wait_ms = 100;
     host.chip_found = 1;
     xil_printf("USB host ready (revision %x)\r\n", revision);
@@ -263,8 +317,9 @@ void usb_host_poll(audio_device *audio)
     if (host.ready) {
         host.wait_ms = host.interval - 1;
         if (reg_read(R_HIRQ) & CONDET) {
+            unsigned state = reg_read(R_HRSL) & 0xc0;
             reg_write(R_HIRQ, CONDET);
-            if (sample_bus() != J_STATUS) { drop_keyboard(); return; }
+            if (state != J_STATUS) { drop_keyboard(); return; }
         }
         reg_write(R_HCTL, (uint8_t)host.in_toggle);
         unsigned result = transaction(TOKEN_IN, host.endpoint);
@@ -284,9 +339,14 @@ void usb_host_poll(audio_device *audio)
     }
 
     host.wait_ms = 100;
-    unsigned state = sample_bus();
+    // HRSL latches the bus state on attach and detach (CONDET).
+    // A startup sample also covers a keyboard that is already plugged in.
+    unsigned state = reg_read(R_HRSL) & 0xc0;
     if (state != J_STATUS && state != K_STATUS) return;
     if (state == K_STATUS) set_mode(host.mode ^ MODE_LOW);
+    host.enum_step = "bus-reset";
+    host.enum_token = 0;
+    host.enum_result = 0;
     usleep(100000);  /* Debounce attach before resetting the device. */
     reg_write(R_HCTL, BUS_RESET);
     for (unsigned i = 0; i < 50 && (reg_read(R_HCTL) & BUS_RESET); ++i) usleep(1000);
@@ -309,4 +369,5 @@ void usb_host_poll(audio_device *audio)
 #else
 void usb_host_init(void) { }
 void usb_host_poll(audio_device *audio) { (void)audio; }
+void usb_host_print_status(void) { }
 #endif

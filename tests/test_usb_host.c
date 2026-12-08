@@ -12,6 +12,7 @@
 
 static unsigned pins = 4, bit_count, byte_count, command, tx_byte, rx_byte, miso;
 static unsigned progress, input_pos, fifo_pos, setup_pos, toggle;
+static unsigned receive_irq_delay;
 static unsigned wire_speed, attached, next_key, key_available, calls, last_key;
 static uint8_t registers[32], setup[8], rcv_fifo[64];
 
@@ -51,6 +52,7 @@ static void transfer(unsigned token)
     if (token == 0x10) {
         input_pos = 0;
         assert(setup_pos == sizeof setup);
+        assert(!(registers[25] & 0x04));
         if (setup[1] == 5) assert(progress == 0 && registers[28] == 0 && setup[2] == 1);
         if (setup[1] == 9) assert(progress == 1 && registers[28] == 1 && setup[2] == 1);
         if (setup[1] == 11) assert(progress == 2 && setup[0] == 0x21 && setup[2] == 0);
@@ -60,6 +62,8 @@ static void transfer(unsigned token)
         unsigned packet = length - input_pos > 8 ? 8 : length - input_pos;
         assert(setup[0] == 0x80 && setup[1] == 6 && packet != 0);
         fifo_from(desc + input_pos, packet);
+        registers[25] &= ~0x04;
+        receive_irq_delay = 3;  /* Publish RCVDAV after the transfer-complete IRQ. */
         input_pos += packet;
     } else if (token == 0x80) {
         assert(setup[1] == 5 || setup[1] == 9 || setup[1] == 11);
@@ -79,6 +83,21 @@ static void transfer(unsigned token)
     } else assert(!"unexpected HXFR token");
 }
 
+static void update_bus_state(void)
+{
+    unsigned expected_j = wire_speed == !!(registers[27] & 2);
+    unsigned line_state = attached ? (expected_j ? 0x80 : 0x40) : 0;
+    registers[31] = (registers[31] & 0x3f) | line_state;
+}
+
+static void set_device(unsigned present, unsigned low_speed)
+{
+    attached = present;
+    wire_speed = low_speed;
+    update_bus_state();
+    registers[25] |= 0x20;
+}
+
 static void reg_write(unsigned reg, uint8_t value)
 {
     if (reg == 25) registers[25] &= ~value;
@@ -87,13 +106,16 @@ static void reg_write(unsigned reg, uint8_t value)
         setup[setup_pos++] = value;
     } else if (reg == 30) transfer(value);
     else if (reg == 29 && value == 4) {
-        unsigned expected_j = wire_speed == !!(registers[27] & 2);
-        registers[31] = attached ? (expected_j ? 0x80 : 0x40) : 0;
-        registers[29] = 0;
+        update_bus_state();
+        /* Reproduce Urbana: SAMPLEBUS reads back set while HRSL is valid. */
+        registers[29] = value;
     } else if (reg == 29 && value == 1) {
+        const uint8_t stale_packet[] = {0, 1};
         progress = 0;
         toggle = 0;
         registers[29] = 0;
+        /* Model an unread descriptor tail left by a failed control read. */
+        fifo_from(stale_packet, sizeof stale_packet);
     } else registers[reg] = value;
 }
 
@@ -113,8 +135,11 @@ void Xil_Out32(uintptr_t address, uint32_t value)
         if (!bit_count) {
             unsigned reg = command >> 3;
             rx_byte = 0;
-            if (byte_count && !(command & 2))
+            if (byte_count && !(command & 2)) {
+                if (reg == 25 && receive_irq_delay && --receive_irq_delay == 0)
+                    registers[25] |= 0x04;
                 rx_byte = reg == 1 ? rcv_fifo[fifo_pos++] : registers[reg];
+            }
             tx_byte = 0;
         }
         miso = (rx_byte >> (7 - bit_count)) & 1;
@@ -153,7 +178,7 @@ int main(void)
     assert(registers[20] == 1);
     tick(220);
     assert(progress == 0 && calls == 0);
-    attached = 1;
+    set_device(1, 0);
     tick(105);
     assert(progress == 3);
     send_key(0x08); /* Enable. */
@@ -164,10 +189,9 @@ int main(void)
     send_key(0x1f);
     assert(calls == 2 && last_key == '2');
 
-    attached = 0;
-    registers[25] |= 0x20;
+    set_device(0, 0);
     tick(20);
-    attached = wire_speed = 1;
+    set_device(1, 1);
     tick(120);
     assert(progress == 3);
     send_key(0x1f); /* Reconnect clears held-key state. */

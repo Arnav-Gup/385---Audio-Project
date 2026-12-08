@@ -40,6 +40,7 @@ int main(void)
                     audio_read(&audio,AUDIO_VOLUME),audio_read(&audio,AUDIO_INPUT_LEVEL),
                     audio_read(&audio,AUDIO_OUTPUT_LEVEL),audio_read(&audio,AUDIO_DEADLINE_MISSES));
             }
+            if (key=='u' || key=='U') usb_host_print_status();
         }
         usb_host_poll(&audio);
         usleep(1000);
