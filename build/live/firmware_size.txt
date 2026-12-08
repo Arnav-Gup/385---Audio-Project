@@ -1,2 +1,2 @@
    text	   data	    bss	    dec	    hex	filename
-  15556	    320	   3700	  19576	   4c78	build/live/voicelab_live.elf
+  16568	    320	   3696	  20584	   5068	build/live/voicelab_live.elf

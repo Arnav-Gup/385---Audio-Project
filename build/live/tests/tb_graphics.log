@@ -2,8 +2,8 @@
 # xsim v2022.2 (64-bit)
 # SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
 # IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
-# Start of session at: Mon Dec  7 01:18:57 2026
-# Process ID: 20060
+# Start of session at: Tue Dec  8 09:07:12 2026
+# Process ID: 26704
 # Current directory: C:/Users/knpla/.codex/worktrees/f/385---Audio-Project/build/tests/current
 # Command line: xsim.exe -log tb_graphics.log -mode tcl -source {xsim.dir/tb_graphics/xsim_script.tcl}
 # Log file: C:/Users/knpla/.codex/worktrees/f/385---Audio-Project/build/tests/current/tb_graphics.log
@@ -15,8 +15,8 @@ source xsim.dir/tb_graphics/xsim_script.tcl
 Time resolution is 1 ps
 run -all
 PASS tb_graphics
-$finish called at time : 33600221 ns : File "C:/Users/knpla/.codex/worktrees/f/385---Audio-Project/tests/tb_graphics.sv" Line 66
-run: Time (s): cpu = 00:00:00 ; elapsed = 00:00:24 . Memory (MB): peak = 256.316 ; gain = 0.000
+$finish called at time : 33600221 ns : File "C:/Users/knpla/.codex/worktrees/f/385---Audio-Project/tests/tb_graphics.sv" Line 79
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:00:23 . Memory (MB): peak = 240.215 ; gain = 7.945
 exit
-INFO: xsimkernel Simulation Memory Usage: 10900 KB (Peak: 10900 KB), Simulation CPU Usage: 22530 ms
-INFO: [Common 17-206] Exiting xsim at Mon Dec  7 01:19:24 2026...
+INFO: xsimkernel Simulation Memory Usage: 10332 KB (Peak: 10332 KB), Simulation CPU Usage: 22843 ms
+INFO: [Common 17-206] Exiting xsim at Tue Dec  8 09:07:38 2026...

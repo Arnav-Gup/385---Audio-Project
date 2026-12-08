@@ -18,7 +18,15 @@ module audio_regs (
     output logic [7:0] volume,
     output logic coeff_we,
     output logic [3:0] coeff_addr,
-    output logic signed [15:0] coeff_data
+    output logic signed [15:0] coeff_data,
+    output logic [1:0] clip_slot,
+    output logic clip_record_toggle, clip_play_command, clip_delete_command,
+    input logic [2:0] clip_occupied,
+    input logic clip_recording, clip_playing, clip_library_full,
+    input logic [1:0] clip_active_slot,
+    input logic [16:0] clip_sample_count,
+    input logic [9:0] clip_duration_hundredths,
+    input logic [29:0] clip_durations
 );
     logic [15:0] coefficients [0:15];
     logic coeff_selected;
@@ -36,7 +44,12 @@ module audio_regs (
             if (wr_addr[1:0] != 0) wr_error = 1'b1;
             else if (coeff_selected) wr_error = enable || busy;
             else if (wr_addr == 12'h004) wr_error = wr_strb[0] && (wr_data[1:0] > 1);
-            else if (wr_addr != 12'h000 && wr_addr != 12'h008) wr_error = 1'b1;
+            else if (wr_addr == 12'h00c)
+                wr_error = wr_strb[0] && ((wr_data[0] && wr_data[1]) ||
+                    (wr_data[0] && wr_data[2]) || (wr_data[1] && wr_data[2]));
+            else if (wr_addr == 12'h010) wr_error = wr_strb[0] && (wr_data[1:0] >= 3);
+            else if (wr_addr != 12'h000 && wr_addr != 12'h008 &&
+                     wr_addr != 12'h00c && wr_addr != 12'h010) wr_error = 1'b1;
         end
     end
     always_ff @(posedge clk)
@@ -50,18 +63,31 @@ module audio_regs (
             coeff_we <= 1'b0;
             coeff_addr <= 0;
             coeff_data <= 0;
+            clip_slot <= 0;
+            clip_record_toggle <= 0;
+            clip_play_command <= 0;
+            clip_delete_command <= 0;
             for (integer i = 0; i < 16; i = i + 1)
                 coefficients[i] <= 16'h0800;
         end
         else
         begin
             coeff_we <= 1'b0;
+            clip_record_toggle <= 0;
+            clip_play_command <= 0;
+            clip_delete_command <= 0;
             if (wr_en && !wr_error)
             begin
                 case (wr_addr)
                     12'h000: if (wr_strb[0]) begin enable <= wr_data[0]; mute <= wr_data[1]; end
                     12'h004: if (wr_strb[0]) mode <= wr_data[1:0];
                     12'h008: if (wr_strb[0]) volume <= wr_data[7:0];
+                    12'h00c: if (wr_strb[0]) begin
+                        clip_record_toggle <= wr_data[0];
+                        clip_play_command <= wr_data[1];
+                        clip_delete_command <= wr_data[2];
+                    end
+                    12'h010: if (wr_strb[0] && wr_data[1:0] < 3) clip_slot <= wr_data[1:0];
                     default: if (coeff_selected && (|wr_strb[1:0]))
                     begin
                         coefficients[wr_addr[5:2]] <= merged_coeff;
@@ -86,6 +112,12 @@ module audio_regs (
                 12'h01c: rd_data = {16'd0, input_level};
                 12'h020: rd_data = {16'd0, output_level};
                 12'h024: rd_data = deadline_misses;
+                12'h028: rd_data = {8'd0, clip_sample_count[15:0], clip_library_full,
+                    clip_playing, clip_recording, clip_active_slot, clip_occupied};
+                12'h02c: rd_data = {22'd0, clip_duration_hundredths};
+                12'h030: rd_data = {29'd0, clip_occupied};
+                12'h034: rd_data = {30'd0, clip_slot};
+                12'h038: rd_data = {2'd0, clip_durations[29:20], clip_durations[19:10], clip_durations[9:0]};
                 default: if (rd_addr >= 12'h040 && rd_addr <= 12'h07c)
                     rd_data = {16'd0, coefficients[rd_addr[5:2]]};
             endcase

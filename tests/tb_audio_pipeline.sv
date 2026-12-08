@@ -13,6 +13,14 @@ module tb_audio_pipeline;
     logic mute, coeff_we;
     logic [3:0] coeff_addr;
     logic signed [15:0] coeff_data;
+    logic [1:0] clip_slot=0;
+    logic clip_record_toggle=0, clip_play_command=0, clip_delete_command=0;
+    wire [2:0] clip_occupied;
+    wire clip_recording, clip_playing, clip_library_full;
+    wire [1:0] clip_active_slot;
+    wire [16:0] clip_sample_count;
+    wire [9:0] clip_duration_hundredths;
+    wire [29:0] clip_durations;
 
     wire mic_clk, pwm_out;
     wire signed [15:0] pcm_in, pcm_out;

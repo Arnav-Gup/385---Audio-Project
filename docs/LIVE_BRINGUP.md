@@ -100,6 +100,47 @@ sources before rebuilding. Rebuild the hardware if RTL or constraints change.
 | S (UART only) | Print control, mode, volume, input/output level, missed deadlines |
 | U (UART only) | Print USB controller, enumeration and receive FIFO status |
 
+## Volatile clip-library board smoke test
+
+The live target has three volatile mono slots, each up to 4.00 seconds at
+16 kHz. Each 16-bit microphone sample is stored as one 8-bit G.711 μ-law
+code (64,000 bytes per full slot); playback expands it to signed 16-bit PCM
+and sends it through the selected Normal/FIR, gain, mute and PWM path. The
+live microphone remains 16-bit. Reset clears the slot metadata, so clips do
+not survive a board reset or power cycle.
+
+1. After programming the matching BIT and ELF, check that the HDMI library
+   shows three empty rows. The application starts disabled and muted. Press
+   **E** first to enable and unmute. **P** also enables the pipeline when a
+   valid clip is selected, but preserves the mute bit; at initial startup a
+   direct **P** therefore remains silent until **E** or **M** clears mute.
+2. Speak near the microphone and press **R** to record. The firmware chooses
+   the lowest empty slot automatically. Speak for a few seconds, then press
+   **R** again to stop. The row should show its duration and remain saved when
+   you change slots or modes. Recording captures the microphone independently
+   of mute and Normal/FIR selection.
+3. Use **3**, **4**, or **5** to select library slot 1, 2, or 3. Press **P**
+   to replay the selected clip from its beginning. The title should read
+   **CLIP PLAYBACK**, the active row stays highlighted, and the input and
+   output traces show the stored PCM source and processed FIR/gain output.
+   Playback stops at the clip's stored sample count. Select **2** before
+   pressing **P** to hear the saved clip through the FIR; **1** selects bypass.
+4. Record a second short clip with **R** and check that the next empty slot is
+   used. Press **X** with a stopped clip selected to delete it; its row should
+   become empty. A full library never overwrites a saved clip: delete one
+   first, then **R** uses the newly free lowest slot. **S** in the UART menu
+   reports occupancy, recording/playback state and active duration.
+5. Hold **R** for four seconds to check automatic stop at **4.00 s**. Confirm
+   there are no audio deadline misses, the other slots remain unchanged, and
+   the clip replays through both Normal and FIR modes.
+
+Use **E**/**D** and **M** as normal after testing: **P** enables the audio
+pipeline but does not override an explicit mute. The UI and keys 3–5 are
+locked to the active row while recording or playing. Clip compression is
+lossy, so a replay can sound slightly different from the live microphone.
+This is a board smoke-test procedure, not a report that the new clip feature
+has already been tested physically.
+
 Verify mute, volume, bypass/FIR, both presets, disable/re-enable and BTN0
 reset. The deadline count should remain zero. Preset writes briefly disable
 and mute the pipeline, wait for FIR idle, load all 16 taps, then restore the
@@ -143,7 +184,7 @@ the board listening test checks a strong reduction rather than exact zero.
 
 ## Verification scope and troubleshooting
 
-Sixteen self-checking RTL tests cover individual units and the joint
+Self-checking RTL tests cover individual units and the joint
 AXI-to-audio-to-graphics boundary. The system bench models PDM pin timing,
 programs signed FIR coefficients over AXI, changes mode during a sample,
 checks gain/mute and rejected unsafe coefficient writes, compares output

@@ -15,6 +15,27 @@ MicroBlaze-controlled HDMI dashboard and USB keyboard host.
 - The combined baseline was reported working on the Urbana on December 8,
   2026.
 
+## Clip recording and playback feature
+
+The live design now adds three independent volatile clip slots. Each slot can
+hold up to four seconds of 16 kHz mono audio (64,000 samples). Samples are
+stored as 8-bit G.711 μ-law to fit the library in on-chip BRAM; playback
+reconstructs signed 16-bit PCM before the existing FIR/gain/PWM path. The
+library captures live microphone PCM regardless of mute or effect selection.
+Recording selects the next free slot and never overwrites an occupied slot.
+The HDMI screen shows slot occupancy/duration, active selection, input/output
+waveforms, peak rings, playback/recording state, and control hints.
+
+- All 19 RTL benches passed. Clip-specific tests cover three-slot isolation,
+  deletion, overwrite protection, exact 4.00-second capacity, repeated replay
+  through the real FIR/PWM path, and zero sample-deadline misses.
+- Vivado 2022.2 implementation and bitstream generation passed. Routed timing
+  is +1.084 ns setup and +0.013 ns hold, with zero failing endpoints. DRC has
+  zero errors. Utilization is 5,272 LUTs, 5,504 registers, 57 BRAM tiles, and
+  9 DSPs.
+- Physical board acceptance of the new clip controls, storage, replay and HDMI
+  screen is pending. Use `docs/LIVE_BRINGUP.md` for the smoke-test sequence.
+
 ### USB keyboard bring-up
 
 - Read the MAX3421E bus state recorded on attach and detach so enumeration

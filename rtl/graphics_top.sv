@@ -7,6 +7,11 @@ module graphics_top (
     input logic [7:0] volume,
     input logic enable, mute, debug_source,
     input logic [15:0] input_level, output_level,
+    input logic [1:0] clip_slot,
+    input logic [1:0] clip_active_slot,
+    input logic [2:0] clip_occupied,
+    input logic clip_recording, clip_playing, clip_library_full,
+    input logic [29:0] clip_durations,
     input logic pixel_clk, pixel_reset,
     input logic [9:0] scanX, scanY,
     input logic scan_hsync, scan_vsync, scan_vde,
@@ -18,7 +23,7 @@ module graphics_top (
     logic signed [15:0] previous_input, previous_output;
     logic input_valid, output_valid, frame_start;
     logic [9:0] drawX, drawY;
-    logic [43:0] latest_metadata, frame_metadata;
+    logic [83:0] latest_metadata, frame_metadata;
     logic wave_on, text_on;
     logic [11:0] wave_color, background, pixel_color;
     // Switch during vertical blank; subsequent visible pixels use the new bank.
@@ -34,9 +39,11 @@ module graphics_top (
         .pixel_clk(pixel_clk), .pixel_reset(pixel_reset), .frame_start(frame_start),
         .rd_addr(rd_addr), .rd_data(output_sample), .snapshot_valid(output_valid)
     );
-    cdc_snapshot metadata (
+    cdc_snapshot #(.WIDTH(84)) metadata (
         .src_clk(audio_clk), .src_reset(audio_reset),
-        .src_data({mode, volume, enable, mute, input_level, output_level}),
+        .src_data({mode, volume, enable, mute, input_level, output_level,
+                   clip_slot, clip_occupied, clip_recording, clip_playing, clip_library_full,
+                   clip_active_slot, clip_durations}),
         .dst_clk(pixel_clk), .dst_reset(pixel_reset), .dst_data(latest_metadata)
     );
     // BRAM data and all matching coordinates/HDMI timing share ONE pixel latency.
@@ -61,9 +68,13 @@ module graphics_top (
         .input_valid(input_valid), .output_valid(output_valid), .wave_on(wave_on), .wave_color(wave_color)
     );
     ui_renderer ui (
-        .drawX(drawX), .drawY(drawY), .mode(frame_metadata[43:42]),
-        .enable(frame_metadata[33]), .mute(frame_metadata[32]), .volume(frame_metadata[41:34]),
-        .input_level(frame_metadata[31:16]), .output_level(frame_metadata[15:0]),
+        .drawX(drawX), .drawY(drawY), .mode(frame_metadata[83:82]),
+        .enable(frame_metadata[73]), .mute(frame_metadata[72]), .volume(frame_metadata[81:74]),
+        .input_level(frame_metadata[71:56]), .output_level(frame_metadata[55:40]),
+        .clip_slot(frame_metadata[39:38]), .clip_occupied(frame_metadata[37:35]),
+        .clip_recording(frame_metadata[34]), .clip_playing(frame_metadata[33]),
+        .clip_library_full(frame_metadata[32]), .clip_active_slot(frame_metadata[31:30]),
+        .clip_durations(frame_metadata[29:0]),
         .debug_source(debug_source), .background(background), .text_on(text_on)
     );
     always_comb

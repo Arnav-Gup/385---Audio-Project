@@ -42,7 +42,7 @@ files += [p for folder in ("rtl", "firmware", "constraints", "scripts", "tests")
           if p.is_file() and "__pycache__" not in p.parts]
 manifest = {
     "target": "voicelab_live_top", "tool_version": "Vivado/Vitis 2022.2",
-    "hardware_acceptance": "Pending physical board, microphone, headphones and HDMI checks",
+    "hardware_acceptance": "Clip-library board acceptance pending: verify record/stop, overwrite protection, delete, replay through Normal/FIR, mute behavior and HDMI rows/waveforms. Prior baseline audio acceptance does not cover this new feature.",
     "rtl_tests_passed": test_names,
     "sha256": {p.relative_to(root).as_posix(): digest(p.read_bytes()) for p in files},
 }

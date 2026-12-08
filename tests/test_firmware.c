@@ -41,12 +41,36 @@ int main(void)
     assert(regs[AUDIO_VOLUME/4]==255);
     for(int i=0;i<40;++i) ui_key(&d,'-');
     assert(regs[AUDIO_VOLUME/4]==0);
+    regs[AUDIO_CLIP_STATUS/4]=0;
+    assert(ui_key(&d,'R')==0);
+    assert(regs[AUDIO_CLIP_SLOT/4]==0 && regs[AUDIO_CLIP_COMMAND/4]==1);
+    regs[AUDIO_CLIP_STATUS/4]=AUDIO_CLIP_RECORDING|1u;
+    assert(ui_key(&d,'R')==0 && regs[AUDIO_CLIP_COMMAND/4]==1);
+    regs[AUDIO_CLIP_STATUS/4]=1u;
+    ui_key(&d,'4'); assert(regs[AUDIO_CLIP_SLOT/4]==1);
+    regs[AUDIO_CLIP_STATUS/4]=1u;
+    regs[AUDIO_CLIP_SELECTED/4]=1u;
+    regs[AUDIO_CLIP_OCCUPANCY/4]=1u<<1;
+    regs[AUDIO_CONTROL/4]=AUDIO_MUTE; /* Startup state: disabled and muted. */
+    assert(ui_key(&d,'P')==0 && regs[AUDIO_CONTROL/4]==(AUDIO_ENABLE|AUDIO_MUTE));
+    assert(regs[AUDIO_CLIP_COMMAND/4]==2); /* Play auto-enables and preserves mute. */
+    ui_key(&d,'X'); assert(regs[AUDIO_CLIP_COMMAND/4]==4);
+    regs[AUDIO_CLIP_STATUS/4]=7u|AUDIO_CLIP_FULL;
+    assert(ui_key(&d,'R')==-1); /* Full library never overwrites an existing clip. */
+    regs[AUDIO_CONTROL/4]=AUDIO_ENABLE;
     report[2]=0x10; usb_input_report(&keyboard,&d,report);
     assert(regs[0]==3);
     usb_input_report(&keyboard,&d,report);assert(regs[0]==3); /* held key */
     report[2]=1;assert(usb_input_report(&keyboard,&d,report)==-1);
     report[2]=0;usb_input_report(&keyboard,&d,report);
     report[2]=0x10;usb_input_report(&keyboard,&d,report);assert(regs[0]==1);
+    report[2]=0; usb_input_report(&keyboard,&d,report);
+    regs[AUDIO_CLIP_STATUS/4]=0;
+    report[2]=0x22; usb_input_report(&keyboard,&d,report);
+    assert(regs[AUDIO_CLIP_SLOT/4]==2); /* HID 5 selects the third slot. */
+    report[2]=0; usb_input_report(&keyboard,&d,report);
+    report[2]=0x15; usb_input_report(&keyboard,&d,report);
+    assert(regs[AUDIO_CLIP_COMMAND/4]==1); /* HID R starts recording. */
     force_busy=1;coeff_writes=0;busy_reads=0;
     assert(audio_load_filter(&d,filter_lowpass,3)==-1);
     assert(coeff_writes==0 && bad_writes==0 && regs[0]==AUDIO_MUTE && busy_reads==4);

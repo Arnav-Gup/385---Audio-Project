@@ -18,6 +18,7 @@ module audio_pipeline #(
     parameter int COEFF_FRAC      = 15,    // Fractional bits in each coefficient
     parameter logic signed [COEFF_W-1:0] RESET_COEFF = 2048, // Default tap weight
     parameter bit USE_URBANA_CIC = (DATA_W == 16 && BITS_PER_SAMPLE == 125),
+    parameter bit ENABLE_CLIP_LIBRARY = 0, // Opt in only on the fully integrated live design
     parameter bit URBANA_HEADPHONE_OUTPUT = 0 // Center PCM and apply safe listening gain
 )(
     input logic clk,       // Shared system clock (100 MHz on Urbana)
@@ -33,6 +34,14 @@ module audio_pipeline #(
     input logic coeff_we,       // FIR write strobe, accepted only while disabled and idle
     input logic [((FIR_TAPS > 1) ? $clog2(FIR_TAPS) : 1)-1:0] coeff_addr, // Tap index
     input logic signed [COEFF_W-1:0] coeff_data, // Encoded FIR coefficient
+    input logic [1:0] clip_slot,
+    input logic clip_record_toggle, clip_play_command, clip_delete_command,
+    output logic [2:0] clip_occupied,
+    output logic clip_recording, clip_playing, clip_library_full,
+    output logic [1:0] clip_active_slot,
+    output logic [16:0] clip_sample_count,
+    output logic [9:0] clip_duration_hundredths,
+    output logic [29:0] clip_durations,
 
     output wire signed [DATA_W-1:0] pcm_in,  // Latest raw microphone PCM for graphics
     output wire pcm_in_valid,               // One-clock pulse for each new raw sample
@@ -43,6 +52,8 @@ module audio_pipeline #(
     output logic [31:0] deadline_misses    // Saturating missed-sample count
 );
     wire pdm_bit, pdm_valid; // Captured microphone data and one-clock capture strobe
+    wire signed [DATA_W-1:0] live_pcm, source_pcm;
+    wire live_pcm_valid, source_pcm_valid;
     wire signed [DATA_W-1:0] fir_sample; // Filtered PCM before volume adjustment
     wire core_busy;                    // FIR core still computing
     wire fir_valid;                     // FIR completion for the saved input sample
@@ -74,20 +85,46 @@ module audio_pipeline #(
     if (USE_URBANA_CIC && DATA_W == 16 && BITS_PER_SAMPLE == 125) begin : g_urbana_cic
         pdm_decimator_two_stage decimator (
             .clk(clk), .rst(rst), .pdm_bit(pdm_bit), .pdm_valid(pdm_valid),
-            .sample(pcm_in), .sample_valid(pcm_in_valid)
+            .sample(live_pcm), .sample_valid(live_pcm_valid)
         );
     end else begin : g_boxcar
         pdm_decimator #(.DATA_W(DATA_W), .BITS_PER_SAMPLE(BITS_PER_SAMPLE)) decimator (
             .clk(clk), .rst(rst), .pdm_bit(pdm_bit), .pdm_valid(pdm_valid),
-            .sample_out(pcm_in), .sample_valid(pcm_in_valid)
+            .sample_out(live_pcm), .sample_valid(live_pcm_valid)
         );
     end
+
+    if (ENABLE_CLIP_LIBRARY && DATA_W == 16 && BITS_PER_SAMPLE == 125) begin : g_clip_library
+        audio_clip_library clips (
+            .clk(clk), .reset(rst), .selected_slot(clip_slot),
+            .record_toggle(clip_record_toggle), .play_command(clip_play_command),
+            .delete_command(clip_delete_command), .live_sample(live_pcm),
+            .live_valid(live_pcm_valid), .source_sample(source_pcm),
+            .source_valid(source_pcm_valid), .occupied(clip_occupied),
+            .recording(clip_recording), .playing(clip_playing), .library_full(clip_library_full),
+            .active_slot(clip_active_slot), .sample_count(clip_sample_count),
+            .duration_hundredths(clip_duration_hundredths), .slot_durations(clip_durations)
+        );
+    end else begin : g_live_source_only
+        assign source_pcm = live_pcm;
+        assign source_pcm_valid = live_pcm_valid;
+        assign clip_occupied = '0;
+        assign clip_recording = 1'b0;
+        assign clip_playing = 1'b0;
+        assign clip_library_full = 1'b0;
+        assign clip_active_slot = '0;
+        assign clip_sample_count = '0;
+        assign clip_duration_hundredths = '0;
+        assign clip_durations = '0;
+    end
+    assign pcm_in = source_pcm;
+    assign pcm_in_valid = source_pcm_valid;
 
     fir_top #(
         .NUM_TAPS(FIR_TAPS), .NUM_PE(FIR_PES), .DATA_W(DATA_W),
         .COEFF_W(COEFF_W), .COEFF_FRAC(COEFF_FRAC), .RESET_COEFF(RESET_COEFF)
     ) fir (
-        .clk(clk), .reset(rst), .sample_in(pcm_in), .sample_valid(pcm_in_valid && enable && !fir_busy),
+        .clk(clk), .reset(rst), .sample_in(source_pcm), .sample_valid(source_pcm_valid && enable && !fir_busy),
         .coeff_we(coeff_we && !enable && !fir_busy), .coeff_addr(coeff_addr), .coeff_data(coeff_data),
         .sample_out(fir_sample), .output_valid(fir_valid), .busy(core_busy)
     );
@@ -137,7 +174,7 @@ module audio_pipeline #(
                     deadline_misses <= deadline_misses + 1'b1;
 
                 if (pcm_in_valid && !fir_busy) begin
-                    saved_sample <= pcm_in;
+                    saved_sample <= source_pcm;
                     use_fir      <= (mode == 2'd1);
                     saved_volume <= volume;
                     saved_mute   <= mute;

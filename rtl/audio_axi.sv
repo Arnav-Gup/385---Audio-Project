@@ -30,7 +30,15 @@ module audio_axi (
     output logic [7:0] volume,
     output logic coeff_we,
     output logic [3:0] coeff_addr,
-    output logic signed [15:0] coeff_data
+    output logic signed [15:0] coeff_data,
+    output logic [1:0] clip_slot,
+    output logic clip_record_toggle, clip_play_command, clip_delete_command,
+    input logic [2:0] clip_occupied,
+    input logic clip_recording, clip_playing, clip_library_full,
+    input logic [1:0] clip_active_slot,
+    input logic [16:0] clip_sample_count,
+    input logic [9:0] clip_duration_hundredths,
+    input logic [29:0] clip_durations
 );
     logic aw_pending, w_pending, slv_reg_wren, wr_error;
     logic [11:0] axi_awaddr;
@@ -48,7 +56,13 @@ module audio_axi (
         .busy(busy), .deadline_misses(deadline_misses),
         .input_level(input_level), .output_level(output_level),
         .enable(enable), .mute(mute), .mode(mode), .volume(volume),
-        .coeff_we(coeff_we), .coeff_addr(coeff_addr), .coeff_data(coeff_data)
+        .coeff_we(coeff_we), .coeff_addr(coeff_addr), .coeff_data(coeff_data),
+        .clip_slot(clip_slot), .clip_record_toggle(clip_record_toggle),
+        .clip_play_command(clip_play_command), .clip_delete_command(clip_delete_command),
+        .clip_occupied(clip_occupied), .clip_recording(clip_recording),
+        .clip_playing(clip_playing), .clip_library_full(clip_library_full),
+        .clip_active_slot(clip_active_slot), .clip_sample_count(clip_sample_count),
+        .clip_duration_hundredths(clip_duration_hundredths), .clip_durations(clip_durations)
     );
     always_ff @(posedge S_AXI_ACLK)
     begin

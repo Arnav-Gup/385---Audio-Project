@@ -2,8 +2,8 @@
 # xsim v2022.2 (64-bit)
 # SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
 # IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
-# Start of session at: Mon Dec  7 01:21:53 2026
-# Process ID: 20768
+# Start of session at: Tue Dec  8 09:09:48 2026
+# Process ID: 8932
 # Current directory: C:/Users/knpla/.codex/worktrees/f/385---Audio-Project/build/tests/current
 # Command line: xsim.exe -log tb_audio_pipeline.log -mode tcl -source {xsim.dir/tb_audio_pipeline/xsim_script.tcl}
 # Log file: C:/Users/knpla/.codex/worktrees/f/385---Audio-Project/build/tests/current/tb_audio_pipeline.log
@@ -25,6 +25,6 @@ AUDIO n=7 in=-291 out=0 accepted_ns=506045 output_ns=506305
 AUDIO n=8 in=537 out=537 accepted_ns=568545 output_ns=568805
 AUDIO n=9 in=-696 out=-696 accepted_ns=631045 output_ns=631305
 PASS: tb_audio_pipeline (63 PWM periods)
-$finish called at time : 651780 ns : File "C:/Users/knpla/.codex/worktrees/f/385---Audio-Project/tests/tb_audio_pipeline.sv" Line 221
+$finish called at time : 651780 ns : File "C:/Users/knpla/.codex/worktrees/f/385---Audio-Project/tests/tb_audio_pipeline.sv" Line 229
 exit
-INFO: [Common 17-206] Exiting xsim at Mon Dec  7 01:21:57 2026...
+INFO: [Common 17-206] Exiting xsim at Tue Dec  8 09:09:51 2026...

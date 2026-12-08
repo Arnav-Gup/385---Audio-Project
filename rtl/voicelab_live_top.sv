@@ -21,6 +21,12 @@ module voicelab_live_top (
     wire [7:0] volume;
     wire [3:0] coeff_addr;
     wire pwm_out;
+    wire [1:0] clip_slot, clip_active_slot;
+    wire clip_record_toggle, clip_play_command, clip_delete_command;
+    wire [2:0] clip_occupied;
+    wire clip_recording, clip_playing, clip_library_full;
+    wire [16:0] clip_sample_count;
+    wire [29:0] clip_durations;
     (* ASYNC_REG = "TRUE" *) logic usb_miso_meta, usb_miso_sync;
 
     // SPI is bit-banged over AXI, leaving multiple 100 MHz cycles to settle.
@@ -41,14 +47,26 @@ module voicelab_live_top (
         .busy(busy), .deadline_misses(deadline_misses),
         .enable(enable), .mute(mute), .mode(mode), .volume(volume),
         .coeff_we(coeff_we), .coeff_addr(coeff_addr), .coeff_data(coeff_data),
+        .clip_slot(clip_slot), .clip_record_toggle(clip_record_toggle),
+        .clip_play_command(clip_play_command), .clip_delete_command(clip_delete_command),
+        .clip_occupied(clip_occupied), .clip_recording(clip_recording),
+        .clip_playing(clip_playing), .clip_library_full(clip_library_full),
+        .clip_active_slot(clip_active_slot), .clip_sample_count(clip_sample_count),
+        .clip_durations(clip_durations),
         .usb_spi_out({USB_SS_B, USB_SPI_MOSI, USB_SPI_CCLK}), .usb_spi_miso(usb_miso_sync),
         .audio_clk(audio_clk), .audio_resetn(audio_resetn)
     );
 
-    audio_pipeline #(.URBANA_HEADPHONE_OUTPUT(1)) audio_i (
+    audio_pipeline #(.URBANA_HEADPHONE_OUTPUT(1), .ENABLE_CLIP_LIBRARY(1)) audio_i (
         .clk(audio_clk), .rst(!audio_resetn), .mic_data(MIC_DATA), .mic_clk(MIC_CLK),
         .enable(enable), .mute(mute), .mode(mode), .volume(volume),
         .coeff_we(coeff_we), .coeff_addr(coeff_addr), .coeff_data(coeff_data),
+        .clip_slot(clip_slot), .clip_record_toggle(clip_record_toggle),
+        .clip_play_command(clip_play_command), .clip_delete_command(clip_delete_command),
+        .clip_occupied(clip_occupied), .clip_recording(clip_recording),
+        .clip_playing(clip_playing), .clip_library_full(clip_library_full),
+        .clip_active_slot(clip_active_slot), .clip_sample_count(clip_sample_count),
+        .clip_durations(clip_durations),
         .pcm_in(pcm_in), .pcm_in_valid(pcm_in_valid),
         .pcm_out(pcm_out), .pcm_out_valid(pcm_out_valid),
         .fir_busy(busy), .deadline_misses(deadline_misses), .overrun(), .pwm_out(pwm_out)

@@ -47,9 +47,37 @@ The new BD reuses the vacated Lab 7 HDMI address **0x44A00000**, with a **4 KiB*
 | 0x1C | INPUT_LEVEL | RO | unsigned 0..32768 peak / 256 valid raw samples |
 | 0x20 | OUTPUT_LEVEL | RO | unsigned 0..32768 peak / 256 valid output samples |
 | 0x24 | DEADLINE_MISSES | RO | external audio pipeline count |
+| 0x0C | CLIP_COMMAND | WO | bit0 record/stop, bit1 play, bit2 delete; commands are mutually exclusive one-cycle pulses |
+| 0x10 | CLIP_SLOT | RW | selected clip slot 0..2; UI keys 3/4/5 select slots 1/2/3 |
+| 0x28 | CLIP_STATUS | RO | occupied bits [2:0], active slot [4:3], recording [5], playing [6], full [7], captured sample count [23:8] |
+| 0x2C | CLIP_DURATION | RO | active clip duration in hundredths of a second (0..400) |
+| 0x30 | CLIP_OCCUPANCY | RO | occupancy bitmap for the three slots |
+| 0x34 | CLIP_SELECTED | RO | selected slot |
+| 0x38 | CLIP_DURATIONS | RO | three 10-bit duration values, slot 0 in bits [9:0], in hundredths of a second |
 | 0x40..0x7C | FIR_COEFF[0..15] | RW | low 16 bits, stride4, reset 0x0800 each |
 
-0x0C/0x10/0x14 optional-effect fields and 0x28 commit are reserved, read 0. Reserved and read-only writes return AXI SLVERR. Aligned reserved reads return 0/OKAY; unaligned reads return 0/SLVERR. Writes honor byte strobes. Zero-strobe writes do nothing/OKAY. Undefined upper bits read zero. No high-offset aliasing within the 4 KiB aperture. One outstanding write and one outstanding read; AW/W may arrive independently, B/R remain stable during stalls. Protection attributes are accepted and ignored.
+0x14 and remaining unassigned offsets are reserved. Simultaneous clip command bits are rejected with SLVERR. Reserved and read-only writes return AXI SLVERR. Aligned reserved reads return 0/OKAY; unaligned reads return 0/SLVERR. Writes honor byte strobes. Zero-strobe writes do nothing/OKAY. Undefined upper bits read zero. No high-offset aliasing within the 4 KiB aperture. One outstanding write and one outstanding read; AW/W may arrive independently, B/R remain stable during stalls. Protection attributes are accepted and ignored.
+
+### Volatile clip library
+
+The integrated live target opts into three independent 4-second mono clips at
+16 kHz. Each captures 64,000 microphone samples. To fit the 192,000-byte
+payload in the Urbana's BRAM, capture uses G.711 μ-law (8 bits/sample) and
+decodes back to signed 16-bit PCM before the existing FIR/gain/PWM path. Zero
+is encoded exactly; non-zero samples are quantized. The 8-bit storage affects
+replayed audio only; live audio continues as 16-bit PCM. Storage is volatile
+and is cleared logically by reset; deleting a clip clears metadata and never
+resets the RAM array.
+
+R chooses the lowest empty slot automatically and toggles record/stop. Existing
+clips are never overwritten; X explicitly deletes the selected clip. Keys 3, 4,
+5 select a slot. P replays the selected clip at the microphone's PCM-valid
+cadence; it auto-enables the audio pipeline while preserving the user's mute
+bit. Microphone capture and recording continue independently of mute and mode.
+The selected clip becomes the displayed input trace while playback is active,
+and the output trace shows the same sample after FIR/gain. A single synchronous
+read port supplies playback. Both audio and metadata pass through their
+existing coherent snapshot handoffs to HDMI.
 
 ### Coefficient loading policy (must match Krishna)
 

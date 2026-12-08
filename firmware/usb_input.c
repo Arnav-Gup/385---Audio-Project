@@ -23,6 +23,12 @@ int usb_input_report(usb_keyboard_state *state, audio_device *dev, const uint8_t
         case 0x07: ascii='d'; break;
         case 0x0f: ascii='l'; break;
         case 0x0b: ascii='h'; break;
+        case 0x20: ascii='3'; break;
+        case 0x21: ascii='4'; break;
+        case 0x22: ascii='5'; break;
+        case 0x15: ascii='r'; break;
+        case 0x13: ascii='p'; break;
+        case 0x1b: ascii='x'; break;
         default: break;
         }
         if (ascii && ui_key(dev,ascii)) result=-2;

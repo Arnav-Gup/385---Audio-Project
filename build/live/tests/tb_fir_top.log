@@ -2,8 +2,8 @@
 # xsim v2022.2 (64-bit)
 # SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
 # IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
-# Start of session at: Mon Dec  7 01:20:19 2026
-# Process ID: 23804
+# Start of session at: Tue Dec  8 09:08:56 2026
+# Process ID: 24920
 # Current directory: C:/Users/knpla/.codex/worktrees/f/385---Audio-Project/build/tests/current
 # Command line: xsim.exe -log tb_fir_top.log -mode tcl -source {xsim.dir/tb_fir_top/xsim_script.tcl}
 # Log file: C:/Users/knpla/.codex/worktrees/f/385---Audio-Project/build/tests/current/tb_fir_top.log
@@ -21,4 +21,4 @@ PASS: FIR pipeline with 3 PEs
 PASS: tb_fir_top
 $finish called at time : 41006 ns : File "C:/Users/knpla/.codex/worktrees/f/385---Audio-Project/tests/tb_fir_top.sv" Line 13
 exit
-INFO: [Common 17-206] Exiting xsim at Mon Dec  7 01:20:22 2026...
+INFO: [Common 17-206] Exiting xsim at Tue Dec  8 09:08:59 2026...

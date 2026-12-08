@@ -20,6 +20,14 @@ module tb_voicelab_system;
     wire [7:0] volume;
     wire [3:0] coeff_addr;
     wire signed [15:0] coeff_data;
+    wire [1:0] clip_slot;
+    wire clip_record_toggle, clip_play_command, clip_delete_command;
+    logic [2:0] clip_occupied=0;
+    logic clip_recording=0, clip_playing=0, clip_library_full=0;
+    logic [1:0] clip_active_slot=0;
+    logic [16:0] clip_sample_count=0;
+    logic [9:0] clip_duration_hundredths=0;
+    logic [29:0] clip_durations=0;
     audio_axi controls (.*);
 
     logic mic_data = 0;

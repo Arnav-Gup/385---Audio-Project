@@ -39,6 +39,13 @@ module voicelab_peripheral #(parameter integer DEBUG_SYNTHETIC = 0) (
 ,
     input logic signed [15:0] pcm_in, pcm_out,
     input logic pcm_in_valid, pcm_out_valid,
+    output logic [1:0] clip_slot,
+    output logic clip_record_toggle, clip_play_command, clip_delete_command,
+    input logic [2:0] clip_occupied,
+    input logic clip_recording, clip_playing, clip_library_full,
+    input logic [1:0] clip_active_slot,
+    input logic [16:0] clip_sample_count,
+    input logic [29:0] clip_durations,
     (* X_INTERFACE_PARAMETER = "FREQ_HZ 25000000" *)
     (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 hdmi_clk_n CLK" *) output logic hdmi_clk_n,
     (* X_INTERFACE_PARAMETER = "FREQ_HZ 25000000" *)
@@ -64,7 +71,27 @@ module voicelab_peripheral #(parameter integer DEBUG_SYNTHETIC = 0) (
         bridge_reset_request <= audio_reset || !locked;
     reset_sync video_reset (.clk(clk_25MHz), .async_reset(bridge_reset_request), .reset(pixel_reset));
     reset_sync capture_reset_sync (.clk(S_AXI_ACLK), .async_reset(bridge_reset_request), .reset(capture_reset));
-    audio_axi control (.*);
+    audio_axi control (
+        .S_AXI_ACLK(S_AXI_ACLK), .S_AXI_ARESETN(S_AXI_ARESETN),
+        .S_AXI_AWADDR(S_AXI_AWADDR), .S_AXI_AWPROT(S_AXI_AWPROT),
+        .S_AXI_AWVALID(S_AXI_AWVALID), .S_AXI_AWREADY(S_AXI_AWREADY),
+        .S_AXI_WDATA(S_AXI_WDATA), .S_AXI_WSTRB(S_AXI_WSTRB),
+        .S_AXI_WVALID(S_AXI_WVALID), .S_AXI_WREADY(S_AXI_WREADY),
+        .S_AXI_BRESP(S_AXI_BRESP), .S_AXI_BVALID(S_AXI_BVALID), .S_AXI_BREADY(S_AXI_BREADY),
+        .S_AXI_ARADDR(S_AXI_ARADDR), .S_AXI_ARPROT(S_AXI_ARPROT),
+        .S_AXI_ARVALID(S_AXI_ARVALID), .S_AXI_ARREADY(S_AXI_ARREADY),
+        .S_AXI_RDATA(S_AXI_RDATA), .S_AXI_RRESP(S_AXI_RRESP), .S_AXI_RVALID(S_AXI_RVALID),
+        .S_AXI_RREADY(S_AXI_RREADY), .busy(busy), .deadline_misses(deadline_misses),
+        .input_level(input_level), .output_level(output_level),
+        .enable(enable), .mute(mute), .mode(mode), .volume(volume),
+        .coeff_we(coeff_we), .coeff_addr(coeff_addr), .coeff_data(coeff_data),
+        .clip_slot(clip_slot), .clip_record_toggle(clip_record_toggle),
+        .clip_play_command(clip_play_command), .clip_delete_command(clip_delete_command),
+        .clip_occupied(clip_occupied), .clip_recording(clip_recording),
+        .clip_playing(clip_playing), .clip_library_full(clip_library_full),
+        .clip_active_slot(clip_active_slot), .clip_sample_count(clip_sample_count),
+        .clip_duration_hundredths(clip_duration_hundredths), .clip_durations(clip_durations)
+    );
     generate
         if (DEBUG_SYNTHETIC) begin : debug_source
             synthetic_pcm source (
@@ -96,7 +123,11 @@ module voicelab_peripheral #(parameter integer DEBUG_SYNTHETIC = 0) (
         .audio_clk(S_AXI_ACLK), .audio_reset(capture_reset),
         .pcm_in(raw_sample), .pcm_out(processed_sample), .pcm_in_valid(raw_valid), .pcm_out_valid(processed_valid),
         .mode(mode), .volume(volume), .enable(enable), .mute(mute), .debug_source(DEBUG_SYNTHETIC != 0),
-        .input_level(input_level), .output_level(output_level), .pixel_clk(clk_25MHz), .pixel_reset(pixel_reset),
+        .input_level(input_level), .output_level(output_level),
+        .clip_slot(clip_slot), .clip_active_slot(clip_active_slot),
+        .clip_occupied(clip_occupied), .clip_recording(clip_recording),
+        .clip_playing(clip_playing), .clip_library_full(clip_library_full), .clip_durations(clip_durations),
+        .pixel_clk(clk_25MHz), .pixel_reset(pixel_reset),
         .scanX(scanX), .scanY(scanY), .scan_hsync(scan_hsync), .scan_vsync(scan_vsync), .scan_vde(scan_vde),
         .red(red), .green(green), .blue(blue), .hsync(hsync), .vsync(vsync), .vde(vde)
     );

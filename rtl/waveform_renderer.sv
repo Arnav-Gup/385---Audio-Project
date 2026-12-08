@@ -8,7 +8,7 @@ module waveform_renderer (
     output logic wave_on,
     output logic [11:0] wave_color
 );
-    localparam int CENTER_Y = 326;
+    localparam int CENTER_Y = 288;
     integer signed sample_y, prior_y, top_y, bottom_y, pixel_y;
     logic plot_valid;
 
