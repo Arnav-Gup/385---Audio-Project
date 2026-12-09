@@ -1,0 +1,30 @@
+#-----------------------------------------------------------
+# xsim v2022.2 (64-bit)
+# SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+# IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+# Start of session at: Wed Dec  9 03:23:20 2026
+# Process ID: 58044
+# Current directory: C:/Users/chaos/Downloads/385---Audio-Project/build/tests/current
+# Command line: xsim.exe -log tb_audio_pipeline.log -mode tcl -source {xsim.dir/tb_audio_pipeline/xsim_script.tcl}
+# Log file: C:/Users/chaos/Downloads/385---Audio-Project/build/tests/current/tb_audio_pipeline.log
+# Journal file: C:/Users/chaos/Downloads/385---Audio-Project/build/tests/current\xsim.jou
+# Running On: DESKTOP-2G2PMTM, OS: Windows, CPU Frequency: 2208 MHz, CPU Physical cores: 6, Host memory: 17075 MB
+#-----------------------------------------------------------
+source xsim.dir/tb_audio_pipeline/xsim_script.tcl
+# xsim {tb_audio_pipeline} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+AUDIO n=0 in=-2 out=-2 accepted_ns=68545 output_ns=68805
+AUDIO n=1 in=1 out=1 accepted_ns=131045 output_ns=131305
+AUDIO n=2 in=-2 out=-1 accepted_ns=193545 output_ns=193805
+AUDIO n=3 in=2 out=0 accepted_ns=256045 output_ns=256305
+AUDIO n=4 in=-1 out=0 accepted_ns=318545 output_ns=318805
+AUDIO n=5 in=-24 out=-4 accepted_ns=381045 output_ns=381305
+AUDIO n=6 in=110 out=13 accepted_ns=443545 output_ns=443805
+AUDIO n=7 in=-291 out=0 accepted_ns=506045 output_ns=506305
+AUDIO n=8 in=537 out=537 accepted_ns=568545 output_ns=568805
+AUDIO n=9 in=-696 out=-696 accepted_ns=631045 output_ns=631305
+PASS: tb_audio_pipeline (63 PWM periods)
+$finish called at time : 651780 ns : File "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_audio_pipeline.sv" Line 232
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 03:23:23 2026...

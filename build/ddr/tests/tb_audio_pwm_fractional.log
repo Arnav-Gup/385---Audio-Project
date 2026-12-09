@@ -1,0 +1,20 @@
+#-----------------------------------------------------------
+# xsim v2022.2 (64-bit)
+# SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+# IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+# Start of session at: Wed Dec  9 03:22:44 2026
+# Process ID: 50992
+# Current directory: C:/Users/chaos/Downloads/385---Audio-Project/build/tests/current
+# Command line: xsim.exe -log tb_audio_pwm_fractional.log -mode tcl -source {xsim.dir/tb_audio_pwm_fractional/xsim_script.tcl}
+# Log file: C:/Users/chaos/Downloads/385---Audio-Project/build/tests/current/tb_audio_pwm_fractional.log
+# Journal file: C:/Users/chaos/Downloads/385---Audio-Project/build/tests/current\xsim.jou
+# Running On: DESKTOP-2G2PMTM, OS: Windows, CPU Frequency: 2208 MHz, CPU Physical cores: 6, Host memory: 17075 MB
+#-----------------------------------------------------------
+source xsim.dir/tb_audio_pwm_fractional/xsim_script.tcl
+# xsim {tb_audio_pwm_fractional} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+PASS: tb_audio_pwm_fractional silence, +/-1 PCM bit and full scale
+$finish called at time : 3328006 ns : File "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_audio_pwm_fractional.sv" Line 42
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 03:22:47 2026...
