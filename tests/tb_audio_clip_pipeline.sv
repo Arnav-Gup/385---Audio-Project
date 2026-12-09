@@ -24,7 +24,9 @@ module tb_audio_clip_pipeline;
         .MIC_HALF_CYCLES(2), .MIC_STARTUP_BITS(0), .BITS_PER_SAMPLE(125),
         .FIR_TAPS(1), .FIR_PES(1), .USE_URBANA_CIC(0), .ENABLE_CLIP_LIBRARY(1),
         .ENABLE_SPEECH_CLEANUP(1), .PWM_W(4)
-    ) dut (.*);
+    ) dut (.memory_ready(1'b0), .request_valid(), .request_write(),
+        .request_address(), .request_data(), .request_ready(1'b0), .response_valid(1'b0),
+        .response_error(1'b0), .response_data(64'd0), .*);
 
     logic signed [15:0] recorded[0:3];
     logic signed [15:0] expected_source[0:3], expected_output[0:3];
@@ -94,8 +96,10 @@ module tb_audio_clip_pipeline;
         end
     end
 
+    logic signed [15:0] injected_sample;
     task automatic inject_live(input logic signed [15:0] sample_value);
-        @(negedge clk); force dut.live_pcm=sample_value; force dut.live_pcm_valid=1'b1;
+        @(negedge clk); injected_sample=sample_value;
+        force dut.live_pcm=injected_sample; force dut.live_pcm_valid=1'b1;
         @(negedge clk); force dut.live_pcm_valid=1'b0;
         repeat(12) @(negedge clk);
     endtask

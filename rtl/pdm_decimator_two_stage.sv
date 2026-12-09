@@ -2,7 +2,7 @@
 //
 // Converts 2 MHz PDM to 80 kHz with a CIC. The low-pass FIR then
 // suppresses frequencies above the 16 kHz PCM Nyquist band before /5.
-module pdm_decimator_two_stage (
+module pdm_decimator_two_stage #(parameter int OUTPUT_DECIMATION = 5) (
     input logic clk, rst, pdm_bit, pdm_valid,
     output wire signed [15:0] sample,
     output wire sample_valid
@@ -15,7 +15,7 @@ module pdm_decimator_two_stage (
         .sample(intermediate_pcm), .sample_valid(intermediate_valid)
     );
 
-    pcm_lowpass_decimator fir (
+    pcm_lowpass_decimator #(.OUTPUT_DECIMATION(OUTPUT_DECIMATION)) fir (
         .clk(clk), .rst(rst), .sample_in(intermediate_pcm), .input_valid(intermediate_valid),
         .sample_out(sample), .output_valid(sample_valid)
     );
@@ -23,7 +23,7 @@ endmodule
 
 // 129-tap Kaiser-window low-pass, Q17 coefficients, 6.5 kHz design cutoff.
 // Input samples are 1250 system clocks apart, so one shared MAC is enough.
-module pcm_lowpass_decimator (
+module pcm_lowpass_decimator #(parameter int OUTPUT_DECIMATION = 5) (
     input logic clk, rst,
     input logic signed [15:0] sample_in,
     input logic input_valid,
@@ -137,7 +137,7 @@ module pcm_lowpass_decimator (
                 for (int i = 1; i < TAP_COUNT; i++)
                     history[i] <= history[i-1];
 
-                if (phase == 3'd4) begin
+                if (phase == 3'(OUTPUT_DECIMATION-1)) begin
                     phase <= '0;
                     tap <= '0;
                     state <= FETCH;

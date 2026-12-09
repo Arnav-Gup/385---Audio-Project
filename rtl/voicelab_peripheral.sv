@@ -1,6 +1,7 @@
 `timescale 1ns / 1ps
 // New VoiceLab peripheral. DEBUG_SYNTHETIC defaults OFF for real integration.
-module voicelab_peripheral #(parameter integer DEBUG_SYNTHETIC = 0) (
+module voicelab_peripheral #(parameter integer DEBUG_SYNTHETIC = 0,
+    parameter CLIP_SECONDS_DISPLAY = 0) (
 
     (* X_INTERFACE_PARAMETER = "ASSOCIATED_BUSIF S_AXI, ASSOCIATED_RESET S_AXI_ARESETN" *)
     (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 S_AXI_ACLK CLK" *)
@@ -45,6 +46,7 @@ module voicelab_peripheral #(parameter integer DEBUG_SYNTHETIC = 0) (
     input logic clip_recording, clip_playing, clip_library_full,
     input logic [1:0] clip_active_slot,
     input logic [16:0] clip_sample_count,
+    input logic [9:0] clip_duration_hundredths,
     input logic [29:0] clip_durations,
     (* X_INTERFACE_PARAMETER = "FREQ_HZ 25000000" *)
     (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 hdmi_clk_n CLK" *) output logic hdmi_clk_n,
@@ -71,7 +73,7 @@ module voicelab_peripheral #(parameter integer DEBUG_SYNTHETIC = 0) (
         bridge_reset_request <= audio_reset || !locked;
     reset_sync video_reset (.clk(clk_25MHz), .async_reset(bridge_reset_request), .reset(pixel_reset));
     reset_sync capture_reset_sync (.clk(S_AXI_ACLK), .async_reset(bridge_reset_request), .reset(capture_reset));
-    audio_axi control (
+    audio_axi #(.DDR_CLIPS(CLIP_SECONDS_DISPLAY)) control (
         .S_AXI_ACLK(S_AXI_ACLK), .S_AXI_ARESETN(S_AXI_ARESETN),
         .S_AXI_AWADDR(S_AXI_AWADDR), .S_AXI_AWPROT(S_AXI_AWPROT),
         .S_AXI_AWVALID(S_AXI_AWVALID), .S_AXI_AWREADY(S_AXI_AWREADY),
@@ -119,7 +121,7 @@ module voicelab_peripheral #(parameter integer DEBUG_SYNTHETIC = 0) (
         .pixel_clk(clk_25MHz), .reset(pixel_reset), .hs(scan_hsync), .vs(scan_vsync),
         .active_nblank(scan_vde), .sync(), .drawX(scanX), .drawY(scanY)
     );
-    graphics_top graphics (
+    graphics_top #(.CLIP_SECONDS_DISPLAY(CLIP_SECONDS_DISPLAY)) graphics (
         .audio_clk(S_AXI_ACLK), .audio_reset(capture_reset),
         .pcm_in(raw_sample), .pcm_out(processed_sample), .pcm_in_valid(raw_valid), .pcm_out_valid(processed_valid),
         .mode(mode), .volume(volume), .enable(enable), .mute(mute), .clean_enable(clean_enable), .debug_source(DEBUG_SYNTHETIC != 0),

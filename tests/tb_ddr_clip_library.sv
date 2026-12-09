@@ -1,0 +1,102 @@
+`timescale 1ns / 1ps
+module tb_ddr_clip_library;
+    logic clk = 0;
+    always #5 clk = ~clk;
+    logic reset = 1, memory_ready = 0;
+    logic [1:0] selected_slot = 2;
+    logic record_toggle = 0, play_command = 0, delete_command = 0;
+    logic signed [15:0] live_sample = 0, source_sample;
+    logic live_valid = 0, source_valid, recording, playing, library_full;
+    logic [2:0] occupied;
+    logic [1:0] active_slot;
+    logic [16:0] sample_count;
+    logic [29:0] slot_durations;
+    logic [7:0] active_seconds;
+    logic storage_error;
+    logic request_valid, request_write, request_ready, response_valid = 0;
+    logic response_error = 0, inject_error = 0;
+    logic [26:0] request_address;
+    logic [63:0] request_data, response_data = 0;
+
+    ddr_clip_library #(.SAMPLE_RATE(8), .CLIP_SECONDS(2)) dut (.*);
+    logic [63:0] memory [0:7];
+    integer cycle = 0, delay_cycles = 0, writes = 0, reads = 0;
+    assign request_ready = (cycle % 3 == 0) && delay_cycles == 0;
+
+    always @(posedge clk) begin
+        cycle <= cycle + 1;
+        response_valid <= 0;
+        response_error <= 0;
+        if (!reset && request_valid && request_ready) begin
+            if (!memory_ready || request_address[26:24] != 2 ||
+                request_address[2:0] != 0 || request_address[23:3] >= 8)
+                $fatal(1,"Unexpected DDR address %h",request_address);
+            delay_cycles <= 6;
+            if (request_write) begin
+                memory[request_address[5:3]] <= request_data;
+                writes <= writes + 1;
+            end else begin
+                response_data <= memory[request_address[5:3]];
+                reads <= reads + 1;
+            end
+        end else if (delay_cycles > 0) begin
+            delay_cycles <= delay_cycles - 1;
+            response_valid <= delay_cycles == 1;
+            response_error <= delay_cycles == 1 && inject_error;
+        end
+    end
+
+    task automatic pulse(input int command);
+        @(negedge clk);
+        {delete_command, play_command, record_toggle} = 3'(command);
+        @(negedge clk);
+        {delete_command, play_command, record_toggle} = 0;
+    endtask
+
+    task automatic sample(input int value, input int expected);
+        repeat(16) @(negedge clk);
+        live_sample = 16'(value);
+        live_valid = 1;
+        @(posedge clk); #1;
+        if (!source_valid || source_sample != 16'(expected))
+            $fatal(1,"Audio source expected %0d got %0d",expected,source_sample);
+        @(negedge clk);
+        live_valid = 0;
+    endtask
+
+    initial begin
+        repeat(4) @(negedge clk);
+        reset = 0;
+        pulse(1);
+        sample(10,10);
+        if (recording || writes) $fatal(1,"Used DDR before calibration");
+        memory_ready = 1;
+        pulse(1);
+        for (int i = 0; i < 9; i++) sample(-7000+i*1234,-7000+i*1234);
+        pulse(1);
+        wait (!recording);
+        if (writes != 3 || occupied != 3'b100 || sample_count != 9 ||
+            slot_durations[29:20] != 1) $fatal(1,"Clip tail or metadata incorrect");
+        pulse(2);
+        for (int i = 0; i < 9; i++) sample(8000,-7000+i*1234);
+        sample(9000,9000);
+        if (playing || reads != 3) $fatal(1,"Playback did not finish at exact clip length");
+        pulse(4);
+        if (occupied) $fatal(1,"Delete did not clear metadata");
+        pulse(1);
+        for (int i = 0; i < 16; i++) sample(i,i);
+        wait(!recording);
+        if (sample_count != 16 || writes != 7 || slot_durations[29:20] != 2 || storage_error)
+            $fatal(1,"Recording did not stop at the slot cap");
+        pulse(4);
+        inject_error = 1;
+        pulse(1);
+        sample(91,91);
+        pulse(1);
+        wait (!recording);
+        if (!storage_error || occupied) $fatal(1,"Failed DDR write published a clip");
+        $display("PASS tb_ddr_clip_library exact PCM, tail, backpressure, capacity and write error");
+        $finish;
+    end
+    initial begin #30000; $fatal(1,"DDR clip timeout"); end
+endmodule

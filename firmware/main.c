@@ -36,15 +36,21 @@ int main(void)
             if (ui_key(&audio,key)) xil_printf("Control failed; check status.\r\n");
             if (key=='s' || key=='S') {
                 uint32_t clips=audio_read(&audio,AUDIO_CLIP_STATUS);
+                uint32_t duration=audio_read(&audio,AUDIO_CLIP_DURATION);
                 xil_printf("ctrl=%x mode=%d vol=%d clean=%d in=%d out=%d missed=%d\r\n",
                     audio_read(&audio,AUDIO_CONTROL),audio_read(&audio,AUDIO_MODE),
                     audio_read(&audio,AUDIO_VOLUME),!!(audio_read(&audio,AUDIO_CONTROL)&AUDIO_CLEAN),
                     audio_read(&audio,AUDIO_INPUT_LEVEL),
                     audio_read(&audio,AUDIO_OUTPUT_LEVEL),audio_read(&audio,AUDIO_DEADLINE_MISSES));
-                xil_printf("clips=%d%d%d rec=%d play=%d duration=%d.%02d s\r\n",
+                xil_printf("clips=%d%d%d rec=%d play=%d ",
                     !!(clips&4),!!(clips&2),!!(clips&1),!!(clips&AUDIO_CLIP_RECORDING),
-                    !!(clips&AUDIO_CLIP_PLAYING),audio_read(&audio,AUDIO_CLIP_DURATION)/100,
-                    audio_read(&audio,AUDIO_CLIP_DURATION)%100);
+                    !!(clips&AUDIO_CLIP_PLAYING));
+                if (clips & (1u << 31))
+                    xil_printf("DDR ready=%d error=%d rate=40000 duration=%d s\r\n",
+                        !!(duration & (1u << 9)), !!(duration & (1u << 8)), duration & 0xffu);
+                else
+                    xil_printf("BRAM rate=16000 duration=%d.%02d s\r\n",
+                        duration/100, duration%100);
             }
             if (key=='u' || key=='U') usb_host_print_status();
         }

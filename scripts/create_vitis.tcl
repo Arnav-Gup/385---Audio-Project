@@ -7,6 +7,7 @@ if {[llength $argv] > 0} {set hardware [file normalize [lindex $argv 0]]}
 if {[file tail $hardware] eq "voicelab_live.xsa"} {
     set workspace [file join $root vitis_workspace_live]
 }
+if {[file tail $hardware] eq "voicelab_ddr.xsa"} {set workspace [file join $root vitis_workspace_ddr]}
 if {[llength $argv] > 1} {set workspace [file normalize [lindex $argv 1]]}
 setws $workspace
 platform create -name voicelab_platform -hw $hardware

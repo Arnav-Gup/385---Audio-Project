@@ -1,5 +1,8 @@
 # VoiceLab
 
+The [DDR3 clip target](docs/DDR_CLIPS.md) extends the three-slot library
+to two-minute clips at 40 kHz.
+
 ## Live audio baseline
 
 For the full build/program procedure and acceptance checks, see

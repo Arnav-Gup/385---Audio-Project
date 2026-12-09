@@ -1,5 +1,27 @@
 # VoiceLab progress
 
+## DDR3 clip target
+
+The DDR3 target is based on Krishna's clip-library and Clean updates. It
+stores three clips of up to 120 seconds each at 40 kHz using 16-bit PCM.
+The 16 kHz BRAM target is still available. Implementation met timing
+with +0.128 ns setup slack and +0.011 ns hold slack, both with zero
+failing endpoints. All 23 RTL test files and both C host tests passed.
+The tests include DDR clip boundaries and write errors, independent AXI
+write channel handshakes, and a 2,500-cycle PCM sample interval.
+
+The CDC report recognizes the two-flop audio-domain calibration status
+synchronizer. The remaining reports include SmartConnect vendor FIFO data
+warnings, a MIG reset synchronizer warning, and a critical CDC-10 finding
+where the MIG combines system reset, delay-control readiness and clock
+lock before its internal reset synchronizer. DRC reports no errors and
+two warnings for the MIG PLL clock buffering and the audio gain DSP.
+These findings are recorded without suppressing their report entries.
+
+Physical DDR calibration and audio recording/playback are pending. The
+final local JTAG scan found no connected board.
+See [DDR3 build and board check](DDR_CLIPS.md).
+
 ## Combined Urbana baseline
 
 The live build includes the tested two-stage microphone decimator and

@@ -1,6 +1,6 @@
 `timescale 1ns / 1ps
 // 640x480 VoiceLab clip dashboard using the reused Lab 7 8x16 glyph ROM.
-module ui_renderer (
+module ui_renderer #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
     input logic [9:0] drawX, drawY,
     input logic [1:0] mode, clip_slot, clip_active_slot,
     input logic mute, enable, clean_enable, clip_recording, clip_playing, clip_library_full,
@@ -36,6 +36,11 @@ module ui_renderer (
             line[(31-8)*8 +: 8] = 8'd49 + slot_id;
             if (!occupied_flag) begin
                 line[(31-14)*8 +: 40] = "EMPTY";
+            end else if (CLIP_SECONDS_DISPLAY) begin
+                line[(31-10)*8 +: 8] = 8'd48 + (duration / 100);
+                line[(31-11)*8 +: 8] = 8'd48 + ((duration / 10) % 10);
+                line[(31-12)*8 +: 8] = 8'd48 + (duration % 10);
+                line[(31-14)*8 +: 8] = 8'd115;
             end else begin
                 s = duration / 100;
                 h = duration % 100;

@@ -1,6 +1,7 @@
 `timescale 1ns / 1ps
 // Verilog shell required by Vivado 2022.2 module-reference BD flow.
-module voicelab_module #(parameter DEBUG_SYNTHETIC = 0) (
+module voicelab_module #(parameter DEBUG_SYNTHETIC = 0,
+    parameter CLIP_SECONDS_DISPLAY = 0) (
 
     (* X_INTERFACE_PARAMETER = "ASSOCIATED_BUSIF S_AXI, ASSOCIATED_RESET S_AXI_ARESETN" *)
     (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 S_AXI_ACLK CLK" *)
@@ -43,6 +44,7 @@ module voicelab_module #(parameter DEBUG_SYNTHETIC = 0) (
     input wire clip_recording, clip_playing, clip_library_full,
     input wire [1:0] clip_active_slot,
     input wire [16:0] clip_sample_count,
+    input wire [9:0] clip_duration_hundredths,
     input wire [29:0] clip_durations,
     input wire signed [15:0] pcm_in, pcm_out,
     input wire pcm_in_valid, pcm_out_valid,
@@ -52,7 +54,7 @@ module voicelab_module #(parameter DEBUG_SYNTHETIC = 0) (
     (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 hdmi_clk_p CLK" *) output wire hdmi_clk_p,
     output wire [2:0] hdmi_tx_n, hdmi_tx_p
 );
-    voicelab_peripheral #(.DEBUG_SYNTHETIC(DEBUG_SYNTHETIC)) implementation (
+    voicelab_peripheral #(.DEBUG_SYNTHETIC(DEBUG_SYNTHETIC), .CLIP_SECONDS_DISPLAY(CLIP_SECONDS_DISPLAY)) implementation (
         .S_AXI_ACLK(S_AXI_ACLK),
         .S_AXI_ARESETN(S_AXI_ARESETN),
         .S_AXI_AWADDR(S_AXI_AWADDR),
@@ -89,7 +91,7 @@ module voicelab_module #(parameter DEBUG_SYNTHETIC = 0) (
         .clip_occupied(clip_occupied), .clip_recording(clip_recording),
         .clip_playing(clip_playing), .clip_library_full(clip_library_full),
         .clip_active_slot(clip_active_slot), .clip_sample_count(clip_sample_count),
-        .clip_durations(clip_durations),
+        .clip_durations(clip_durations), .clip_duration_hundredths(clip_duration_hundredths),
         .pcm_in(pcm_in),
         .pcm_out(pcm_out),
         .pcm_in_valid(pcm_in_valid),

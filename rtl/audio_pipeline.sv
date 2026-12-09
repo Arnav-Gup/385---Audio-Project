@@ -18,6 +18,7 @@ module audio_pipeline #(
     parameter int COEFF_FRAC      = 15,    // Fractional bits in each coefficient
     parameter logic signed [COEFF_W-1:0] RESET_COEFF = 2048, // Default tap weight
     parameter bit USE_URBANA_CIC = (DATA_W == 16 && BITS_PER_SAMPLE == 125),
+    parameter bit DDR_CLIPS = 0,
     parameter bit ENABLE_CLIP_LIBRARY = 0, // Opt in only on the fully integrated live design
     parameter bit ENABLE_SPEECH_CLEANUP = 0, // Opt in to the shared live/replay conditioner
     parameter bit URBANA_HEADPHONE_OUTPUT = 0 // Center PCM and apply safe listening gain
@@ -44,6 +45,13 @@ module audio_pipeline #(
     output logic [16:0] clip_sample_count,
     output logic [9:0] clip_duration_hundredths,
     output logic [29:0] clip_durations,
+
+    input logic memory_ready,
+    output wire request_valid, request_write,
+    output wire [26:0] request_address,
+    output wire [63:0] request_data,
+    input logic request_ready, response_valid, response_error,
+    input logic [63:0] response_data,
 
     output wire signed [DATA_W-1:0] pcm_in,  // Latest raw microphone PCM for graphics
     output wire pcm_in_valid,               // One-clock pulse for each new raw sample
@@ -87,7 +95,7 @@ module audio_pipeline #(
     );
 
     if (USE_URBANA_CIC && DATA_W == 16 && BITS_PER_SAMPLE == 125) begin : g_urbana_cic
-        pdm_decimator_two_stage decimator (
+        pdm_decimator_two_stage #(.OUTPUT_DECIMATION(DDR_CLIPS ? 2 : 5)) decimator (
             .clk(clk), .rst(rst), .pdm_bit(pdm_bit), .pdm_valid(pdm_valid),
             .sample(live_pcm), .sample_valid(live_pcm_valid)
         );
@@ -98,7 +106,27 @@ module audio_pipeline #(
         );
     end
 
-    if (ENABLE_CLIP_LIBRARY && DATA_W == 16 && BITS_PER_SAMPLE == 125) begin : g_clip_library
+    if (DDR_CLIPS) begin : g_ddr_clips
+        wire [7:0] active_seconds;
+        wire storage_error;
+        ddr_clip_library clips (
+            .clk(clk), .reset(rst), .memory_ready(memory_ready), .selected_slot(clip_slot),
+            .record_toggle(clip_record_toggle), .play_command(clip_play_command),
+            .delete_command(clip_delete_command), .live_sample(live_pcm),
+            .live_valid(live_pcm_valid), .source_sample(source_pcm),
+            .source_valid(source_pcm_valid), .occupied(clip_occupied),
+            .recording(clip_recording), .playing(clip_playing), .library_full(clip_library_full),
+            .active_slot(clip_active_slot), .sample_count(clip_sample_count),
+            .slot_durations(clip_durations), .active_seconds(active_seconds),
+            .storage_error(storage_error),
+            .request_valid(request_valid),
+            .request_write(request_write), .request_address(request_address),
+            .request_data(request_data), .request_ready(request_ready),
+            .response_valid(response_valid), .response_error(response_error),
+            .response_data(response_data)
+        );
+        assign clip_duration_hundredths = {memory_ready, storage_error, active_seconds};
+    end else if (ENABLE_CLIP_LIBRARY && DATA_W == 16 && BITS_PER_SAMPLE == 125) begin : g_clip_library
         audio_clip_library clips (
             .clk(clk), .reset(rst), .selected_slot(clip_slot),
             .record_toggle(clip_record_toggle), .play_command(clip_play_command),
@@ -120,6 +148,12 @@ module audio_pipeline #(
         assign clip_sample_count = '0;
         assign clip_duration_hundredths = '0;
         assign clip_durations = '0;
+    end
+    if (!DDR_CLIPS) begin : g_no_ddr
+        assign request_valid = 0;
+        assign request_write = 0;
+        assign request_address = '0;
+        assign request_data = '0;
     end
     assign pcm_in = source_pcm;
     assign pcm_in_valid = source_pcm_valid;

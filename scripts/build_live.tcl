@@ -18,7 +18,9 @@ if {![string match "*Complete*" [get_property STATUS [get_runs impl_1]]]} {
     error "Live implementation failed"
 }
 open_run impl_1
-set out [file join $root build live]
+set ddr [expr {[lsearch -glob [get_property VERILOG_DEFINE [get_filesets sources_1]] VOICELAB_DDR3*] >= 0}]
+set out [file join $root build [expr {$ddr ? "ddr" : "live"}]]
+set stem [expr {$ddr ? "voicelab_ddr" : "voicelab_live"}]
 file mkdir $out
 report_timing_summary -report_unconstrained -file [file join $out timing.rpt]
 report_utilization -file [file join $out utilization.rpt]
@@ -30,6 +32,6 @@ foreach delay_type {max min} {
         error "Live build has missing or negative $delay_type timing slack"
     }
 }
-write_hw_platform -fixed -include_bit -force -file [file join $out voicelab_live.xsa]
-file copy -force [file join $project_dir voicelab.runs impl_1 voicelab_live_top.bit] [file join $out voicelab_live.bit]
+write_hw_platform -fixed -include_bit -force -file [file join $out ${stem}.xsa]
+file copy -force [file join $project_dir voicelab.runs impl_1 voicelab_live_top.bit] [file join $out ${stem}.bit]
 puts "PASS: live audio implementation and hardware export"

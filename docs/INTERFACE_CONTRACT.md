@@ -1,5 +1,9 @@
 # VoiceLab integration contract
 
+The optional [DDR3 clip target](DDR_CLIPS.md) retains the controls and
+adds a storage-ready flag, storage-error flag and seconds-based clip
+durations. The BRAM target continues to use the register units below.
+
 The live target connects the audio RTL to MicroBlaze, AXI and HDMI through
 `rtl/voicelab_live_top.sv`. The separate debug target substitutes synthetic
 PCM for graphics and UART bring-up. Its mode 1 only attenuates the synthetic

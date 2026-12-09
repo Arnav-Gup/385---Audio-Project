@@ -1,7 +1,7 @@
 `timescale 1ns / 1ps
 // Lab 7 naming/style, with independent AW/W holding registers and held responses.
 // One write and one read outstanding; no address truncation into the register map.
-module audio_axi (
+module audio_axi #(parameter bit DDR_CLIPS = 0) (
     input logic S_AXI_ACLK, S_AXI_ARESETN,
     input logic [11:0] S_AXI_AWADDR,
     input logic [2:0] S_AXI_AWPROT,
@@ -48,7 +48,7 @@ module audio_axi (
     assign S_AXI_WREADY = S_AXI_ARESETN && !w_pending && !S_AXI_BVALID;
     assign S_AXI_ARREADY = S_AXI_ARESETN && !S_AXI_RVALID;
     assign slv_reg_wren = aw_pending && w_pending && !S_AXI_BVALID;
-    audio_regs regs (
+    audio_regs #(.DDR_CLIPS(DDR_CLIPS)) regs (
         .clk(S_AXI_ACLK), .reset(!S_AXI_ARESETN),
         .wr_en(slv_reg_wren), .wr_addr(axi_awaddr), .wr_data(axi_wdata),
         .wr_strb(axi_wstrb), .wr_error(wr_error),

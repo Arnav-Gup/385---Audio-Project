@@ -1,7 +1,7 @@
 `timescale 1ns / 1ps
 // VoiceLab - Arnav's control plane. All ports are in the AXI/audio clock domain.
 // Coefficients may ONLY be loaded with enable=0 and busy=0. No commit bank.
-module audio_regs (
+module audio_regs #(parameter bit DDR_CLIPS = 0) (
     input logic clk, reset,
     input logic wr_en,
     input logic [11:0] wr_addr,
@@ -115,7 +115,7 @@ module audio_regs (
                 12'h01c: rd_data = {16'd0, input_level};
                 12'h020: rd_data = {16'd0, output_level};
                 12'h024: rd_data = deadline_misses;
-                12'h028: rd_data = {8'd0, clip_sample_count[15:0], clip_library_full,
+                12'h028: rd_data = {DDR_CLIPS, 7'd0, clip_sample_count[15:0], clip_library_full,
                     clip_playing, clip_recording, clip_active_slot, clip_occupied};
                 12'h02c: rd_data = {22'd0, clip_duration_hundredths};
                 12'h030: rd_data = {29'd0, clip_occupied};

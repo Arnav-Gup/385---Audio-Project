@@ -5,8 +5,8 @@ set ref [file join $root reference 385_lab7_2]
 set labip [file join $ref ip_repo hdmi_text_controller_1_0]
 set target debug
 if {[llength $argv] > 0} {set target [lindex $argv 0]}
-if {$target ni {debug live}} {error "Use -tclargs debug or -tclargs live"}
-set project_dir [file join $root [expr {$target eq "live" ? "vivado_live" : "vivado"}]]
+if {$target ni {debug live ddr}} {error "Use -tclargs debug, live, or ddr"}
+set project_dir [file join $root [dict get {debug vivado live vivado_live ddr vivado_ddr} $target]]
 if {[llength $argv] > 1} {set project_dir [file normalize [lindex $argv 1]]}
 create_project voicelab $project_dir -part xc7s50csga324-1 -force
 set_property target_language Verilog [current_project]
@@ -14,6 +14,10 @@ set_property ip_repo_paths [list [file join $ref ip_repo]] [current_project]
 update_ip_catalog
 add_files [glob [file join $root rtl *.sv]]
 add_files [file join $root rtl voicelab_module.v]
+if {$target eq "ddr"} {
+    set_property verilog_define {VOICELAB_DDR3=1} [current_fileset]
+    add_files [file join $root rtl ddr_clip_axi.v]
+}
 add_files [file join $labip src font_rom.sv]
 import_ip -files [file join $labip src clk_wiz_0 clk_wiz_0.xci]
 import_ip -files [file join $labip src hdmi_tx_0 hdmi_tx_0.xci]
@@ -38,10 +42,11 @@ update_compile_order -fileset sources_1
 create_bd_cell -type module -reference voicelab_module voicelab_0
 # Only the debug build substitutes synthetic samples.
 set_property CONFIG.DEBUG_SYNTHETIC [expr {$target eq "debug"}] [get_bd_cells voicelab_0]
+set_property CONFIG.CLIP_SECONDS_DISPLAY [expr {$target eq "ddr"}] [get_bd_cells voicelab_0]
 connect_bd_intf_net [get_bd_intf_pins microblaze_0_axi_periph/M02_AXI] [get_bd_intf_pins voicelab_0/S_AXI]
 connect_bd_net [get_bd_pins clk_wiz_1/clk_out1] [get_bd_pins voicelab_0/S_AXI_ACLK]
 connect_bd_net [get_bd_pins rst_clk_wiz_1_100M/peripheral_aresetn] [get_bd_pins voicelab_0/S_AXI_ARESETN]
-foreach name {pcm_in pcm_out pcm_in_valid pcm_out_valid busy deadline_misses enable mute clean_enable mode volume coeff_we coeff_addr coeff_data clip_slot clip_record_toggle clip_play_command clip_delete_command clip_occupied clip_recording clip_playing clip_library_full clip_active_slot clip_sample_count clip_durations hdmi_clk_n hdmi_clk_p hdmi_tx_n hdmi_tx_p} {
+foreach name {pcm_in pcm_out pcm_in_valid pcm_out_valid busy deadline_misses enable mute clean_enable mode volume coeff_we coeff_addr coeff_data clip_slot clip_record_toggle clip_play_command clip_delete_command clip_occupied clip_recording clip_playing clip_library_full clip_active_slot clip_sample_count clip_duration_hundredths clip_durations hdmi_clk_n hdmi_clk_p hdmi_tx_n hdmi_tx_p} {
     make_bd_pins_external [get_bd_pins voicelab_0/$name]
     set external [get_bd_ports ${name}_0]
     set_property name $name $external
@@ -54,7 +59,7 @@ set_property CONFIG.POLARITY ACTIVE_LOW $p
 connect_bd_net $p [get_bd_pins rst_clk_wiz_1_100M/peripheral_aresetn]
 # Reuse the verified existing HDMI peripheral address, now vacated in the NEW BD.
 assign_bd_address -offset 0x44A00000 -range 4K -target_address_space [get_bd_addr_spaces microblaze_0/Data] [get_bd_addr_segs -of_objects [get_bd_intf_pins voicelab_0/S_AXI]] -force
-if {$target eq "live"} {
+if {$target ne "debug"} {
     # CPU-controlled mode-0 SPI to the Urbana MAX3421E, independent of audio.
     set_property CONFIG.NUM_MI 4 [get_bd_cells microblaze_0_axi_periph]
     set usb_gpio [create_bd_cell -type ip -vlnv xilinx.com:ip:axi_gpio:2.0 usb_host_gpio]
@@ -67,6 +72,7 @@ if {$target eq "live"} {
     connect_bd_net [create_bd_port -dir I -from 0 -to 0 usb_spi_miso] [get_bd_pins usb_host_gpio/gpio2_io_i]
     assign_bd_address -offset 0x40000000 -range 64K -target_address_space [get_bd_addr_spaces microblaze_0/Data] [get_bd_addr_segs -of_objects [get_bd_intf_pins usb_host_gpio/S_AXI]] -force
 }
+if {$target eq "ddr"} {source [file join $root scripts add_urbana_ddr.tcl]}
 validate_bd_design
 save_bd_design
 generate_target all [get_files $bd_copy]
@@ -74,7 +80,7 @@ set wrapper [make_wrapper -files [get_files $bd_copy] -top]
 add_files -norecurse $wrapper
 add_files -fileset constrs_1 [file join $root constraints voicelab_debug.xdc]
 set_property USED_IN_SYNTHESIS false [get_files voicelab_debug.xdc]
-if {$target eq "live"} {
+if {$target ne "debug"} {
     add_files -fileset constrs_1 [file join $root constraints urbana_audio_template.xdc]
     set_property USED_IN_SYNTHESIS false [get_files urbana_audio_template.xdc]
     add_files -fileset constrs_1 [file join $root constraints urbana_usb_host.xdc]
@@ -82,6 +88,10 @@ if {$target eq "live"} {
     set_property top voicelab_live_top [current_fileset]
 } else {
     set_property top voicelab_debug_top [current_fileset]
+}
+if {$target eq "ddr"} {
+    add_files -fileset constrs_1 [file join $root constraints urbana_ddr_cdc.xdc]
+    set_property USED_IN_SYNTHESIS false [get_files urbana_ddr_cdc.xdc]
 }
 update_compile_order -fileset sources_1
 write_bd_tcl -force [file join $root build voicelab_${target}_bd.tcl]

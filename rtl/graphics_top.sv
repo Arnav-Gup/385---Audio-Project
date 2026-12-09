@@ -1,5 +1,5 @@
 `timescale 1ns / 1ps
-module graphics_top (
+module graphics_top #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
     input logic audio_clk, audio_reset,
     input logic signed [15:0] pcm_in, pcm_out,
     input logic pcm_in_valid, pcm_out_valid,
@@ -67,7 +67,7 @@ module graphics_top (
         .previous_input(previous_input), .previous_output(previous_output),
         .input_valid(input_valid), .output_valid(output_valid), .wave_on(wave_on), .wave_color(wave_color)
     );
-    ui_renderer ui (
+    ui_renderer #(.CLIP_SECONDS_DISPLAY(CLIP_SECONDS_DISPLAY)) ui (
         .drawX(drawX), .drawY(drawY), .mode(frame_metadata[83:82]),
         .enable(frame_metadata[73]), .mute(frame_metadata[72]), .volume(frame_metadata[81:74]),
         .clean_enable(frame_metadata[84]),
