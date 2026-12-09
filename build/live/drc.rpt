@@ -1,14 +1,14 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2022.2 (win64) Build 3671981 Fri Oct 14 05:00:03 MDT 2022
-| Date         : Tue Dec  8 09:18:53 2026
+| Date         : Tue Dec  8 19:30:38 2026
 | Host         : LAPTOP-87QVIUAS running 64-bit major release  (build 9200)
-| Command      : report_drc -file C:/Users/knpla/.codex/worktrees/f/385---Audio-Project/build/live/drc.rpt
+| Command      : report_drc -file C:/Users/knpla/.codex/worktrees/clean/385---Audio-Project/build/live/drc.rpt
 | Design       : voicelab_live_top
 | Device       : xc7s50csga324-1
 | Speed File   : -1
 | Design State : Fully Routed
------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------
 
 Report DRC
 
@@ -34,7 +34,7 @@ Table of Contents
 2. REPORT DETAILS
 -----------------
 DPIP-1#1 Warning
-Input pipelining  
+Input pipelining
 DSP audio_i/volume_product input audio_i/volume_product/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
 Related violations: <none>
 

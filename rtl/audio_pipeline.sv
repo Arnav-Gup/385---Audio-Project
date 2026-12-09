@@ -19,6 +19,7 @@ module audio_pipeline #(
     parameter logic signed [COEFF_W-1:0] RESET_COEFF = 2048, // Default tap weight
     parameter bit USE_URBANA_CIC = (DATA_W == 16 && BITS_PER_SAMPLE == 125),
     parameter bit ENABLE_CLIP_LIBRARY = 0, // Opt in only on the fully integrated live design
+    parameter bit ENABLE_SPEECH_CLEANUP = 0, // Opt in to the shared live/replay conditioner
     parameter bit URBANA_HEADPHONE_OUTPUT = 0 // Center PCM and apply safe listening gain
 )(
     input logic clk,       // Shared system clock (100 MHz on Urbana)
@@ -31,6 +32,7 @@ module audio_pipeline #(
     input logic [1:0] mode,     // 0=passthrough, 1=FIR, other values use passthrough
     input logic [7:0] volume,   // 0=silent, 255=unity, intermediate values scale by volume/256
     input logic mute,           // Send zero PCM for a sample accepted while mute is high
+    input logic clean_enable,   // Enable optional cleanup before Normal/FIR selection
     input logic coeff_we,       // FIR write strobe, accepted only while disabled and idle
     input logic [((FIR_TAPS > 1) ? $clog2(FIR_TAPS) : 1)-1:0] coeff_addr, // Tap index
     input logic signed [COEFF_W-1:0] coeff_data, // Encoded FIR coefficient
@@ -55,6 +57,8 @@ module audio_pipeline #(
     wire signed [DATA_W-1:0] live_pcm, source_pcm;
     wire live_pcm_valid, source_pcm_valid;
     wire signed [DATA_W-1:0] fir_sample; // Filtered PCM before volume adjustment
+    wire signed [DATA_W-1:0] conditioned_pcm; // Optional cleanup result; raw source is displayed/recorded
+    wire conditioned_valid; // Cleanup latency-aligned sample strobe
     wire core_busy;                    // FIR core still computing
     wire fir_valid;                     // FIR completion for the saved input sample
 
@@ -120,11 +124,22 @@ module audio_pipeline #(
     assign pcm_in = source_pcm;
     assign pcm_in_valid = source_pcm_valid;
 
+    if (ENABLE_SPEECH_CLEANUP && DATA_W == 16) begin : g_speech_cleanup
+        audio_speech_cleanup cleanup (
+            .clk(clk), .rst(rst), .clean_enable(clean_enable),
+            .sample_in(source_pcm), .sample_valid(source_pcm_valid),
+            .sample_out(conditioned_pcm), .output_valid(conditioned_valid)
+        );
+    end else begin : g_no_speech_cleanup
+        assign conditioned_pcm = source_pcm;
+        assign conditioned_valid = source_pcm_valid;
+    end
+
     fir_top #(
         .NUM_TAPS(FIR_TAPS), .NUM_PE(FIR_PES), .DATA_W(DATA_W),
         .COEFF_W(COEFF_W), .COEFF_FRAC(COEFF_FRAC), .RESET_COEFF(RESET_COEFF)
     ) fir (
-        .clk(clk), .reset(rst), .sample_in(source_pcm), .sample_valid(source_pcm_valid && enable && !fir_busy),
+        .clk(clk), .reset(rst), .sample_in(conditioned_pcm), .sample_valid(conditioned_valid && enable && !fir_busy),
         .coeff_we(coeff_we && !enable && !fir_busy), .coeff_addr(coeff_addr), .coeff_data(coeff_data),
         .sample_out(fir_sample), .output_valid(fir_valid), .busy(core_busy)
     );
@@ -170,11 +185,11 @@ module audio_pipeline #(
                 saved_mute    <= 1'b1;
                 playback_silent <= 1'b1;
             end else begin
-                if (pcm_in_valid && fir_busy && !(&deadline_misses))
+                if (conditioned_valid && fir_busy && !(&deadline_misses))
                     deadline_misses <= deadline_misses + 1'b1;
 
-                if (pcm_in_valid && !fir_busy) begin
-                    saved_sample <= source_pcm;
+                if (conditioned_valid && !fir_busy) begin
+                    saved_sample <= conditioned_pcm;
                     use_fir      <= (mode == 2'd1);
                     saved_volume <= volume;
                     saved_mute   <= mute;

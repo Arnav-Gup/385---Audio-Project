@@ -22,6 +22,7 @@ Directions below are relative to the new BD, so PCM is an input to Arnav's logic
 | pcm_in_valid | in | 1 | One clock pulse per raw sample |
 | pcm_out | in | signed 16 | Selected PCM after register-controlled volume, before headphone conditioning |
 | pcm_out_valid | in | 1 | Independent processed-sample pulse |
+| clean_enable | out | 1 | CONTROL bit 2; optional cleanup selected per raw sample, reset off |
 | busy | in | 1 | High until all in-flight FIR work drains |
 | deadline_misses | in | 32 | Saturating count of enabled samples missed while busy, clears on reset |
 | enable | out | 1 | Stop starting new FIR work when 0; drain old work |
@@ -40,7 +41,7 @@ The new BD reuses the vacated Lab 7 HDMI address **0x44A00000**, with a **4 KiB*
 
 | Offset | Name | Access | Implemented behavior |
 |---|---|---|---|
-| 0x00 | CONTROL | RW | bit0 enable, bit1 mute; reset 0 |
+| 0x00 | CONTROL | RW | bit0 enable, bit1 mute, bit2 Clean; reset 0 (Clean off) |
 | 0x04 | MODE | RW | 0 normal / 1 FIR, reset 0 |
 | 0x08 | VOLUME | RW | low 8 bits, reset 64 |
 | 0x18 | STATUS | RO | bit0 busy; bit1 deadline_misses != 0 |
@@ -81,7 +82,7 @@ existing coherent snapshot handoffs to HDMI.
 
 ### Coefficient loading policy (must match Krishna)
 
-1. Write CONTROL=2, disabling and muting output. Microphone/raw samples can continue.
+1. Save CONTROL. Temporarily write it with enable cleared and mute set; preserve bit 2 Clean. Microphone/raw samples can continue.
 2. Poll busy until 0 with a bounded timeout. `busy` must include any pending pipeline work.
 3. Write 16 low-halfword coefficient values. Each accepted write emits coeff_we once; the FIR must accept every pulse while disabled/idle. Hardware rejects writes if enable=1 or busy=1; there is no queue/commit.
 4. Read back the local register mirror and then restore the previous CONTROL. Readback confirms Arnav's register write, not independent verification of Krishna's internal storage.
@@ -101,6 +102,15 @@ The HDMI highlight shows the requested MODE register. Krishna must latch a mode 
 - The integrated coefficient bank accepts writes only while disabled and
   fully idle. Supported firmware presets replace all sixteen taps before
   re-enabling.
+- Optional `audio_speech_cleanup` is selected by CONTROL bit 2 and defaults
+  off. It sits after the live/clip source mux and before Normal/FIR selection;
+  the HDMI input plot and clip recording remain raw. It tracks state while
+  bypassed, samples the setting per input sample, and adds three 100 MHz
+  cycles before FIR acceptance. The real PCM cadence is 6250 clocks, well
+  above the module's documented 3-clock minimum. Its 1/32 DC tracker is an
+  approximately 81 Hz high-pass at 16 kHz, followed by a mild treble shelf
+  (about -6 dB at Nyquist). This is a conservative, untuned A/B starting
+  point; physical listening should determine whether to retain or retune it.
 - Generate the `live` target to build with `DEBUG_SYNTHETIC=0` and add the
   microphone/PWM pin constraints. The debug target keeps
   `DEBUG_SYNTHETIC=1` and never applies the audio pin constraints.

@@ -36,6 +36,26 @@ waveforms, peak rings, playback/recording state, and control hints.
 - Physical board acceptance of the new clip controls, storage, replay and HDMI
   screen is pending. Use `docs/LIVE_BRINGUP.md` for the smoke-test sequence.
 
+## Optional Clean A/B feature
+
+The `C` key toggles a reset-off conditioner shared by live PCM and clip replay,
+before the existing Normal/FIR selector. The input plot and stored clips stay
+raw, and the HDMI footer shows `C CLEAN ON/OFF` during playback. Its initial
+implementation uses a 1/32 DC tracker and a mild treble shelf; it is an
+untuned experiment and does not claim to remove downstream analog hiss.
+RTL, firmware, USB/UART controls, AXI CONTROL bit 2, the coherent HDMI
+snapshot, tests, and the A/B procedure are implemented on the feature branch.
+Physical audio/toggle acceptance remains pending until the branch build is
+tested on the Urbana board.
+
+- The Clean build completed Vivado 2022.2 synthesis, routing, bitstream, and
+  hardware export. Routed timing is +1.123 ns setup and +0.025 ns hold, with
+  zero failing endpoints. Utilization is 5,506 LUTs, 5,663 registers, 57 BRAM
+  tiles, and 9 DSPs. DRC has zero errors and one DSP input pipelining advisory.
+- All 20 RTL benches and both bundled GCC firmware/USB tests passed. Vitis
+  rebuilt the application against the matching XSA; the package audit verified
+  the embedded bitstream, XSA, ELF, BSP, and imported firmware sources.
+
 ### USB keyboard bring-up
 
 - Read the MAX3421E bus state recorded on attach and detach so enumeration

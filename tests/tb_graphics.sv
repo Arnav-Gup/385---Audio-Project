@@ -12,7 +12,7 @@ module tb_graphics;
     logic [15:0] input_level=32768,output_level=16384;
     logic [1:0] mode=1;
     logic [7:0] volume=128;
-    logic enable=1,mute=0,debug_source=0;
+    logic enable=1,mute=0,clean_enable=1,debug_source=0;
     logic [1:0] clip_slot=0;
     logic [1:0] clip_active_slot=0;
     logic [2:0] clip_occupied=3'b011;
@@ -67,8 +67,12 @@ module tb_graphics;
                             $fatal(1,"R record legend glyph missing");
                         if(x==176 && y==436 && dut.ui.character!==7'd80)
                             $fatal(1,"P playback legend glyph missing");
-                        if(x==24 && y==452 && dut.ui.character!==7'd88)
+                        if(x==120 && y==452 && dut.ui.character!==7'd88)
                             $fatal(1,"X delete legend glyph missing");
+                        if(x==24 && y==452 && dut.ui.character!==7'd67)
+                            $fatal(1,"Clean key is missing from the coherent HDMI footer");
+                        if(x==96 && y==452 && dut.ui.character!==7'd78)
+                            $fatal(1,"Clean ON state did not cross into the HDMI frame snapshot");
                     end
                 end
             end

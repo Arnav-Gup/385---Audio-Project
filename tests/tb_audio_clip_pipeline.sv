@@ -1,9 +1,9 @@
 `timescale 1ns / 1ps
-// Exercises stored samples through the integrated source mux, FIR and PWM path.
+// Stored/replayed source -> optional cleanup -> Normal/FIR -> gain/PWM.
 module tb_audio_clip_pipeline;
     logic clk=0, rst=1;
     always #5 clk=~clk;
-    logic enable=0, mute=0, coeff_we=0;
+    logic enable=0, mute=0, clean_enable=0, coeff_we=0;
     logic [1:0] mode=1;
     logic [7:0] volume=255;
     logic coeff_addr=0;
@@ -23,13 +23,15 @@ module tb_audio_clip_pipeline;
     audio_pipeline #(
         .MIC_HALF_CYCLES(2), .MIC_STARTUP_BITS(0), .BITS_PER_SAMPLE(125),
         .FIR_TAPS(1), .FIR_PES(1), .USE_URBANA_CIC(0), .ENABLE_CLIP_LIBRARY(1),
-        .PWM_W(4)
+        .ENABLE_SPEECH_CLEANUP(1), .PWM_W(4)
     ) dut (.*);
 
     logic signed [15:0] recorded[0:3];
     logic signed [15:0] expected_source[0:3], expected_output[0:3];
     integer in_count=0, out_count=0;
     logic check_playback=0;
+    integer signed ref_dc_q=0, ref_previous_centered=0;
+
     function automatic logic [7:0] ref_mu_encode(input logic signed [15:0] pcm);
         integer magnitude, exponent, mantissa;
         begin
@@ -57,20 +59,42 @@ module tb_audio_clip_pipeline;
             return value[7] ? -16'(magnitude) : 16'(magnitude);
         end
     endfunction
-    always @(posedge clk) begin
+
+    // Independent integer reference for the cleanup recurrence and selected path.
+    always @(posedge clk) begin : SCOREBOARD
+        integer signed raw_value, centered, shelf, conditioned, selected;
+        longint signed product;
         #1;
-        if (check_playback && pcm_in_valid) begin
-            if (in_count>=4 || $signed(pcm_in)!==expected_source[in_count])
-                $fatal(1,"clip source %0d got %0d expected %0d",in_count,$signed(pcm_in),expected_source[in_count]);
-            in_count=in_count+1;
+        if (pcm_in_valid) begin
+            raw_value=$signed(pcm_in);
+            centered=(raw_value <<< 8)-ref_dc_q;
+            ref_dc_q=ref_dc_q+(centered >>> 5);
+            shelf=centered-((centered-ref_previous_centered) >>> 2);
+            ref_previous_centered=centered;
+            if (shelf > (32767 <<< 8)) conditioned=32767;
+            else if (shelf < (-32768 <<< 8)) conditioned=-32768;
+            else conditioned=shelf >>> 8;
+            if (check_playback) begin
+                if (in_count>=4 || $signed(pcm_in)!==expected_source[in_count])
+                    $fatal(1,"clip source %0d got %0d expected %0d",in_count,$signed(pcm_in),expected_source[in_count]);
+                selected=clean_enable ? conditioned : raw_value;
+                if (mode==1) begin
+                    product=selected * 32767;
+                    selected=product >>> 15;
+                end
+                expected_output[in_count]=16'(selected);
+                in_count=in_count+1;
+            end
         end
         if (check_playback && pcm_out_valid) begin
             if (out_count>=4 || $signed(pcm_out)!==expected_output[out_count])
-                $fatal(1,"FIR replay result %0d got %0d expected %0d",out_count,$signed(pcm_out),expected_output[out_count]);
+                $fatal(1,"playback mode=%0d clean=%0d sample=%0d got %0d expected %0d",
+                    mode,clean_enable,out_count,$signed(pcm_out),expected_output[out_count]);
             out_count=out_count+1;
         end
     end
-    task inject_live(input logic signed [15:0] sample_value);
+
+    task automatic inject_live(input logic signed [15:0] sample_value);
         @(negedge clk); force dut.live_pcm=sample_value; force dut.live_pcm_valid=1'b1;
         @(negedge clk); force dut.live_pcm_valid=1'b0;
         repeat(12) @(negedge clk);
@@ -79,12 +103,27 @@ module tb_audio_clip_pipeline;
         @(negedge clk); clip_record_toggle=1;
         @(negedge clk); clip_record_toggle=0;
     endtask
+    task automatic play_and_check(input logic fir_mode, input logic cleanup_mode);
+        @(negedge clk);
+        mode=fir_mode ? 2'd1 : 2'd0;
+        clean_enable=cleanup_mode;
+        in_count=0; out_count=0; check_playback=0;
+        clip_play_command=1;
+        @(negedge clk); clip_play_command=0; check_playback=1;
+        for (integer i=0;i<4;i=i+1) inject_live(16'sd0); // Live PCM paces stored replay.
+        wait(in_count==4 && out_count==4);
+        check_playback=0;
+        repeat(20) @(negedge clk);
+        if (fir_busy || deadline_misses!=0 || overrun)
+            $fatal(1,"Replay mode=%0d clean=%0d failed to drain",fir_mode,cleanup_mode);
+        if (dut.playback.pending_pcm !== (expected_output[3] ^ 16'h8000))
+            $fatal(1,"PWM did not receive final replay output");
+    endtask
 
     initial begin
         recorded[0]=16'sd10000; recorded[1]=-16'sd5000;
         recorded[2]=16'sd15000; recorded[3]=-16'sd10000;
         repeat(4) @(negedge clk); rst=0;
-        // Program one near-unity tap while disabled; all other taps are absent.
         coeff_we=1; coeff_addr=0;
         @(negedge clk); coeff_we=0;
         if (dut.fir.coefficients[0]!==16'sh7fff) $fatal(1,"FIR test coefficient did not load");
@@ -94,35 +133,16 @@ module tb_audio_clip_pipeline;
         repeat(3) @(negedge clk);
         if (clip_recording || !clip_occupied[0] || clip_sample_count!=4)
             $fatal(1,"Audio pipeline did not finalize the recorded clip");
-        for (integer i=0;i<4;i=i+1) begin
+        for (integer i=0;i<4;i=i+1)
             expected_source[i]=ref_mu_decode(ref_mu_encode(recorded[i]));
-            expected_output[i]=16'(($signed(expected_source[i]) * 32767) >>> 15);
-        end
 
-        enable=1; mode=1; volume=255; mute=0;
-        @(negedge clk); clip_play_command=1;
-        @(negedge clk); clip_play_command=0;
-        check_playback=1;
-        for (integer i=0;i<4;i=i+1) inject_live(16'sd0); // Live PCM valid pulses pace playback.
-        wait(in_count==4 && out_count==4);
-        check_playback=0;
-        repeat(20) @(negedge clk);
-        if (fir_busy || deadline_misses!=0 || overrun)
-            $fatal(1,"Replay/FIR pipeline did not drain cleanly");
-        if (dut.playback.pending_pcm !== (expected_output[3] ^ 16'h8000))
-            $fatal(1,"PWM did not receive the final FIR replay sample");
-        // Replaying the same occupied slot must restart from address zero and
-        // drain the FIR/PWM path again without any deadline misses.
-        in_count=0; out_count=0;
-        @(negedge clk); clip_play_command=1;
-        @(negedge clk); clip_play_command=0; check_playback=1;
-        for (integer i=0;i<4;i=i+1) inject_live(16'sd0);
-        wait(in_count==4 && out_count==4);
-        check_playback=0;
-        repeat(20) @(negedge clk);
-        if (fir_busy || deadline_misses!=0 || overrun || in_count!=4 || out_count!=4)
-            $fatal(1,"Repeated clip replay did not restart and drain cleanly");
-        $display("PASS tb_audio_clip_pipeline (stored PCM -> FIR -> PWM, no deadline misses)");
+        enable=1; volume=255; mute=0;
+        play_and_check(0,0); // Normal, Clean off: exact decoded PCM.
+        play_and_check(1,0); // FIR, Clean off: near-unity one-tap result.
+        play_and_check(0,1); // Normal, Clean on: reference-checked cleanup.
+        play_and_check(1,1); // FIR, Clean on: same cleanup feeds the FIR.
+
+        $display("PASS tb_audio_clip_pipeline (replay through all Normal/FIR x Clean off/on modes)");
         $finish;
     end
     initial begin #1000000; $fatal(1,"clip pipeline watchdog"); end

@@ -11,6 +11,9 @@ folded 16-tap FIR, and fractional PWM output to the shared MicroBlaze/AXI
 clock domain. The HDMI dashboard shows side-by-side waveforms from microphone PCM and
 the selected, volume-adjusted PCM sent to PWM. It highlights Normal or
 FIR, shows playback state, and displays peak activity and volume.
+The optional Clean stage is controlled with **C** and starts off; it
+conditions live or replayed PCM before Normal/FIR selection while leaving
+recorded clips and the input waveform raw.
 Use the Urbana USB-A host port for a wired USB HID boot keyboard or use
 the programming USB port's UART at 115200 8N1. The separate synthetic
 debug project remains available.
@@ -29,7 +32,7 @@ your tool installation paths:
 The live project is `vivado_live/voicelab.xpr`. Use the matching BIT/XSA
 under `build/live/`; the matching ELF is copied there as well as remaining
 under `vitis_workspace_live/voicelab_app/Debug/`.
-Use USB keyboard, UART, and HDMI to check bypass, FIR, preset changes, mute,
+Use USB keyboard, UART, and HDMI to check bypass, FIR, Clean A/B, preset changes, mute,
 and deadline status on the board. The FPGA audio path has separate digital
 FIR response checks for a 1 kHz tone and DC. Physical acceptance of the new
 keyboard and HDMI dashboard is pending. The standalone `urbana_audio_top.sv` and

@@ -13,7 +13,7 @@ module tb_voicelab_system;
     logic [1:0] S_AXI_BRESP, S_AXI_RRESP;
     logic S_AXI_BVALID, S_AXI_BREADY = 0;
     logic S_AXI_ARVALID = 0, S_AXI_ARREADY, S_AXI_RVALID, S_AXI_RREADY = 0;
-    wire busy, enable, mute, coeff_we;
+    wire busy, enable, mute, clean_enable, coeff_we;
     wire [31:0] deadline_misses;
     wire [15:0] input_level, output_level;
     wire [1:0] mode;
@@ -35,7 +35,7 @@ module tb_voicelab_system;
     wire signed [15:0] pcm_in, pcm_out;
     audio_pipeline #(.MIC_STARTUP_BITS(0)) audio (
         .clk(S_AXI_ACLK), .rst(!S_AXI_ARESETN), .mic_data(mic_data),
-        .mic_clk(mic_clk), .pwm_out(pwm_out), .enable(enable), .mute(mute),
+        .mic_clk(mic_clk), .pwm_out(pwm_out), .enable(enable), .mute(mute), .clean_enable(clean_enable),
         .mode(mode), .volume(volume), .coeff_we(coeff_we),
         .coeff_addr(coeff_addr), .coeff_data(coeff_data),
         .pcm_in(pcm_in), .pcm_out(pcm_out), .pcm_in_valid(pcm_in_valid),
@@ -56,7 +56,7 @@ module tb_voicelab_system;
         .audio_clk(S_AXI_ACLK), .audio_reset(!S_AXI_ARESETN),
         .pcm_in(pcm_in), .pcm_out(pcm_out),
         .pcm_in_valid(pcm_in_valid), .pcm_out_valid(pcm_out_valid),
-        .mode(mode), .volume(volume), .enable(enable), .mute(mute),
+        .mode(mode), .volume(volume), .enable(enable), .mute(mute), .clean_enable(clean_enable),
         .debug_source(1'b0), .input_level(input_level), .output_level(output_level),
         .pixel_clk(pixel_clk), .pixel_reset(!S_AXI_ARESETN),
         .scanX(scanX), .scanY(scanY), .scan_hsync(1'b1),
@@ -134,13 +134,13 @@ module tb_voicelab_system;
         for (int k = 0; k < 16; k++)
             write_reg(12'h040 + 4*k, (k == 0) ? 30720 : 16'hf800);
         write_reg('h8, 255);
-        write_reg('h0, 1);
+        write_reg('h0, 5); // Enable while retaining Clean; cleanup is default-off in this boundary bench.
         write_reg('h40, 1, 2); // Live coefficient write must be rejected.
         wait (accepted == 8 && busy);
         write_reg('h4, 1); // Change mode while a sample is in flight.
         wait (checked >= 20); write_reg('h8, 128);
-        wait (checked >= 30); write_reg('h0, 3);
-        wait (checked >= 40); write_reg('h0, 1);
+        wait (checked >= 30); write_reg('h0, 7);
+        wait (checked >= 40); write_reg('h0, 5);
         write_reg('h8, 255);
         wait (checked >= 300);
         @(negedge pixel_clk); scanY = 480;
@@ -149,6 +149,8 @@ module tb_voicelab_system;
         repeat (4) @(negedge pixel_clk);
         if (!graphics.input_valid || !graphics.output_valid)
             $fatal(1, "Real PCM taps did not publish both waveform snapshots");
+        if (graphics.frame_metadata[84] !== 1'b1)
+            $fatal(1, "AXI Clean control did not reach the coherent HDMI snapshot");
         if (input_level == 0 || output_level == 0 || deadline_misses != 0)
             $fatal(1, "Level/deadline integration failed");
         for (int y = 283; y < 370; y++) begin

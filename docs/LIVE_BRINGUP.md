@@ -13,7 +13,7 @@ From the repository root in PowerShell:
 & ./scripts/build_all_live.ps1 -VivadoBin 'D:/Vivado/2022.2/bin' -VitisBin 'D:/Vitis/2022.2/bin'
 ```
 
-This regenerates `vivado_live/voicelab.xpr`, runs 16 RTL benches, implements
+This regenerates `vivado_live/voicelab.xpr`, runs 20 RTL benches, implements
 the live top, checks setup/hold timing, builds firmware against its XSA,
 and verifies that the exported XSA contains the exact delivered bitstream.
 It also checks that the Vitis sources and ELF match the repository and
@@ -96,9 +96,26 @@ sources before rebuilding. Rebuild the hardware if RTL or constraints change.
 | 1 / 2 | Normal bypass / systolic FIR |
 | + / - | Increase / decrease volume |
 | M | Toggle mute |
+| C | Toggle optional Clean conditioning (defaults off); HDMI footer shows `C CLEAN ON/OFF` |
 | L / H | Load 16-tap moving-average / high-pass coefficients safely |
-| S (UART only) | Print control, mode, volume, input/output level, missed deadlines |
+| S (UART only) | Print control, mode, volume, Clean state, input/output level, missed deadlines |
 | U (UART only) | Print USB controller, enumeration and receive FIFO status |
+
+## Clean A/B check
+
+Clean is off after reset. Keep the same clip, mode, speaker level, and volume,
+then press **C** once to enable it and again to bypass it. The footer retains
+the `C CLEAN ON/OFF` indicator during playback. Compare the same spoken clip
+in these four combinations: **1 + Clean off**, **1 + Clean on**, **2 + Clean
+off**, and **2 + Clean on**. Keep the `S` status output's volume unchanged so
+the comparison is not biased by gain. Listen for low-frequency rumble and
+treble softening; this filter is an initial experiment and its physical effect
+has not been characterized by simulation.
+
+The current A/B filter removes slow DC/rumble with a roughly 81 Hz high-pass
+and gently rolls off the upper end (approximately -6 dB at Nyquist). If it
+sounds less clear, toggle it back off; do not expect it to remove hiss that is
+already present after the digital PCM tap or downstream in the analog output.
 
 ## Volatile clip-library board smoke test
 

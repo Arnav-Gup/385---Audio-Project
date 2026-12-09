@@ -23,7 +23,7 @@ logic S_AXI_RREADY;
 logic busy;
 logic [31:0] deadline_misses;
 logic [15:0] input_level, output_level;
-logic enable, mute;
+logic enable, mute, clean_enable;
 logic [1:0] mode;
 logic [7:0] volume;
 logic coeff_we;
@@ -93,6 +93,8 @@ logic [29:0] clip_durations=0;
         busy=0; deadline_misses=0; input_level=16'h8000; output_level=123;
         repeat(4) @(negedge S_AXI_ACLK); S_AXI_ARESETN=1;
         read_reg('h0,0); read_reg('h8,64); read_reg('h40,'h800); read_reg('h7c,'h800);
+        write_reg('h0,4,1,0,0,0); read_reg('h0,4);
+        write_reg('h0,4,1,0,0,0); read_reg('h0,4);
         write_reg('h8,200,1,0,5,0); read_reg('h8,200); // AW first
         write_reg('h4,1,1,6,0,0); read_reg('h4,1); // W first
         write_reg('h8,'hffff0000,12,0,0,0); read_reg('h8,200);
@@ -101,7 +103,8 @@ logic [29:0] clip_durations=0;
         write_reg('h7c,'h0000f800,3,3,0,0); read_reg('h7c,'hf800);
         if(coeff_pulses != 3) $fatal(1,"Wrong coefficient pulse count");
         busy=1; write_reg('h40,1,3,0,0,2); busy=0; read_reg('h40,'h12ff);
-        write_reg('h0,1,1,0,0,0);
+        write_reg('h0,5,1,0,0,0);
+        read_reg('h0,5); // CONTROL exposes enable and Clean together.
         write_reg('h40,1,3,0,0,2); read_reg('h40,'h12ff);
         write_reg('h4,2,1,0,0,2); read_reg('h4,1);
         write_reg('h1c,1,15,0,0,2); read_reg('h1c,'h8000);

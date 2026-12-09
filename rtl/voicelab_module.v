@@ -30,7 +30,7 @@ module voicelab_module #(parameter DEBUG_SYNTHETIC = 0) (
     input wire busy,
     input wire [31:0] deadline_misses,
 
-    output wire enable, mute,
+    output wire enable, mute, clean_enable,
     output wire [1:0] mode,
     output wire [7:0] volume,
     output wire coeff_we,
@@ -78,6 +78,7 @@ module voicelab_module #(parameter DEBUG_SYNTHETIC = 0) (
         .deadline_misses(deadline_misses),
         .enable(enable),
         .mute(mute),
+        .clean_enable(clean_enable),
         .mode(mode),
         .volume(volume),
         .coeff_we(coeff_we),

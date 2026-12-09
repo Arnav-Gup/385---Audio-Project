@@ -41,7 +41,7 @@ set_property CONFIG.DEBUG_SYNTHETIC [expr {$target eq "debug"}] [get_bd_cells vo
 connect_bd_intf_net [get_bd_intf_pins microblaze_0_axi_periph/M02_AXI] [get_bd_intf_pins voicelab_0/S_AXI]
 connect_bd_net [get_bd_pins clk_wiz_1/clk_out1] [get_bd_pins voicelab_0/S_AXI_ACLK]
 connect_bd_net [get_bd_pins rst_clk_wiz_1_100M/peripheral_aresetn] [get_bd_pins voicelab_0/S_AXI_ARESETN]
-foreach name {pcm_in pcm_out pcm_in_valid pcm_out_valid busy deadline_misses enable mute mode volume coeff_we coeff_addr coeff_data clip_slot clip_record_toggle clip_play_command clip_delete_command clip_occupied clip_recording clip_playing clip_library_full clip_active_slot clip_sample_count clip_durations hdmi_clk_n hdmi_clk_p hdmi_tx_n hdmi_tx_p} {
+foreach name {pcm_in pcm_out pcm_in_valid pcm_out_valid busy deadline_misses enable mute clean_enable mode volume coeff_we coeff_addr coeff_data clip_slot clip_record_toggle clip_play_command clip_delete_command clip_occupied clip_recording clip_playing clip_library_full clip_active_slot clip_sample_count clip_durations hdmi_clk_n hdmi_clk_p hdmi_tx_n hdmi_tx_p} {
     make_bd_pins_external [get_bd_pins voicelab_0/$name]
     set external [get_bd_ports ${name}_0]
     set_property name $name $external

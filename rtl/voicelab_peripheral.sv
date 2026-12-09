@@ -30,7 +30,7 @@ module voicelab_peripheral #(parameter integer DEBUG_SYNTHETIC = 0) (
     input logic busy,
     input logic [31:0] deadline_misses,
 
-    output logic enable, mute,
+    output logic enable, mute, clean_enable,
     output logic [1:0] mode,
     output logic [7:0] volume,
     output logic coeff_we,
@@ -83,7 +83,7 @@ module voicelab_peripheral #(parameter integer DEBUG_SYNTHETIC = 0) (
         .S_AXI_RDATA(S_AXI_RDATA), .S_AXI_RRESP(S_AXI_RRESP), .S_AXI_RVALID(S_AXI_RVALID),
         .S_AXI_RREADY(S_AXI_RREADY), .busy(busy), .deadline_misses(deadline_misses),
         .input_level(input_level), .output_level(output_level),
-        .enable(enable), .mute(mute), .mode(mode), .volume(volume),
+        .enable(enable), .mute(mute), .clean_enable(clean_enable), .mode(mode), .volume(volume),
         .coeff_we(coeff_we), .coeff_addr(coeff_addr), .coeff_data(coeff_data),
         .clip_slot(clip_slot), .clip_record_toggle(clip_record_toggle),
         .clip_play_command(clip_play_command), .clip_delete_command(clip_delete_command),
@@ -122,7 +122,7 @@ module voicelab_peripheral #(parameter integer DEBUG_SYNTHETIC = 0) (
     graphics_top graphics (
         .audio_clk(S_AXI_ACLK), .audio_reset(capture_reset),
         .pcm_in(raw_sample), .pcm_out(processed_sample), .pcm_in_valid(raw_valid), .pcm_out_valid(processed_valid),
-        .mode(mode), .volume(volume), .enable(enable), .mute(mute), .debug_source(DEBUG_SYNTHETIC != 0),
+        .mode(mode), .volume(volume), .enable(enable), .mute(mute), .clean_enable(clean_enable), .debug_source(DEBUG_SYNTHETIC != 0),
         .input_level(input_level), .output_level(output_level),
         .clip_slot(clip_slot), .clip_active_slot(clip_active_slot),
         .clip_occupied(clip_occupied), .clip_recording(clip_recording),

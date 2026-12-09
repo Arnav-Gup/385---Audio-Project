@@ -2,6 +2,7 @@
 from pathlib import Path
 import hashlib
 import json
+import re
 import shutil
 import sys
 import zipfile
@@ -30,6 +31,13 @@ for name in test_names:
     contents = log.read_text(errors="replace")
     assert f"PASS {name}" in contents or f"PASS: {name}" in contents, f"Missing PASS: {name}"
     shutil.copy2(log, test_out / log.name)
+# Keep Vivado's padded report columns while removing only terminal whitespace;
+# this makes generated reports clean in source control without changing values.
+for report in out.glob("*.rpt"):
+    data = report.read_bytes()
+    cleaned = re.sub(rb"[ \t]+(?=\r?$)", b"", data, flags=re.MULTILINE)
+    if cleaned != data:
+        report.write_bytes(cleaned)
 headers = list((workspace / "voicelab_platform/microblaze_0/standalone_domain/bsp").rglob("xparameters.h"))
 assert headers, "Generated BSP xparameters.h missing"
 shutil.copy2(headers[0], out / "xparameters.h")
@@ -42,7 +50,7 @@ files += [p for folder in ("rtl", "firmware", "constraints", "scripts", "tests")
           if p.is_file() and "__pycache__" not in p.parts]
 manifest = {
     "target": "voicelab_live_top", "tool_version": "Vivado/Vitis 2022.2",
-    "hardware_acceptance": "Clip-library board acceptance pending: verify record/stop, overwrite protection, delete, replay through Normal/FIR, mute behavior and HDMI rows/waveforms. Prior baseline audio acceptance does not cover this new feature.",
+    "hardware_acceptance": "Board acceptance pending for the Clean A/B toggle and clip library: verify Clean reset-off, C toggling, persistent HDMI Clean status during replay, fixed-volume Normal/FIR A/B listening, record/stop, overwrite protection, delete and mute behavior. Digital tests do not establish analog noise reduction.",
     "rtl_tests_passed": test_names,
     "sha256": {p.relative_to(root).as_posix(): digest(p.read_bytes()) for p in files},
 }

@@ -5,7 +5,7 @@ module graphics_top (
     input logic pcm_in_valid, pcm_out_valid,
     input logic [1:0] mode,
     input logic [7:0] volume,
-    input logic enable, mute, debug_source,
+    input logic enable, mute, clean_enable, debug_source,
     input logic [15:0] input_level, output_level,
     input logic [1:0] clip_slot,
     input logic [1:0] clip_active_slot,
@@ -23,7 +23,7 @@ module graphics_top (
     logic signed [15:0] previous_input, previous_output;
     logic input_valid, output_valid, frame_start;
     logic [9:0] drawX, drawY;
-    logic [83:0] latest_metadata, frame_metadata;
+    logic [84:0] latest_metadata, frame_metadata;
     logic wave_on, text_on;
     logic [11:0] wave_color, background, pixel_color;
     // Switch during vertical blank; subsequent visible pixels use the new bank.
@@ -39,9 +39,9 @@ module graphics_top (
         .pixel_clk(pixel_clk), .pixel_reset(pixel_reset), .frame_start(frame_start),
         .rd_addr(rd_addr), .rd_data(output_sample), .snapshot_valid(output_valid)
     );
-    cdc_snapshot #(.WIDTH(84)) metadata (
+    cdc_snapshot #(.WIDTH(85)) metadata (
         .src_clk(audio_clk), .src_reset(audio_reset),
-        .src_data({mode, volume, enable, mute, input_level, output_level,
+        .src_data({clean_enable, mode, volume, enable, mute, input_level, output_level,
                    clip_slot, clip_occupied, clip_recording, clip_playing, clip_library_full,
                    clip_active_slot, clip_durations}),
         .dst_clk(pixel_clk), .dst_reset(pixel_reset), .dst_data(latest_metadata)
@@ -70,6 +70,7 @@ module graphics_top (
     ui_renderer ui (
         .drawX(drawX), .drawY(drawY), .mode(frame_metadata[83:82]),
         .enable(frame_metadata[73]), .mute(frame_metadata[72]), .volume(frame_metadata[81:74]),
+        .clean_enable(frame_metadata[84]),
         .input_level(frame_metadata[71:56]), .output_level(frame_metadata[55:40]),
         .clip_slot(frame_metadata[39:38]), .clip_occupied(frame_metadata[37:35]),
         .clip_recording(frame_metadata[34]), .clip_playing(frame_metadata[33]),

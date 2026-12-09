@@ -32,11 +32,15 @@ int main(void)
     assert(audio_initialize(&d,0)==0);
     assert(regs[0]==AUDIO_MUTE && regs[AUDIO_VOLUME/4]==128);
     assert(coeff_writes==16 && bad_writes==0);
-    ui_key(&d,'e'); assert(regs[0]==AUDIO_ENABLE);
+    ui_key(&d,'C'); assert(regs[0]==(AUDIO_MUTE|AUDIO_CLEAN));
+    ui_key(&d,'e'); assert(regs[0]==(AUDIO_ENABLE|AUDIO_CLEAN));
     ui_key(&d,'2'); assert(regs[AUDIO_MODE/4]==1);
     assert(audio_set_mode(&d,2)==-1);
     assert(audio_load_filter(&d,filter_highpass,10)==0);
-    assert(regs[0]==AUDIO_ENABLE && regs[31]==(uint16_t)-2048);
+    assert(regs[0]==(AUDIO_ENABLE|AUDIO_CLEAN) && regs[31]==(uint16_t)-2048);
+    ui_key(&d,'D'); assert(regs[0]==(AUDIO_MUTE|AUDIO_CLEAN));
+    ui_key(&d,'M'); assert(regs[0]==AUDIO_CLEAN);
+    ui_key(&d,'E'); assert(regs[0]==(AUDIO_ENABLE|AUDIO_CLEAN));
     for(int i=0;i<40;++i) ui_key(&d,'+');
     assert(regs[AUDIO_VOLUME/4]==255);
     for(int i=0;i<40;++i) ui_key(&d,'-');
@@ -58,6 +62,12 @@ int main(void)
     regs[AUDIO_CLIP_STATUS/4]=7u|AUDIO_CLIP_FULL;
     assert(ui_key(&d,'R')==-1); /* Full library never overwrites an existing clip. */
     regs[AUDIO_CONTROL/4]=AUDIO_ENABLE;
+    report[2]=0x06; usb_input_report(&keyboard,&d,report);
+    assert(regs[0]==(AUDIO_ENABLE|AUDIO_CLEAN)); /* HID C toggles Clean. */
+    report[2]=0; usb_input_report(&keyboard,&d,report);
+    report[2]=0x06; usb_input_report(&keyboard,&d,report);
+    assert(regs[0]==AUDIO_ENABLE);
+    report[2]=0; usb_input_report(&keyboard,&d,report);
     report[2]=0x10; usb_input_report(&keyboard,&d,report);
     assert(regs[0]==3);
     usb_input_report(&keyboard,&d,report);assert(regs[0]==3); /* held key */

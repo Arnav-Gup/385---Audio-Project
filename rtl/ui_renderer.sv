@@ -3,7 +3,7 @@
 module ui_renderer (
     input logic [9:0] drawX, drawY,
     input logic [1:0] mode, clip_slot, clip_active_slot,
-    input logic mute, enable, clip_recording, clip_playing, clip_library_full,
+    input logic mute, enable, clean_enable, clip_recording, clip_playing, clip_library_full,
     input logic [7:0] volume,
     input logic [15:0] input_level, output_level,
     input logic [2:0] clip_occupied,
@@ -143,7 +143,8 @@ module ui_renderer (
                             clip_playing ? "PLAYING CLIP 01                 " :
                             clip_library_full ? "LIBRARY FULL                    " :
                             !enable ? "DISABLED - PRESS E              " :
-                            mute ? "MUTED                           " : "READY                           ";
+                            mute ? "MUTED                           " :
+                            clean_enable ? "CLEAN ON                        " : "CLEAN OFF                       ";
             end
         end
         if (drawY[9:4] == 27) begin
@@ -152,7 +153,8 @@ module ui_renderer (
         end
         if (drawY[9:4] == 28) begin
             col = (int'(drawX)-24) >>> 3;
-            text_line = "X DELETE    3-5 SELECT SLOT     ";
+            text_line = clean_enable ? "C CLEAN ON  X DELETE 3-5 SLOTS  " :
+                                       "C CLEAN OFF X DELETE 3-5 SLOTS  ";
         end
         if (drawY >= 80 && drawY < 176 && drawX >= 344 && drawX < 608) begin
             slot_row = (int'(drawY)-80) / 32;
