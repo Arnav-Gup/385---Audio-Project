@@ -1,2 +1,2 @@
    text	   data	    bss	    dec	    hex	filename
-  16940	    320	   3700	  20960	   51e0	build/ddr/voicelab_ddr.elf
+  17080	    320	   3696	  21096	   5268	voicelab_ddr.elf

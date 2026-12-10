@@ -2,8 +2,8 @@
 # xsim v2022.2 (64-bit)
 # SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
 # IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
-# Start of session at: Wed Dec  9 03:26:33 2026
-# Process ID: 37248
+# Start of session at: Thu Dec 10 02:45:00 2026
+# Process ID: 77372
 # Current directory: C:/Users/chaos/Downloads/385---Audio-Project/build/tests/current
 # Command line: xsim.exe -log tb_voicelab_system.log -mode tcl -source {xsim.dir/tb_voicelab_system/xsim_script.tcl}
 # Log file: C:/Users/chaos/Downloads/385---Audio-Project/build/tests/current/tb_voicelab_system.log
@@ -15,8 +15,8 @@ source xsim.dir/tb_voicelab_system/xsim_script.tcl
 Time resolution is 1 ps
 run -all
 PASS tb_voicelab_system: 330 PCM results, 1320/1178 waveform pixels
-$finish called at time : 20647861 ns : File "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_voicelab_system.sv" Line 167
-run: Time (s): cpu = 00:00:01 ; elapsed = 00:00:43 . Memory (MB): peak = 249.180 ; gain = 0.000
+$finish called at time : 20646341 ns : File "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_voicelab_system.sv" Line 167
+run: Time (s): cpu = 00:00:01 ; elapsed = 00:00:34 . Memory (MB): peak = 256.547 ; gain = 0.000
 exit
-INFO: xsimkernel Simulation Memory Usage: 9204 KB (Peak: 9204 KB), Simulation CPU Usage: 36078 ms
-INFO: [Common 17-206] Exiting xsim at Wed Dec  9 03:27:20 2026...
+INFO: xsimkernel Simulation Memory Usage: 9192 KB (Peak: 9192 KB), Simulation CPU Usage: 25500 ms
+INFO: [Common 17-206] Exiting xsim at Thu Dec 10 02:45:37 2026...

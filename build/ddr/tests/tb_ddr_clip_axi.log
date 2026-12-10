@@ -2,8 +2,8 @@
 # xsim v2022.2 (64-bit)
 # SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
 # IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
-# Start of session at: Wed Dec  9 03:24:47 2026
-# Process ID: 50420
+# Start of session at: Thu Dec 10 02:41:21 2026
+# Process ID: 79412
 # Current directory: C:/Users/chaos/Downloads/385---Audio-Project/build/tests/current
 # Command line: xsim.exe -log tb_ddr_clip_axi.log -mode tcl -source {xsim.dir/tb_ddr_clip_axi/xsim_script.tcl}
 # Log file: C:/Users/chaos/Downloads/385---Audio-Project/build/tests/current/tb_ddr_clip_axi.log
@@ -17,4 +17,4 @@ run -all
 PASS tb_ddr_clip_axi separate write handshakes and read/error response
 $finish called at time : 131 ns : File "C:/Users/chaos/Downloads/385---Audio-Project/tests/tb_ddr_clip_axi.sv" Line 65
 exit
-INFO: [Common 17-206] Exiting xsim at Wed Dec  9 03:24:51 2026...
+INFO: [Common 17-206] Exiting xsim at Thu Dec 10 02:41:23 2026...

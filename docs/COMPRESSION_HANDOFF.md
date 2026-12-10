@@ -5,6 +5,14 @@ latest published change at integration time, `41e0063` (optional Clean).
 The shared datapath uses Krishna's published `systolic_array.sv` and
 `fir_pe.sv` from `08a2cf0`, with their existing RTL interface.
 
+## DDR3 release package
+
+Download all three files from [build/ddr](../build/ddr) on this branch:
+`voicelab_ddr.bit`, `voicelab_ddr.xsa`, and `voicelab_ddr.elf`. They target
+the 40 kHz Urbana build. The manifest in that directory records the hashes
+and the matching test logs. Vivado Hardware Manager uses the BIT, and Vitis
+uses the XSA and ELF to run the current controls.
+
 ## Try it on Urbana
 
 - Build the live (`live`, 16 kHz BRAM) or DDR3 (`ddr`, 40 kHz) target in
@@ -91,4 +99,8 @@ key handling and verifies the compressor bit survives FIR load and enable/
 disable. The DDR audio subsystem synthesized to one array using four
 DSP48E1 blocks. Out-of-context routing on the Urbana Spartan-7 met 100 MHz
 with +2.385 ns setup slack and +0.101 ns hold slack. Board listening and HDMI
-observation are the final hardware checks.
+observation are the final hardware checks. The integrated DDR3
+implementation met setup (+0.364 ns) and hold (+0.023 ns) timing and
+confirmed all four audio DSPs belong to the shared array.
+
+Codex assisted with implementation and verification.
