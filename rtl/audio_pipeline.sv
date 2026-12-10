@@ -2,9 +2,9 @@
 
 // Connects the microphone, PCM decimator, programmable FIR and PWM output.
 // Mode 0 is passthrough and mode 1 is FIR. Both modes pass accepted samples
-// through the FIR to keep its history current. Both publish a result on the
-// same FIR completion event when enabled. Mode, gain and mute are captured per sample.
-// A new PCM word arrives every 6250 clocks at the baseline rates. An
+// through the FIR to keep its history current. The capture filter, programmable
+// FIR, compression and volume share one systolic MAC array. Settings are
+// captured per sample. At 40 kHz a new PCM word arrives every 2500 clocks. An
 // unexpected arrival while enabled and busy increments the deadline counter.
 module audio_pipeline #(
     parameter int DATA_W          = 16,    // Signed PCM word width
@@ -33,6 +33,7 @@ module audio_pipeline #(
     input logic [1:0] mode,     // 0=passthrough, 1=FIR, other values use passthrough
     input logic [7:0] volume,   // 0=silent, 255=unity, intermediate values scale by volume/256
     input logic mute,           // Send zero PCM for a sample accepted while mute is high
+    input logic compress_enable, // Enable peak-envelope dynamic range compression
     input logic clean_enable,   // Enable optional cleanup before Normal/FIR selection
     input logic coeff_we,       // FIR write strobe, accepted only while disabled and idle
     input logic [((FIR_TAPS > 1) ? $clog2(FIR_TAPS) : 1)-1:0] coeff_addr, // Tap index
@@ -57,7 +58,7 @@ module audio_pipeline #(
     output wire pcm_in_valid,               // One-clock pulse for each new raw sample
     output logic signed [DATA_W-1:0] pcm_out, // Selected, volume-adjusted PCM sent to PWM
     output logic pcm_out_valid,              // One-clock pulse when pcm_out is published
-    output wire fir_busy,                   // FIR is processing an accepted sample
+    output wire fir_busy,                   // FIR or output gain is processing an accepted sample
     output wire overrun,                   // Sticky until reset if a PCM sample was missed
     output logic [31:0] deadline_misses    // Saturating missed-sample count
 );
@@ -77,15 +78,48 @@ module audio_pipeline #(
     logic playback_silent;              // Mute state aligned with pcm_out_valid
     logic saved_mute;                      // Held mute for the in-flight sample
     wire signed [DATA_W-1:0] selected_sample; // Matched FIR or raw amplitude
-    wire signed [DATA_W+8:0] volume_product;  // Wide signed product including gain bits
-    wire signed [DATA_W+8:0] volume_scaled;   // Product after removing the 8 gain bits
+    logic saved_compress, keep_result;
+    wire gain_busy, gain_valid;
+    wire signed [DATA_W-1:0] gained_sample;
 
-    assign fir_busy = core_busy || fir_valid;
+    localparam int MAC_COEFF_W = COEFF_W > 18 ? COEFF_W : 18;
+    localparam int FIR_ACC_W = DATA_W + MAC_COEFF_W + $clog2(FIR_TAPS);
+    localparam int MAC_ACC_W = FIR_ACC_W > 42 ? FIR_ACC_W : 42;
+    wire [2:0] mac_valid, mac_ready, mac_done;
+    wire signed [DATA_W-1:0] mac_samples [0:2][0:FIR_PES-1];
+    wire signed [MAC_COEFF_W-1:0] mac_coefficients [0:2][0:FIR_PES-1];
+    wire signed [MAC_ACC_W-1:0] mac_initial_sum [0:2];
+    wire signed [MAC_ACC_W-1:0] mac_result;
+
+    wire signed [15:0] capture_samples [0:FIR_PES-1];
+    wire signed [17:0] capture_coefficients [0:FIR_PES-1];
+    wire signed [41:0] capture_sum;
+    wire signed [DATA_W-1:0] fir_samples [0:FIR_PES-1], gain_sample;
+    wire signed [COEFF_W-1:0] fir_coefficients [0:FIR_PES-1];
+    wire signed [MAC_COEFF_W-1:0] gain_coefficient;
+
+    assign fir_busy = core_busy || fir_valid || gain_busy || gain_valid;
     assign overrun = (deadline_misses != 0);
 
     assign selected_sample = use_fir ? fir_sample : saved_sample;
-    assign volume_product  = selected_sample * $signed({1'b0, saved_volume});
-    assign volume_scaled   = volume_product >>> 8;
+    assign mac_initial_sum[0] = MAC_ACC_W'(capture_sum);
+    assign mac_initial_sum[2] = '0;
+    for (genvar lane = 0; lane < FIR_PES; lane++) begin : g_mac_lanes
+        assign mac_samples[0][lane] = DATA_W'(capture_samples[lane]);
+        assign mac_coefficients[0][lane] = MAC_COEFF_W'(capture_coefficients[lane]);
+        assign mac_samples[1][lane] = fir_samples[lane];
+        assign mac_coefficients[1][lane] = MAC_COEFF_W'(fir_coefficients[lane]);
+        assign mac_samples[2][lane] = lane == 0 ? gain_sample : '0;
+        assign mac_coefficients[2][lane] = lane == 0 ? gain_coefficient : '0;
+    end
+
+    audio_mac_scheduler #(
+        .NUM_PE(FIR_PES), .DATA_W(DATA_W), .COEFF_W(MAC_COEFF_W), .ACC_W(MAC_ACC_W)
+    ) shared_mac (
+        .clk(clk), .rst(rst), .valid(mac_valid), .ready(mac_ready), .done(mac_done),
+        .samples(mac_samples), .coefficients(mac_coefficients),
+        .initial_sum(mac_initial_sum), .result(mac_result)
+    );
 
     pdm_capture #(
         .HALF_PERIOD_CYCLES(MIC_HALF_CYCLES), .STARTUP_BITS(MIC_STARTUP_BITS)
@@ -95,11 +129,22 @@ module audio_pipeline #(
     );
 
     if (USE_URBANA_CIC && DATA_W == 16 && BITS_PER_SAMPLE == 125) begin : g_urbana_cic
-        pdm_decimator_two_stage #(.OUTPUT_DECIMATION(DDR_CLIPS ? 2 : 5)) decimator (
+        pdm_decimator_two_stage #(
+            .OUTPUT_DECIMATION(DDR_CLIPS ? 2 : 5), .NUM_PE(FIR_PES), .EXTERNAL_ARRAY(1)
+        ) decimator (
             .clk(clk), .rst(rst), .pdm_bit(pdm_bit), .pdm_valid(pdm_valid),
-            .sample(live_pcm), .sample_valid(live_pcm_valid)
+            .sample(live_pcm), .sample_valid(live_pcm_valid),
+            .mac_valid(mac_valid[0]), .mac_ready(mac_ready[0]), .mac_done(mac_done[0]),
+            .mac_samples(capture_samples), .mac_coefficients(capture_coefficients),
+            .mac_initial_sum(capture_sum), .mac_result(mac_result[41:0])
         );
     end else begin : g_boxcar
+        assign mac_valid[0] = 1'b0;
+        assign capture_sum = '0;
+        for (genvar lane = 0; lane < FIR_PES; lane++) begin : g_unused_capture
+            assign capture_samples[lane] = '0;
+            assign capture_coefficients[lane] = '0;
+        end
         pdm_decimator #(.DATA_W(DATA_W), .BITS_PER_SAMPLE(BITS_PER_SAMPLE)) decimator (
             .clk(clk), .rst(rst), .pdm_bit(pdm_bit), .pdm_valid(pdm_valid),
             .sample_out(live_pcm), .sample_valid(live_pcm_valid)
@@ -171,11 +216,27 @@ module audio_pipeline #(
 
     fir_top #(
         .NUM_TAPS(FIR_TAPS), .NUM_PE(FIR_PES), .DATA_W(DATA_W),
-        .COEFF_W(COEFF_W), .COEFF_FRAC(COEFF_FRAC), .RESET_COEFF(RESET_COEFF)
+        .COEFF_W(COEFF_W), .COEFF_FRAC(COEFF_FRAC), .RESET_COEFF(RESET_COEFF),
+        .EXTERNAL_ARRAY(1), .ARRAY_ACC_W(MAC_ACC_W)
     ) fir (
         .clk(clk), .reset(rst), .sample_in(conditioned_pcm), .sample_valid(conditioned_valid && enable && !fir_busy),
         .coeff_we(coeff_we && !enable && !fir_busy), .coeff_addr(coeff_addr), .coeff_data(coeff_data),
-        .sample_out(fir_sample), .output_valid(fir_valid), .busy(core_busy)
+        .sample_out(fir_sample), .output_valid(fir_valid), .busy(core_busy),
+        .mac_valid(mac_valid[1]), .mac_ready(mac_ready[1]), .mac_done(mac_done[1]),
+        .mac_samples(fir_samples), .mac_coefficients(fir_coefficients),
+        .mac_initial_sum(mac_initial_sum[1]), .mac_result(mac_result)
+    );
+
+    audio_output_gain #(
+        .DATA_W(DATA_W), .COEFF_W(MAC_COEFF_W), .ACC_W(MAC_ACC_W),
+        .RELEASE_SHIFT(DDR_CLIPS ? 11 : 10)
+    ) output_gain (
+        .clk(clk), .rst(rst), .sample_valid(fir_valid && enable && keep_result),
+        .compress(saved_compress), .clear_envelope(!enable || !keep_result), .mute(saved_mute),
+        .sample_in(selected_sample), .volume(saved_volume), .busy(gain_busy),
+        .output_valid(gain_valid), .sample_out(gained_sample),
+        .mac_valid(mac_valid[2]), .mac_ready(mac_ready[2]), .mac_done(mac_done[2]),
+        .mac_sample(gain_sample), .mac_coefficient(gain_coefficient), .mac_result(mac_result)
     );
 
     wire signed [DATA_W-1:0] playback_sample;
@@ -202,6 +263,8 @@ module audio_pipeline #(
             use_fir       <= 1'b0;
             saved_volume  <= '0;
             saved_mute    <= 1'b0;
+            saved_compress <= 1'b0;
+            keep_result <= 1'b0;
             playback_silent <= 1'b1;
             pcm_out       <= '0;
             pcm_out_valid <= 1'b0;
@@ -216,7 +279,7 @@ module audio_pipeline #(
                 // immediately, even if the next microphone sample is far away.
                 pcm_out       <= '0;
                 pcm_out_valid <= was_enabled || pcm_in_valid;
-                saved_mute    <= 1'b1;
+                keep_result   <= 1'b0;
                 playback_silent <= 1'b1;
             end else begin
                 if (conditioned_valid && fir_busy && !(&deadline_misses))
@@ -227,17 +290,14 @@ module audio_pipeline #(
                     use_fir      <= (mode == 2'd1);
                     saved_volume <= volume;
                     saved_mute   <= mute;
+                    saved_compress <= compress_enable;
+                    keep_result  <= 1'b1;
                 end
 
-                if (fir_valid) begin
+                if (gain_valid && keep_result) begin
                     pcm_out_valid <= 1'b1;
                     playback_silent <= saved_mute || (saved_volume == 0);
-                    if (saved_mute)
-                        pcm_out <= '0;
-                    else if (saved_volume == 8'd255)
-                        pcm_out <= selected_sample;
-                    else
-                        pcm_out <= volume_scaled[DATA_W-1:0];
+                    pcm_out <= gained_sample;
                 end
             end
         end

@@ -62,6 +62,7 @@ module fir_controller #(
     output logic signed [ACC_W-1:0]   array_initial_sum, // Zero for the first pass, the previous pass's result thereafter.
 
     // Result returned by systolic_array
+    input logic                    array_ready, // Accepts the pass while array_start is high.
     input logic                    array_done, // The array's result is valid.
     input logic signed [ACC_W-1:0] array_result, // 	Running sum after the current pass.
 
@@ -151,7 +152,7 @@ module fir_controller #(
             end
 
             LOAD:  next_state = START;
-            START: next_state = WAIT_DONE;
+            START: if (array_ready) next_state = WAIT_DONE;
 
             WAIT_DONE: begin
                 if (array_done) begin

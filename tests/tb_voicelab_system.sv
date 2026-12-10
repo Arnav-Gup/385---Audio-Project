@@ -13,7 +13,7 @@ module tb_voicelab_system;
     logic [1:0] S_AXI_BRESP, S_AXI_RRESP;
     logic S_AXI_BVALID, S_AXI_BREADY = 0;
     logic S_AXI_ARVALID = 0, S_AXI_ARREADY, S_AXI_RVALID, S_AXI_RREADY = 0;
-    wire busy, enable, mute, clean_enable, coeff_we;
+    wire busy, enable, mute, clean_enable, compress_enable, coeff_we;
     wire [31:0] deadline_misses;
     wire [15:0] input_level, output_level;
     wire [1:0] mode;
@@ -35,7 +35,7 @@ module tb_voicelab_system;
     wire signed [15:0] pcm_in, pcm_out;
     audio_pipeline #(.MIC_STARTUP_BITS(0)) audio (
         .clk(S_AXI_ACLK), .rst(!S_AXI_ARESETN), .mic_data(mic_data),
-        .mic_clk(mic_clk), .pwm_out(pwm_out), .enable(enable), .mute(mute), .clean_enable(clean_enable),
+        .mic_clk(mic_clk), .pwm_out(pwm_out), .compress_enable(compress_enable), .enable(enable), .mute(mute), .clean_enable(clean_enable),
         .mode(mode), .volume(volume), .coeff_we(coeff_we),
         .coeff_addr(coeff_addr), .coeff_data(coeff_data),
         .pcm_in(pcm_in), .pcm_out(pcm_out), .pcm_in_valid(pcm_in_valid),

@@ -23,7 +23,7 @@ logic S_AXI_RREADY;
 logic busy;
 logic [31:0] deadline_misses;
 logic [15:0] input_level, output_level;
-logic enable, mute, clean_enable;
+logic enable, mute, clean_enable, compress_enable;
 logic [1:0] mode;
 logic [7:0] volume;
 logic coeff_we;
@@ -93,7 +93,11 @@ logic [29:0] clip_durations=0;
         busy=0; deadline_misses=0; input_level=16'h8000; output_level=123;
         repeat(4) @(negedge S_AXI_ACLK); S_AXI_ARESETN=1;
         read_reg('h0,0); read_reg('h8,64); read_reg('h40,'h800); read_reg('h7c,'h800);
+        write_reg('h0,12,1,0,0,0); read_reg('h0,12);
+        if (compress_enable !== 1'b1 || clean_enable !== 1'b1)
+            $fatal(1,"CONTROL did not assert both effects");
         write_reg('h0,4,1,0,0,0); read_reg('h0,4);
+        if (compress_enable !== 1'b0) $fatal(1,"CONTROL did not clear compression");
         write_reg('h0,4,1,0,0,0); read_reg('h0,4);
         write_reg('h8,200,1,0,5,0); read_reg('h8,200); // AW first
         write_reg('h4,1,1,6,0,0); read_reg('h4,1); // W first

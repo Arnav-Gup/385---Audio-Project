@@ -11,7 +11,9 @@ module fir_top #(
     parameter int DATA_W     = 16, // Signed input and output PCM width.
     parameter int COEFF_W    = 16, // Signed coefficient word width.
     parameter int COEFF_FRAC = 15, // Coefficient fractional bits removed from the final sum.
-    parameter logic signed [COEFF_W-1:0] RESET_COEFF = 2048 // Each tap resets to 1/16 with 15 fractional bits.
+    parameter logic signed [COEFF_W-1:0] RESET_COEFF = 2048, // Each tap resets to 1/16 with 15 fractional bits.
+    parameter bit EXTERNAL_ARRAY = 0,
+    parameter int ARRAY_ACC_W = DATA_W + COEFF_W + $clog2(NUM_TAPS)
 )(
     input  logic clk,   // Shared rising-edge clock for the FIR datapath and controller.
     input  logic reset, // Synchronous active-high reset. Clears history and aborts active work.
@@ -27,11 +29,17 @@ module fir_top #(
 
     output wire signed [DATA_W-1:0] sample_out,   // Filtered PCM. Holds the last result between updates.
     output wire                     output_valid, // High for one clock when sample_out is updated.
-    output wire                     busy // High while a sample is in flight.
+    output wire                     busy, // High while a sample is in flight.
+    output wire                     mac_valid,
+    input  wire                     mac_ready, mac_done,
+    output wire signed [DATA_W-1:0] mac_samples [0:NUM_PE-1],
+    output wire signed [COEFF_W-1:0] mac_coefficients [0:NUM_PE-1],
+    output wire signed [ARRAY_ACC_W-1:0] mac_initial_sum,
+    input  wire signed [ARRAY_ACC_W-1:0] mac_result
 );
 
     // Signed sum width shared by the controller and array, covering all FIR taps.
-    localparam int ACC_W = DATA_W + COEFF_W + $clog2(NUM_TAPS);
+    localparam int ACC_W = ARRAY_ACC_W;
 
     wire sample_accept; // Controller pulse that enables a history shift.
     wire coeff_write;   // Write enable delivered to the coefficient bank after the busy check.
@@ -91,6 +99,7 @@ module fir_top #(
         .busy(busy),
         .history(history),
         .coefficients(coefficients),
+        .array_ready(EXTERNAL_ARRAY ? mac_ready : 1'b1),
         .array_done(array_done),
         .array_result(array_result),
         .array_start(array_start),
@@ -102,20 +111,29 @@ module fir_top #(
     );
 
     // Adds one group of products to the incoming sum using the registered PEs.
-    systolic_array #(
-        .NUM_PE(NUM_PE),
-        .DATA_W(DATA_W),
-        .COEFF_W(COEFF_W),
-        .ACC_W(ACC_W)
-    ) mac_array (
-        .clk(clk),
-        .rst(reset),
-        .start(array_start),
-        .samples(array_samples),
-        .coefficients(array_coefficients),
-        .initial_sum(array_initial_sum),
-        .result(array_result),
-        .done(array_done)
-    );
+    assign mac_valid = EXTERNAL_ARRAY && array_start;
+    assign mac_samples = array_samples;
+    assign mac_coefficients = array_coefficients;
+    assign mac_initial_sum = array_initial_sum;
 
+    if (EXTERNAL_ARRAY) begin : g_external_array
+        assign array_result = mac_result;
+        assign array_done = mac_done;
+    end else begin : g_local_array
+        systolic_array #(
+            .NUM_PE(NUM_PE),
+            .DATA_W(DATA_W),
+            .COEFF_W(COEFF_W),
+            .ACC_W(ACC_W)
+        ) mac_array (
+            .clk(clk),
+            .rst(reset),
+            .start(array_start),
+            .samples(array_samples),
+            .coefficients(array_coefficients),
+            .initial_sum(array_initial_sum),
+            .result(array_result),
+            .done(array_done)
+        );
+    end
 endmodule

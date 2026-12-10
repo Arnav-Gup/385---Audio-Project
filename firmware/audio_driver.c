@@ -28,7 +28,7 @@ int audio_load_filter(audio_device *dev, const int16_t taps[16], unsigned timeou
 {
     uint32_t saved_control = audio_read(dev, AUDIO_CONTROL);
     unsigned i;
-    audio_write(dev, AUDIO_CONTROL, (saved_control & AUDIO_CLEAN) | AUDIO_MUTE); /* Disable new FIR work without changing Clean selection. */
+    audio_write(dev, AUDIO_CONTROL, (saved_control & (AUDIO_CLEAN | AUDIO_COMPRESS)) | AUDIO_MUTE); /* Disable new FIR work without changing effect selections. */
     while (audio_read(dev, AUDIO_STATUS) & AUDIO_BUSY) {
         if (timeout_polls == 0) return -1; /* Remain disabled/muted on failure. */
         --timeout_polls;
@@ -38,7 +38,7 @@ int audio_load_filter(audio_device *dev, const int16_t taps[16], unsigned timeou
         if ((uint16_t)audio_read(dev, AUDIO_COEFF_BASE + 4*i) != (uint16_t)taps[i])
             return -2; /* Keep partially updated bank disabled. */
     }
-    audio_write(dev, AUDIO_CONTROL, saved_control & (AUDIO_ENABLE | AUDIO_MUTE | AUDIO_CLEAN));
+    audio_write(dev, AUDIO_CONTROL, saved_control & (AUDIO_ENABLE | AUDIO_MUTE | AUDIO_CLEAN | AUDIO_COMPRESS));
     return 0;
 }
 int audio_initialize(audio_device *dev, uintptr_t base)

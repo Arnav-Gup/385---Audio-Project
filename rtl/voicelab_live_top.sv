@@ -24,7 +24,7 @@ module voicelab_live_top (
     wire audio_clk, audio_resetn;
     wire signed [15:0] pcm_in, pcm_out, coeff_data;
     wire pcm_in_valid, pcm_out_valid;
-    wire busy, enable, mute, clean_enable, coeff_we;
+    wire busy, enable, mute, clean_enable, compress_enable, coeff_we;
     wire [31:0] deadline_misses;
     wire [1:0] mode;
     wire [7:0] volume;
@@ -75,7 +75,7 @@ module voicelab_live_top (
         .pcm_in(pcm_in), .pcm_out(pcm_out),
         .pcm_in_valid(pcm_in_valid), .pcm_out_valid(pcm_out_valid),
         .busy(busy), .deadline_misses(deadline_misses),
-        .enable(enable), .mute(mute), .clean_enable(clean_enable), .mode(mode), .volume(volume),
+        .enable(enable), .mute(mute), .clean_enable(clean_enable), .compress_enable(compress_enable), .mode(mode), .volume(volume),
         .coeff_we(coeff_we), .coeff_addr(coeff_addr), .coeff_data(coeff_data),
         .clip_slot(clip_slot), .clip_record_toggle(clip_record_toggle),
         .clip_play_command(clip_play_command), .clip_delete_command(clip_delete_command),
@@ -102,7 +102,7 @@ module voicelab_live_top (
     audio_pipeline #(.URBANA_HEADPHONE_OUTPUT(1), .ENABLE_CLIP_LIBRARY(1), .DDR_CLIPS(DDR_CLIPS),
                      .ENABLE_SPEECH_CLEANUP(1)) audio_i (
         .clk(audio_clk), .rst(!audio_resetn), .mic_data(MIC_DATA), .mic_clk(MIC_CLK),
-        .enable(enable), .mute(mute), .clean_enable(clean_enable), .mode(mode), .volume(volume),
+        .enable(enable), .mute(mute), .clean_enable(clean_enable), .compress_enable(compress_enable), .mode(mode), .volume(volume),
         .coeff_we(coeff_we), .coeff_addr(coeff_addr), .coeff_data(coeff_data),
         .clip_slot(clip_slot), .clip_record_toggle(clip_record_toggle),
         .clip_play_command(clip_play_command), .clip_delete_command(clip_delete_command),

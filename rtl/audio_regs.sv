@@ -13,7 +13,7 @@ module audio_regs #(parameter bit DDR_CLIPS = 0) (
     input logic busy,
     input logic [31:0] deadline_misses,
     input logic [15:0] input_level, output_level,
-    output logic enable, mute, clean_enable,
+    output logic enable, mute, clean_enable, compress_enable,
     output logic [1:0] mode,
     output logic [7:0] volume,
     output logic coeff_we,
@@ -59,6 +59,7 @@ module audio_regs #(parameter bit DDR_CLIPS = 0) (
             enable <= 1'b0;
             mute <= 1'b0;
             clean_enable <= 1'b0;
+            compress_enable <= 1'b0;
             mode <= 2'd0;
             volume <= 8'd64;
             coeff_we <= 1'b0;
@@ -82,6 +83,7 @@ module audio_regs #(parameter bit DDR_CLIPS = 0) (
                 case (wr_addr)
                     12'h000: if (wr_strb[0]) begin
                         enable <= wr_data[0]; mute <= wr_data[1]; clean_enable <= wr_data[2];
+                        compress_enable <= wr_data[3];
                     end
                     12'h004: if (wr_strb[0]) mode <= wr_data[1:0];
                     12'h008: if (wr_strb[0]) volume <= wr_data[7:0];
@@ -108,7 +110,7 @@ module audio_regs #(parameter bit DDR_CLIPS = 0) (
         if (rd_addr[1:0] == 0)
         begin
             case (rd_addr)
-                12'h000: rd_data = {29'd0, clean_enable, mute, enable};
+                12'h000: rd_data = {28'd0, compress_enable, clean_enable, mute, enable};
                 12'h004: rd_data = {30'd0, mode};
                 12'h008: rd_data = {24'd0, volume};
                 12'h018: rd_data = {30'd0, (|deadline_misses), busy};

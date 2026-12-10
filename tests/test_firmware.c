@@ -34,11 +34,16 @@ int main(void)
     assert(coeff_writes==16 && bad_writes==0);
     ui_key(&d,'C'); assert(regs[0]==(AUDIO_MUTE|AUDIO_CLEAN));
     ui_key(&d,'e'); assert(regs[0]==(AUDIO_ENABLE|AUDIO_CLEAN));
+    report[2]=0x19; assert(usb_input_report(&keyboard,&d,report)==0);
+    assert(regs[0]==(AUDIO_ENABLE|AUDIO_CLEAN|AUDIO_COMPRESS));
+    assert(usb_input_report(&keyboard,&d,report)==0 && (regs[0]&AUDIO_COMPRESS));
+    report[2]=0; usb_input_report(&keyboard,&d,report);
     ui_key(&d,'2'); assert(regs[AUDIO_MODE/4]==1);
     assert(audio_set_mode(&d,2)==-1);
     assert(audio_load_filter(&d,filter_highpass,10)==0);
-    assert(regs[0]==(AUDIO_ENABLE|AUDIO_CLEAN) && regs[31]==(uint16_t)-2048);
-    ui_key(&d,'D'); assert(regs[0]==(AUDIO_MUTE|AUDIO_CLEAN));
+    assert(regs[0]==(AUDIO_ENABLE|AUDIO_CLEAN|AUDIO_COMPRESS) && regs[31]==(uint16_t)-2048);
+    ui_key(&d,'D'); assert(regs[0]==(AUDIO_MUTE|AUDIO_CLEAN|AUDIO_COMPRESS));
+    ui_key(&d,'V'); assert(regs[0]==(AUDIO_MUTE|AUDIO_CLEAN));
     ui_key(&d,'M'); assert(regs[0]==AUDIO_CLEAN);
     ui_key(&d,'E'); assert(regs[0]==(AUDIO_ENABLE|AUDIO_CLEAN));
     for(int i=0;i<40;++i) ui_key(&d,'+');
