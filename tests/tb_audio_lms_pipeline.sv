@@ -17,8 +17,9 @@ module tb_audio_lms_pipeline;
         .MIC_STARTUP_BITS(0), .DDR_CLIPS(1), .ENABLE_SPEECH_CLEANUP(1),
         .ENABLE_SPECTRUM(1), .ENABLE_LMS_DEMO(1)
     ) dut (
+        .compress_enable(1'b1),
         .clk(clk), .rst(rst), .mic_data(mic_data), .mic_clk(mic_clk), .pwm_out(),
-        .enable(1'b1), .mode(3'd1), .volume(8'd255), .playback_speed(3'd2), .mute(1'b0), .clean_enable(1'b0),
+        .enable(1'b1), .mode(3'd1), .volume(8'd128), .playback_speed(3'd2), .mute(1'b0), .clean_enable(1'b0),
         .noise_inject_enable(noise_inject_enable), .lms_cancel_enable(lms_cancel_enable),
         .coeff_we(1'b0), .coeff_addr(4'd0), .coeff_data(16'sd0),
         .clip_slot(2'd0), .clip_record_toggle(1'b0), .clip_play_command(1'b0), .clip_delete_command(1'b0),
@@ -33,6 +34,7 @@ module tb_audio_lms_pipeline;
     three_way_priority arbiter_test (.clk(clk), .rst(rst), .passed(arbiter_checked));
 
     int cycles = 0, in_cycle = 0, count_in = 0, count_out = 0, lms_count = 0, windows = 0;
+    int count_capture_mac = 0, count_gain_mac = 0;
     int count_fir_mac = 0, count_lms_mac = 0, count_spectrum_mac = 0;
     int input_noise_abs_sum = 0, residual_noise_abs_sum = 0, adapted_error_count = 0;
     int tag_checks = 0;
@@ -80,6 +82,8 @@ module tb_audio_lms_pipeline;
                 adapted_error_count++;
             end
         end
+        if (dut.fir.mac.launch_capture) count_capture_mac++;
+        if (dut.fir.mac.launch_gain) count_gain_mac++;
         if (dut.fir.mac.launch_fir) count_fir_mac++;
         if (dut.fir.mac.launch_lms) count_lms_mac++;
         if (dut.fir.mac.launch_spectrum) count_spectrum_mac++;
@@ -96,7 +100,7 @@ module tb_audio_lms_pipeline;
             history[0] = $signed(dut.conditioned_pcm);
             expected = 0;
             for (int i=0; i<16; i++) expected += history[i];
-            expected = expected >>> 4;
+            expected = (expected >>> 4) >>> 1; // Below compressor threshold, then 128/256 volume.
             pending = 1;
         end
         if (pcm_out_valid) begin
@@ -114,6 +118,7 @@ module tb_audio_lms_pipeline;
         @(negedge clk);
         if (count_in != INPUT_COUNT || lms_count != INPUT_COUNT-128 ||
             count_fir_mac != INPUT_COUNT*4 || count_lms_mac != (INPUT_COUNT-128)*20 ||
+            count_capture_mac != INPUT_COUNT*33 || count_gain_mac != INPUT_COUNT ||
             count_spectrum_mac != 3*64 || worst_latency >= SAMPLE_CYCLES ||
             adapted_error_count == 0 || residual_noise_abs_sum >= input_noise_abs_sum || tag_checks != 1)
             $fatal(1, "A client lost work or exceeded the sample period");

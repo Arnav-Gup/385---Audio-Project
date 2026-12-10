@@ -4,7 +4,8 @@ module tb_pdm_decimator_two_stage;
     always #5 clk = ~clk;
     wire signed [15:0] sample;
     wire sample_valid;
-    pdm_decimator_two_stage dut (.*);
+    pdm_decimator_two_stage dut (.mac_valid(), .mac_ready(1'b0), .mac_done(1'b0), .mac_samples(),
+        .mac_coefficients(), .mac_initial_sum(), .mac_result(42'sd0), .*);
 
     int output_count, magnitude_sum;
     time last_sample;

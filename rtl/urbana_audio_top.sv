@@ -62,7 +62,7 @@ module urbana_audio_top #(
     audio_pipeline #(.USE_URBANA_CIC(1), .URBANA_HEADPHONE_OUTPUT(1)) audio (
         .clk(clk), .rst(reset_debounced), .mic_data(mic_data),
         .mic_clk(mic_clk), .pwm_out(mono_pwm),
-        .enable(1'b1), .mode({2'b0, switch_debounced}), .volume(8'd128), .playback_speed(3'd2), .mute(1'b0), .clean_enable(1'b0),
+        .enable(1'b1), .mode({2'b0, switch_debounced}), .volume(8'd128), .playback_speed(3'd2), .mute(1'b0), .compress_enable(1'b0), .clean_enable(1'b0),
         .coeff_we(1'b0), .coeff_addr(4'd0), .coeff_data(16'sd0),
         .pcm_in(), .pcm_in_valid(), .pcm_out(), .pcm_out_valid(),
         .fir_busy(), .deadline_misses(), .overrun()

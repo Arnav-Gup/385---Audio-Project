@@ -13,6 +13,7 @@ module fir_top #(
     parameter int COEFF_FRAC = 15, // Coefficient fractional bits removed from the final sum.
     parameter logic signed [COEFF_W-1:0] RESET_COEFF = 2048, // Each tap resets to 1/16 with 15 fractional bits.
     parameter bit ENABLE_SPECTRUM = 0, // Enable the background DFT bin.
+    parameter bit ENABLE_IO_CLIENTS = 0, // Share the live array with the capture and gain controllers.
     parameter bit ENABLE_LMS = 0 // Add the 16-bit LMS client to the shared array.
 )(
     input  logic clk,   // Shared rising-edge clock for the FIR datapath and controller.
@@ -35,7 +36,16 @@ module fir_top #(
     input logic lms_sample_valid, lms_adapt_enable,
     output wire lms_sample_ready,
     output wire signed [15:0] lms_cleaned_sample,
-    output wire lms_output_valid
+    output wire lms_output_valid,
+
+    input logic capture_request, gain_request,
+    input logic signed [15:0] capture_samples [0:NUM_PE-1],
+    input logic signed [17:0] capture_coeffs [0:NUM_PE-1],
+    input logic signed [41:0] capture_seed,
+    input logic signed [DATA_W-1:0] gain_sample,
+    input logic signed [15:0] gain_coeff,
+    output wire capture_ready, capture_done, gain_ready, gain_done,
+    output wire signed [41:0] io_result
 );
 
     // Signed sum width shared by the controller and array, covering all FIR taps.
@@ -120,20 +130,44 @@ module fir_top #(
         .output_valid(output_valid)
     );
 
+    localparam int MAC_COEFF_W = ENABLE_IO_CLIENTS && COEFF_W < 18 ? 18 : COEFF_W;
+    localparam int MAC_ACC_W = ENABLE_IO_CLIENTS && ACC_W < 42 ? 42 : ACC_W;
+    wire signed [MAC_COEFF_W-1:0] fir_mac_coeffs [0:NUM_PE-1];
+    wire signed [MAC_COEFF_W-1:0] lms_mac_coeffs [0:NUM_PE-1];
+    wire signed [MAC_COEFF_W-1:0] spectrum_mac_coeffs [0:NUM_PE-1];
+    wire signed [MAC_COEFF_W-1:0] capture_mac_coeffs [0:NUM_PE-1];
+    wire signed [DATA_W-1:0] capture_mac_samples [0:NUM_PE-1];
+    wire signed [MAC_ACC_W-1:0] mac_result;
+    assign array_result = ACC_W'(mac_result);
+    assign io_result = 42'(mac_result);
+
+    for (genvar lane = 0; lane < NUM_PE; lane++) begin : g_mac_width
+        assign fir_mac_coeffs[lane] = MAC_COEFF_W'(array_coefficients[lane]);
+        assign lms_mac_coeffs[lane] = MAC_COEFF_W'(lms_coeffs[lane]);
+        assign spectrum_mac_coeffs[lane] = MAC_COEFF_W'(spectrum_coeffs[lane]);
+        assign capture_mac_coeffs[lane] = MAC_COEFF_W'(capture_coeffs[lane]);
+        assign capture_mac_samples[lane] = DATA_W'(capture_samples[lane]);
+    end
+
     // The scheduler owns one physical MAC array. FIR and LMS submit real-time
     // groups and the spectrum bin uses the gaps between audio samples.
     shared_dot_product #(
-        .NUM_PE(NUM_PE), .DATA_W(DATA_W), .COEFF_W(COEFF_W), .ACC_W(ACC_W)
+        .NUM_PE(NUM_PE), .DATA_W(DATA_W), .COEFF_W(MAC_COEFF_W), .ACC_W(MAC_ACC_W),
+        .ENABLE_IO_CLIENTS(ENABLE_IO_CLIENTS)
     ) mac (
         .clk(clk), .reset(reset), .fir_reserved(busy || sample_valid),
         .fir_request(array_start), .fir_ready(array_ready),
-        .fir_samples(array_samples), .fir_coeffs(array_coefficients), .fir_seed(array_initial_sum),
+        .fir_samples(array_samples), .fir_coeffs(fir_mac_coeffs), .fir_seed(MAC_ACC_W'(array_initial_sum)),
         .spectrum_request(spectrum_request), .spectrum_ready(spectrum_ready),
-        .spectrum_samples(spectrum_samples), .spectrum_coeffs(spectrum_coeffs),
-        .spectrum_seed(spectrum_seed),
+        .spectrum_samples(spectrum_samples), .spectrum_coeffs(spectrum_mac_coeffs),
+        .spectrum_seed(MAC_ACC_W'(spectrum_seed)),
         .lms_reserved(lms_reserved), .lms_request(lms_request), .lms_ready(lms_ready),
-        .lms_samples(lms_samples), .lms_coeffs(lms_coeffs), .lms_seed(lms_seed),
-        .result(array_result), .fir_done(array_done), .spectrum_done(spectrum_done), .lms_done(lms_done)
+        .lms_samples(lms_samples), .lms_coeffs(lms_mac_coeffs), .lms_seed(MAC_ACC_W'(lms_seed)),
+        .result(mac_result), .fir_done(array_done), .spectrum_done(spectrum_done), .lms_done(lms_done),
+        .capture_request(capture_request), .capture_ready(capture_ready), .capture_done(capture_done),
+        .capture_samples(capture_mac_samples), .capture_coeffs(capture_mac_coeffs), .capture_seed(MAC_ACC_W'(capture_seed)),
+        .gain_request(gain_request), .gain_ready(gain_ready), .gain_done(gain_done),
+        .gain_sample(gain_sample), .gain_coeff(MAC_COEFF_W'(gain_coeff))
     );
 
     if (ENABLE_LMS && DATA_W == 16 && COEFF_W == 16) begin : g_lms

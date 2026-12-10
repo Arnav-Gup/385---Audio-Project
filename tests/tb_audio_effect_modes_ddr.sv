@@ -32,7 +32,7 @@ module tb_audio_effect_modes_ddr;
         .MIC_HALF_CYCLES(2), .MIC_STARTUP_BITS(0), .BITS_PER_SAMPLE(125),
         .FIR_TAPS(1), .FIR_PES(1), .USE_URBANA_CIC(0), .DDR_CLIPS(1),
         .ENABLE_SPEECH_CLEANUP(1), .PWM_W(4)
-    ) dut (.*);
+    ) dut (.compress_enable(1'b0), .*);
 
     int robot_index=0, robot_outputs=0;
     int echo_index=0, echo_outputs=0;

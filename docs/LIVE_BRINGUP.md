@@ -96,15 +96,16 @@ sources before rebuilding. Rebuild the hardware if RTL or constraints change.
 | Key | Action |
 |---|---|
 | E / D | Enable and unmute / disable |
-| 1 | Clear FIR/Robot/Echo, Clean, and LMS; keep enable, mute, volume, speed, and noise as-is |
+| 1 | Clear FIR/Robot/Echo, Clean, LMS, and compression; keep enable, mute, volume, speed, and noise as-is |
 | 2 / 6 / 7 | Toggle FIR / Robot / Echo independently; effects stack in that order |
 | [ / ] | Slower / faster saved-clip playback (0.50x..2.00x, 0.25x steps) |
 | + / - | Increase / decrease volume |
 | M | Toggle mute |
 | C | Toggle optional Clean conditioning (defaults off); HDMI footer shows `C CLEAN ON/OFF` |
+| V | Toggle dynamic range compression, off at reset |
 | N / A (DDR target only) | Toggle demo noise / LMS cancellation; both reset off, A needs N |
 | L / H | Load 16-tap moving-average / high-pass coefficients safely |
-| S (UART only) | Print controls, effect mask, actual clip rate, volume, Clean/noise/LMS, levels, and missed deadlines |
+| S (UART only) | Print controls, effect mask, actual clip rate, volume, Clean/noise/LMS/compression, levels, and missed deadlines |
 | U (UART only) | Print USB controller, enumeration and receive FIFO status |
 
 ## DDR LMS demo A/B

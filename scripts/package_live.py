@@ -53,7 +53,7 @@ files += [p for folder in ("rtl", "firmware", "constraints", "scripts", "tests")
           if p.is_file() and "__pycache__" not in p.parts]
 manifest = {
     "target": "voicelab_live_top", "variant": target, "tool_version": "Vivado/Vitis 2022.2",
-    "hardware_acceptance": "Pending Urbana acceptance of DDR calibration, 40 kHz clip recording/playback at 0.50x-2.00x, stacked FIR/Robot/Echo effects, Echo tail, Clean toggle, deterministic N/A LMS cancellation demo, and updated HDMI behavior. Simulation and package checks do not establish board behavior.",
+    "hardware_acceptance": "Pending Urbana acceptance of DDR calibration, 40 kHz clip recording/playback at 0.50x-2.00x, stacked FIR/Robot/Echo effects, Echo tail, Clean/compression toggles, deterministic N/A LMS cancellation demo, and updated HDMI behavior. Simulation and package checks do not establish board behavior.",
     "rtl_tests_passed": test_names,
     "sha256": {p.relative_to(root).as_posix(): digest(p.read_bytes()) for p in files},
 }

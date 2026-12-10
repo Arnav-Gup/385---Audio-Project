@@ -35,6 +35,7 @@ module audio_pipeline #(
     input logic [7:0] volume,   // 0=silent, 255=unity, intermediate values scale by volume/256
     input logic [2:0] playback_speed, // 0..6 select 0.50x..2.00x clip source stepping; 2=1.00x
     input logic mute,           // Send zero PCM for a sample accepted while mute is high
+    input logic compress_enable, // Optional peak-envelope compression after the selected effects.
     input logic clean_enable,   // Enable optional cleanup before Normal/FIR selection
     input logic noise_inject_enable, // Demo-only deterministic noise source, reset off
     input logic lms_cancel_enable,   // LMS cancellation request, reset off
@@ -105,8 +106,14 @@ module audio_pipeline #(
     wire after_robot_valid;
     logic signed [DATA_W-1:0] selected_sample; // Final selected echo or no-echo amplitude
     wire selected_valid;
-    wire signed [DATA_W+8:0] volume_product;  // Wide signed product including gain bits
-    wire signed [DATA_W+8:0] volume_scaled;   // Product after removing the 8 gain bits
+    logic saved_compress, keep_result; // Snapshot compression and discard output after disable.
+    wire capture_request, capture_ready, capture_done;
+    wire signed [15:0] capture_samples [0:FIR_PES-1];
+    wire signed [17:0] capture_coeffs [0:FIR_PES-1];
+    wire signed [41:0] capture_seed, io_result;
+    wire gain_request, gain_ready, gain_done, gain_valid;
+    wire signed [DATA_W-1:0] gain_sample, gained_pcm;
+    wire signed [15:0] gain_coeff;
 
     assign fir_busy = core_busy || transaction_pending;
     assign overrun = (deadline_misses != 0);
@@ -118,8 +125,15 @@ module audio_pipeline #(
     assign robot_bypass_valid = fir_valid && !saved_mode[1];
     assign selected_sample = saved_mode[2] ? echo_sample : after_robot_sample;
     assign selected_valid = saved_mode[2] ? echo_valid : after_robot_valid;
-    assign volume_product  = selected_sample * $signed({1'b0, saved_volume});
-    assign volume_scaled   = volume_product >>> 8;
+    audio_output_gain #(.DATA_W(DATA_W), .COEFF_W(16), .ACC_W(42),
+                        .RELEASE_SHIFT(DDR_CLIPS ? 11 : 10)) output_gain (
+        .clk(clk), .rst(rst), .sample_valid(selected_valid && keep_result && enable),
+        .compress(saved_compress), .clear_envelope(!enable), .mute(saved_mute),
+        .sample_in(selected_sample), .volume(saved_volume), .busy(),
+        .output_valid(gain_valid), .sample_out(gained_pcm),
+        .mac_valid(gain_request), .mac_ready(gain_ready), .mac_done(gain_done),
+        .mac_sample(gain_sample), .mac_coefficient(gain_coeff), .mac_result(io_result)
+    );
 
     pdm_capture #(
         .HALF_PERIOD_CYCLES(MIC_HALF_CYCLES), .STARTUP_BITS(MIC_STARTUP_BITS)
@@ -129,11 +143,21 @@ module audio_pipeline #(
     );
 
     if (USE_URBANA_CIC && DATA_W == 16 && BITS_PER_SAMPLE == 125) begin : g_urbana_cic
-        pdm_decimator_two_stage #(.OUTPUT_DECIMATION(DDR_CLIPS ? 2 : 5)) decimator (
+        pdm_decimator_two_stage #(.OUTPUT_DECIMATION(DDR_CLIPS ? 2 : 5),
+                                  .NUM_PE(FIR_PES), .EXTERNAL_ARRAY(1)) decimator (
             .clk(clk), .rst(rst), .pdm_bit(pdm_bit), .pdm_valid(pdm_valid),
-            .sample(live_pcm), .sample_valid(live_pcm_valid)
+            .sample(live_pcm), .sample_valid(live_pcm_valid),
+            .mac_valid(capture_request), .mac_ready(capture_ready), .mac_done(capture_done),
+            .mac_samples(capture_samples), .mac_coefficients(capture_coeffs),
+            .mac_initial_sum(capture_seed), .mac_result(io_result)
         );
     end else begin : g_boxcar
+        assign capture_request = 1'b0;
+        assign capture_seed = '0;
+        for (genvar i = 0; i < FIR_PES; i++) begin : unused_capture
+            assign capture_samples[i] = '0;
+            assign capture_coeffs[i] = '0;
+        end
         pdm_decimator #(.DATA_W(DATA_W), .BITS_PER_SAMPLE(BITS_PER_SAMPLE)) decimator (
             .clk(clk), .rst(rst), .pdm_bit(pdm_bit), .pdm_valid(pdm_valid),
             .sample_out(live_pcm), .sample_valid(live_pcm_valid)
@@ -337,7 +361,7 @@ module audio_pipeline #(
     fir_top #(
         .NUM_TAPS(FIR_TAPS), .NUM_PE(FIR_PES), .DATA_W(DATA_W),
         .COEFF_W(COEFF_W), .COEFF_FRAC(COEFF_FRAC), .RESET_COEFF(RESET_COEFF),
-        .ENABLE_SPECTRUM(ENABLE_SPECTRUM), .ENABLE_LMS(LMS_ENABLED)
+        .ENABLE_SPECTRUM(ENABLE_SPECTRUM), .ENABLE_LMS(LMS_ENABLED), .ENABLE_IO_CLIENTS(1)
     ) fir (
         .clk(clk), .reset(rst), .sample_in(conditioned_pcm), .sample_valid(accept_sample),
         .coeff_we(coeff_we && !enable && !fir_busy), .coeff_addr(coeff_addr), .coeff_data(coeff_data),
@@ -345,7 +369,11 @@ module audio_pipeline #(
         .lms_noisy_sample(lms_noisy), .lms_reference_sample(lms_reference),
         .lms_sample_valid(lms_input_valid),
         .lms_adapt_enable(enable && noise_inject_enable && lms_cancel_enable),
-        .lms_sample_ready(lms_ready), .lms_cleaned_sample(lms_residual), .lms_output_valid(lms_valid)
+        .lms_sample_ready(lms_ready), .lms_cleaned_sample(lms_residual), .lms_output_valid(lms_valid),
+        .capture_request(capture_request), .capture_ready(capture_ready), .capture_done(capture_done),
+        .capture_samples(capture_samples), .capture_coeffs(capture_coeffs), .capture_seed(capture_seed),
+        .gain_request(gain_request), .gain_ready(gain_ready), .gain_done(gain_done),
+        .gain_sample(gain_sample), .gain_coeff(gain_coeff), .io_result(io_result)
     );
 
     wire signed [DATA_W-1:0] playback_sample;
@@ -376,6 +404,8 @@ module audio_pipeline #(
             transaction_pending <= 1'b0;
             saved_volume  <= '0;
             saved_mute    <= 1'b0;
+            saved_compress <= 1'b0;
+            keep_result <= 1'b0;
             playback_silent <= 1'b1;
             pcm_out       <= '0;
             pcm_out_valid <= 1'b0;
@@ -384,14 +414,15 @@ module audio_pipeline #(
         end else begin
             was_enabled   <= enable;
             pcm_out_valid <= 1'b0;
-            if (selected_valid) transaction_pending <= 1'b0;
+            if (gain_valid || (selected_valid && (!keep_result || !enable)))
+                transaction_pending <= 1'b0;
 
             if (!enable) begin
                 // Capture continues for graphics. A disable also queues PWM midpoint
                 // immediately, even if the next microphone sample is far away.
                 pcm_out       <= '0;
                 pcm_out_valid <= was_enabled || pcm_in_valid;
-                saved_mute    <= 1'b1;
+                keep_result <= 1'b0;
                 playback_silent <= 1'b1;
             end else begin
                 if ((lms_miss || (conditioned_valid && fir_busy)) && !(&deadline_misses))
@@ -402,21 +433,18 @@ module audio_pipeline #(
                     saved_mode   <= mode;
                     saved_volume <= volume;
                     saved_mute   <= mute;
+                    saved_compress <= compress_enable;
+                    keep_result <= 1'b1;
                     saved_is_clip <= conditioned_is_clip;
                     saved_clip_start <= conditioned_clip_start;
                     saved_echo_restart <= echo_restart_pending || echo_selection_changed;
                     transaction_pending <= 1'b1;
                 end
 
-                if (selected_valid) begin
+                if (gain_valid && keep_result) begin
                     pcm_out_valid <= 1'b1;
                     playback_silent <= saved_mute || (saved_volume == 0);
-                    if (saved_mute)
-                        pcm_out <= '0;
-                    else if (saved_volume == 8'd255)
-                        pcm_out <= selected_sample;
-                    else
-                        pcm_out <= volume_scaled[DATA_W-1:0];
+                    pcm_out <= gained_pcm;
                 end
             end
         end

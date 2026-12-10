@@ -50,14 +50,21 @@ int main(void)
     audio_set_playback_speed(&d,6); assert(regs[AUDIO_PLAYBACK_SPEED/4]==6);
     ui_key(&d,']'); assert(regs[AUDIO_PLAYBACK_SPEED/4]==6);
     audio_set_playback_speed(&d,99); assert(regs[AUDIO_PLAYBACK_SPEED/4]==6);
-    ui_key(&d,'N'); ui_key(&d,'A');
+    ui_key(&d,'N'); ui_key(&d,'A'); ui_key(&d,'V');
+    assert((regs[0] & AUDIO_COMPRESS) && (regs[0] & AUDIO_NOISE) && (regs[0] & AUDIO_LMS));
+    ui_key(&d,'V');
     assert(regs[0]==(AUDIO_ENABLE|AUDIO_CLEAN|AUDIO_NOISE|AUDIO_LMS));
     ui_key(&d,'1');
     assert(regs[AUDIO_MODE/4]==0 && regs[0]==(AUDIO_ENABLE|AUDIO_NOISE));
     assert(regs[AUDIO_PLAYBACK_SPEED/4]==6 && regs[AUDIO_VOLUME/4]==128);
     ui_key(&d,'C'); ui_key(&d,'A');
     assert(regs[0]==(AUDIO_ENABLE|AUDIO_CLEAN|AUDIO_NOISE|AUDIO_LMS));
+    ui_key(&d,'V');
     assert(audio_load_filter(&d,filter_highpass,10)==0);
+    assert(regs[0] & AUDIO_COMPRESS);
+    ui_key(&d,'D'); assert(regs[0] & AUDIO_COMPRESS);
+    ui_key(&d,'E'); assert(regs[0] & AUDIO_COMPRESS);
+    ui_key(&d,'V');
     assert(regs[0]==(AUDIO_ENABLE|AUDIO_CLEAN|AUDIO_NOISE|AUDIO_LMS) && regs[31]==(uint16_t)-2048);
     ui_key(&d,'D'); assert(regs[0]==(AUDIO_MUTE|AUDIO_CLEAN|AUDIO_NOISE|AUDIO_LMS));
     ui_key(&d,'M'); assert(regs[0]==(AUDIO_CLEAN|AUDIO_NOISE|AUDIO_LMS));
@@ -85,6 +92,11 @@ int main(void)
     regs[AUDIO_CLIP_STATUS/4]=7u|AUDIO_CLIP_FULL;
     assert(ui_key(&d,'R')==-1); /* Full library never overwrites an existing clip. */
     regs[AUDIO_CONTROL/4]=AUDIO_ENABLE;
+    report[2]=0x19; assert(usb_input_report(&keyboard,&d,report)==0);
+    assert(regs[0]==(AUDIO_ENABLE|AUDIO_COMPRESS));
+    assert(usb_input_report(&keyboard,&d,report)==0 && (regs[0]&AUDIO_COMPRESS));
+    report[2]=0; usb_input_report(&keyboard,&d,report);
+    ui_key(&d,'1'); assert(regs[0]==AUDIO_ENABLE);
     report[2]=0x06; usb_input_report(&keyboard,&d,report);
     assert(regs[0]==(AUDIO_ENABLE|AUDIO_CLEAN)); /* HID C toggles Clean. */
     report[2]=0; usb_input_report(&keyboard,&d,report);

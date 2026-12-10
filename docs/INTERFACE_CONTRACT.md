@@ -27,6 +27,7 @@ Directions below are relative to the new BD, so PCM is an input to Arnav's logic
 | pcm_out | in | signed 16 | Selected PCM after register-controlled volume, before headphone conditioning |
 | pcm_out_valid | in | 1 | Independent processed-sample pulse |
 | clean_enable | out | 1 | CONTROL bit 2; optional cleanup selected per raw sample, reset off |
+| compress_enable | out | 1 | CONTROL bit 5; peak-envelope dynamic range compression, reset off |
 | noise_inject_enable | out | 1 | DDR CONTROL bit 3; deterministic demo noise, reset off |
 | lms_cancel_enable | out | 1 | DDR CONTROL bit 4; request LMS cancellation, reset off |
 | busy | in | 1 | High until all in-flight FIR work drains |
@@ -47,7 +48,7 @@ The new BD reuses the vacated Lab 7 HDMI address **0x44A00000**, with a **4 KiB*
 
 | Offset | Name | Access | Implemented behavior |
 |---|---|---|---|
-| 0x00 | CONTROL | RW | bit0 enable, bit1 mute, bit2 Clean, bit3 demo noise, bit4 LMS; all reset 0 |
+| 0x00 | CONTROL | RW | bit0 enable, bit1 mute, bit2 Clean, bit3 demo noise, bit4 LMS, bit5 compression; all reset 0 |
 | 0x04 | MODE | RW | Bits [2:0] independently enable FIR / Robot / Echo; combinations 0..7, reset 0 |
 | 0x08 | VOLUME | RW | low 8 bits, reset 64 |
 | 0x14 | PLAYBACK_SPEED | RW | 0..6 map to 0.50x..2.00x in 0.25x steps; reset 2 (1.00x); affects saved clips only |
@@ -64,7 +65,7 @@ The new BD reuses the vacated Lab 7 HDMI address **0x44A00000**, with a **4 KiB*
 | 0x38 | CLIP_DURATIONS | RO | three 10-bit duration values, slot 0 in bits [9:0], in hundredths of a second |
 | 0x40..0x7C | FIR_COEFF[0..15] | RW | low 16 bits, stride4, reset 0x0800 each |
 
-0x14 and remaining unassigned offsets are reserved. Simultaneous clip command bits are rejected with SLVERR. Reserved and read-only writes return AXI SLVERR. Aligned reserved reads return 0/OKAY; unaligned reads return 0/SLVERR. Writes honor byte strobes. Zero-strobe writes do nothing/OKAY. Undefined upper bits read zero. No high-offset aliasing within the 4 KiB aperture. One outstanding write and one outstanding read; AW/W may arrive independently, B/R remain stable during stalls. Protection attributes are accepted and ignored.
+Unassigned offsets are reserved. Simultaneous clip command bits are rejected with SLVERR. Reserved and read-only writes return AXI SLVERR. Aligned reserved reads return 0/OKAY; unaligned reads return 0/SLVERR. Writes honor byte strobes. Zero-strobe writes do nothing/OKAY. Undefined upper bits read zero. No high-offset aliasing within the 4 KiB aperture. One outstanding write and one outstanding read; AW/W may arrive independently, B/R remain stable during stalls. Protection attributes are accepted and ignored.
 
 ### Volatile clip library
 
@@ -89,7 +90,7 @@ existing coherent snapshot handoffs to HDMI.
 
 ### Coefficient loading policy (must match Krishna)
 
-1. Save CONTROL. Temporarily write it with enable cleared and mute set; preserve bits 2–4 (Clean, DDR demo noise, and LMS request). Microphone/raw samples can continue.
+1. Save CONTROL. Temporarily write it with enable cleared and mute set; preserve bits 2–5 (Clean, DDR demo noise, LMS request, and compression). Microphone/raw samples can continue.
 2. Poll busy until 0 with a bounded timeout. `busy` must include any pending pipeline work.
 3. Write 16 low-halfword coefficient values. Each accepted write emits coeff_we once; the FIR must accept every pulse while disabled/idle. Hardware rejects writes if enable=1 or busy=1; there is no queue/commit.
 4. Read back the local register mirror and then restore the previous CONTROL. Readback confirms Arnav's register write, not independent verification of Krishna's internal storage.
@@ -109,20 +110,28 @@ fixed-point format, and verification.
 
 ## Live audio behavior and build
 
-- Both enabled modes keep the FIR history current. Mode and volume are
-  sampled at PCM acceptance. Bypass and FIR publish on the same completion
-  event.
+- All enabled effect combinations keep the FIR history current. Mode, volume,
+  mute, and compression are sampled at PCM acceptance. The output publishes
+  after the final effect and gain stage.
 - Disable stops acceptance and leaves microphone and waveform sampling
-  running. Busy remains asserted through FIR completion. Disabled output
+  running. Busy remains asserted while accepted work drains. Disabled output
   publishes zero PCM and queues midpoint PWM at the next period boundary.
 - The integrated coefficient bank accepts writes only while disabled and
   fully idle. Supported firmware presets replace all sixteen taps before
   re-enabling.
+- Optional `audio_output_gain` measures the peak envelope after the enabled
+  effects. Above 8192 it applies a 4:1 slope in PCM amplitude before manual
+  volume, with immediate attack and a decaying release. The output waveform
+  shows the processed PCM. The clip library stores pre-effect PCM.
+- The capture FIR, programmable FIR, LMS, gain, and spectrum clients share
+  one 16-bit × 18-bit, 42-bit-accumulator array at default sizing. Capture
+  has first priority at each group boundary, then FIR, LMS, gain, and
+  spectrum. The current owner retains the array until that group completes.
 - Optional `audio_speech_cleanup` is selected by CONTROL bit 2 and defaults
   off. It sits after the live/clip source mux and before Normal/FIR selection;
   the HDMI input plot and clip recording remain raw. It tracks state while
   bypassed, samples the setting per input sample, and adds three 100 MHz
-  cycles before FIR acceptance. The real PCM cadence is 6250 clocks, well
+  cycles before FIR acceptance. PCM arrives every 6250 clocks at 16 kHz or 2500 clocks at 40 kHz, well
   above the module's documented 3-clock minimum. Its 1/32 DC tracker is an
   approximately 81 Hz high-pass at 16 kHz, followed by a mild treble shelf
   (about -6 dB at Nyquist). This is a conservative, untuned A/B starting
@@ -136,8 +145,8 @@ fixed-point format, and verification.
   `A NO REF`.
 - Mode is an independent bitmask: bit 0 FIR, bit 1 Robot, bit 2 Echo. UART
   and USB HID keys 2/6/7 toggle those effects independently; key 1 clears them
-  and clears Clean/LMS while preserving enable, mute, volume, playback speed,
-  and demo-noise state. The effect order is FIR, Robot, Echo, then volume/mute;
+  and clears Clean/LMS/compression while preserving enable, mute, volume, playback speed,
+  and demo-noise state. The effect order is FIR, Robot, Echo, then compression and volume/mute;
   FIR history continues updating when FIR is bypassed. Clean/LMS remain
   independent front-end controls. Robot flips polarity every 80 accepted
   samples (100 Hz at 16 kHz); Echo adds a half-level sample from 4,000 samples

@@ -13,7 +13,7 @@ module audio_regs #(parameter bit DDR_CLIPS = 0) (
     input logic busy,
     input logic [31:0] deadline_misses,
     input logic [15:0] input_level, output_level,
-    output logic enable, mute, clean_enable, noise_inject_enable, lms_cancel_enable,
+    output logic enable, mute, clean_enable, compress_enable, noise_inject_enable, lms_cancel_enable,
     output logic [2:0] mode,
     output logic [7:0] volume,
     output logic [2:0] playback_speed,
@@ -60,6 +60,7 @@ module audio_regs #(parameter bit DDR_CLIPS = 0) (
             enable <= 1'b0;
             mute <= 1'b0;
             clean_enable <= 1'b0;
+            compress_enable <= 1'b0;
             noise_inject_enable <= 1'b0;
             lms_cancel_enable <= 1'b0;
             mode <= 3'd0;
@@ -88,6 +89,7 @@ module audio_regs #(parameter bit DDR_CLIPS = 0) (
                         enable <= wr_data[0];
                         mute <= wr_data[1];
                         clean_enable <= wr_data[2];
+                        compress_enable <= wr_data[5];
                         // LMS/noise controls exist only in the DDR demo build.
                         noise_inject_enable <= DDR_CLIPS && wr_data[3];
                         lms_cancel_enable <= DDR_CLIPS && wr_data[4];
@@ -118,7 +120,7 @@ module audio_regs #(parameter bit DDR_CLIPS = 0) (
         if (rd_addr[1:0] == 0)
         begin
             case (rd_addr)
-                12'h000: rd_data = {27'd0, lms_cancel_enable, noise_inject_enable,
+                12'h000: rd_data = {26'd0, compress_enable, lms_cancel_enable, noise_inject_enable,
                                      clean_enable, mute, enable};
                 12'h004: rd_data = {29'd0, mode};
                 12'h008: rd_data = {24'd0, volume};
