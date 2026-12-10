@@ -126,7 +126,7 @@ module tb_voicelab_system;
         end
     end
 
-    int raw_pixels = 0, processed_pixels = 0;
+    int raw_pixels = 0, processed_pixels = 0, particle_pixels = 0;
     initial begin
         foreach (history[k]) history[k] = 0;
         repeat (8) @(negedge S_AXI_ACLK);
@@ -143,8 +143,9 @@ module tb_voicelab_system;
         wait (checked >= 40); write_reg('h0, 5);
         write_reg('h8, 255);
         wait (checked >= 300);
-        @(negedge pixel_clk); scanY = 480;
-        repeat (4) @(negedge pixel_clk);
+        @(negedge pixel_clk); scanX = 0; scanY = 480;
+        @(negedge pixel_clk); scanX = 1;
+        repeat (24) @(negedge pixel_clk);
         scanY = 0;
         repeat (4) @(negedge pixel_clk);
         if (!graphics.input_valid || !graphics.output_valid)
@@ -163,7 +164,18 @@ module tb_voicelab_system;
         end
         if (raw_pixels < 500 || processed_pixels < 500)
             $fatal(1, "Missing rendered live traces: %0d/%0d", raw_pixels, processed_pixels);
-        $display("PASS tb_voicelab_system: %0d PCM results, %0d/%0d waveform pixels", checked, raw_pixels, processed_pixels);
+        for (int y = 112; y < 132; y++) begin
+            for (int x = 149; x < 179; x++) begin
+                @(negedge pixel_clk); scanX = x; scanY = y;
+                @(posedge pixel_clk); #1;
+                if (graphics.particle_on && {red,green,blue} == graphics.particle_color)
+                    particle_pixels++;
+            end
+        end
+        if (particle_pixels == 0)
+            $fatal(1, "Real processed microphone PCM did not emit visible particles");
+        $display("PASS tb_voicelab_system: %0d PCM results, %0d/%0d waveform pixels, %0d particle pixels",
+                 checked, raw_pixels, processed_pixels, particle_pixels);
         $finish;
     end
     initial begin #30000000; $fatal(1, "System integration watchdog"); end

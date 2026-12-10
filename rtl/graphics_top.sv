@@ -23,9 +23,11 @@ module graphics_top #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
     logic signed [15:0] previous_input, previous_output;
     logic input_valid, output_valid, frame_start;
     logic [9:0] drawX, drawY;
-    logic [84:0] latest_metadata, frame_metadata;
-    logic wave_on, text_on;
-    logic [11:0] wave_color, background, pixel_color;
+    logic [84:0] frame_metadata;
+    logic [86:0] latest_metadata;
+    logic [1:0] dominant_band;
+    logic wave_on, text_on, particle_on;
+    logic [11:0] wave_color, background, particle_color, pixel_color;
     // Switch during vertical blank; subsequent visible pixels use the new bank.
     assign frame_start = (scanX == 0 && scanY == 480);
     assign rd_addr = (scanX < 320) ? 8'(scanX-10'd48) : 8'(scanX-10'd336);
@@ -39,9 +41,13 @@ module graphics_top #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
         .pixel_clk(pixel_clk), .pixel_reset(pixel_reset), .frame_start(frame_start),
         .rd_addr(rd_addr), .rd_data(output_sample), .snapshot_valid(output_valid)
     );
-    cdc_snapshot #(.WIDTH(85)) metadata (
+    particle_audio_bands #(.RATE_40K(CLIP_SECONDS_DISPLAY)) particle_bands (
+        .clk(audio_clk), .reset(audio_reset), .sample_in(pcm_out),
+        .sample_valid(pcm_out_valid), .dominant_band(dominant_band)
+    );
+    cdc_snapshot #(.WIDTH(87)) metadata (
         .src_clk(audio_clk), .src_reset(audio_reset),
-        .src_data({clean_enable, mode, volume, enable, mute, input_level, output_level,
+        .src_data({dominant_band, clean_enable, mode, volume, enable, mute, input_level, output_level,
                    clip_slot, clip_occupied, clip_recording, clip_playing, clip_library_full,
                    clip_active_slot, clip_durations}),
         .dst_clk(pixel_clk), .dst_reset(pixel_reset), .dst_data(latest_metadata)
@@ -59,9 +65,15 @@ module graphics_top #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
             drawX <= scanX; drawY <= scanY;
             hsync <= scan_hsync; vsync <= scan_vsync; vde <= scan_vde;
             previous_input <= input_sample; previous_output <= output_sample;
-            if (frame_start) frame_metadata <= latest_metadata;
+            if (frame_start) frame_metadata <= latest_metadata[84:0];
         end
     end
+    particle_engine particles (
+        .pixel_clk(pixel_clk), .reset(pixel_reset), .frame_start(frame_start),
+        .peak_level((latest_metadata[73] && !latest_metadata[72]) ? latest_metadata[55:40] : 16'd0),
+        .dominant_band(latest_metadata[86:85]), .drawX(drawX), .drawY(drawY),
+        .particle_on(particle_on), .particle_color(particle_color)
+    );
     waveform_renderer waves (
         .drawX(drawX), .drawY(drawY), .input_sample(input_sample), .output_sample(output_sample),
         .previous_input(previous_input), .previous_output(previous_output),
@@ -81,6 +93,7 @@ module graphics_top #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
     always_comb
     begin
         pixel_color = background;
+        if (particle_on) pixel_color = particle_color;
         if (wave_on) pixel_color = wave_color;
         if (text_on) pixel_color = 12'heef;
         if (!vde) pixel_color = 0;

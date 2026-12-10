@@ -38,7 +38,7 @@ Directions below are relative to the new BD, so PCM is an input to Arnav's logic
 | coeff_addr | out | 4 | Tap 0 newest through tap 15 oldest |
 | coeff_data | out | signed 16 | Q1.15 bits |
 
-No ready/backpressure port exists on visualization taps. Do not gate live audio on graphics activity. Independent snapshots are coherent individually but are not guaranteed input/output time-aligned.
+No ready/backpressure port exists on visualization taps. Do not gate live audio on graphics activity. Independent snapshots are coherent individually but are not guaranteed input/output time-aligned. The [particle engine](HARDWARE_PARTICLES.md) uses processed PCM and the peak meter for the HDMI overlay.
 
 For the shared array connections and compression behavior, see [the compression handoff](COMPRESSION_HANDOFF.md).
 

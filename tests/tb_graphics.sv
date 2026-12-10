@@ -21,7 +21,7 @@ module tb_graphics;
     graphics_top dut(.*);
     assign scan_vde=scanX<640 && scanY<480;
     integer f,frame_number=0,captured=0;
-    integer i;
+    integer i, particle_pixels=0;
     initial begin
         repeat(5) @(negedge pixel_clk);audio_reset=0;pixel_reset=0;
         for(i=0;i<256;i=i+1) begin
@@ -47,6 +47,11 @@ module tb_graphics;
                     if(!vde && {red,green,blue}!==0) $fatal(1,"Unblanked pixel");
                     if(frame_number==1 && x<640 && y<480) begin
                         $fwrite(f,"%0d %0d %0d\n",red*17,green*17,blue*17);captured=captured+1;
+                        if(dut.particle_on) begin
+                            particle_pixels++;
+                            if(x<24 || x>=304 || y<82 || y>=172)
+                                $fatal(1,"Particle leaked outside the peak panel");
+                        end
                         if(x==24 && y==20 && dut.ui.character!==7'd86)
                             $fatal(1,"Title glyph missing");
                         if(x==440 && y==20 && dut.ui.character!==7'd67)
@@ -79,6 +84,7 @@ module tb_graphics;
             frame_number=frame_number+1;
         end
         $fclose(f);
+        if(particle_pixels==0) $fatal(1,"Audio snapshot did not drive the HDMI particle overlay");
         if(captured!=307200) $fatal(1,"Wrong frame size");
         $display("PASS tb_graphics");$finish;
     end
