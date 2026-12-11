@@ -19,7 +19,9 @@ module tb_shared_fir_spectrum;
         .lms_noisy_sample(16'sd0), .lms_reference_sample(16'sd0),
         .lms_sample_valid(1'b0), .lms_adapt_enable(1'b0),
         .lms_sample_ready(shared_lms_ready), .lms_cleaned_sample(shared_lms_clean),
-        .lms_output_valid(shared_lms_valid)
+        .lms_output_valid(shared_lms_valid),
+        .reverb_request(1'b0), .reverb_reserved(1'b0), .reverb_sample(16'sd0),
+        .reverb_coefficient(18'sd0)
     );
 
     fir_top fir_only (
@@ -29,7 +31,9 @@ module tb_shared_fir_spectrum;
         .lms_noisy_sample(16'sd0), .lms_reference_sample(16'sd0),
         .lms_sample_valid(1'b0), .lms_adapt_enable(1'b0),
         .lms_sample_ready(fir_lms_ready), .lms_cleaned_sample(fir_lms_clean),
-        .lms_output_valid(fir_lms_valid)
+        .lms_output_valid(fir_lms_valid),
+        .reverb_request(1'b0), .reverb_reserved(1'b0), .reverb_sample(16'sd0),
+        .reverb_coefficient(18'sd0)
     );
 
     always @(posedge clk) begin

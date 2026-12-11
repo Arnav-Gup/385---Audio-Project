@@ -39,12 +39,15 @@ module fir_top #(
     output wire lms_output_valid,
 
     input logic capture_request, gain_request,
+    input logic reverb_request, reverb_reserved,
+    input logic signed [15:0] reverb_sample,
+    input logic signed [17:0] reverb_coefficient,
     input logic signed [15:0] capture_samples [0:NUM_PE-1],
     input logic signed [17:0] capture_coeffs [0:NUM_PE-1],
     input logic signed [41:0] capture_seed,
     input logic signed [DATA_W-1:0] gain_sample,
     input logic signed [15:0] gain_coeff,
-    output wire capture_ready, capture_done, gain_ready, gain_done,
+    output wire capture_ready, capture_done, gain_ready, gain_done, reverb_ready, reverb_done,
     output wire signed [41:0] io_result
 );
 
@@ -137,9 +140,13 @@ module fir_top #(
     wire signed [MAC_COEFF_W-1:0] spectrum_mac_coeffs [0:NUM_PE-1];
     wire signed [MAC_COEFF_W-1:0] capture_mac_coeffs [0:NUM_PE-1];
     wire signed [DATA_W-1:0] capture_mac_samples [0:NUM_PE-1];
+    wire signed [DATA_W-1:0] reverb_mac_sample;
+    wire signed [MAC_COEFF_W-1:0] reverb_mac_coefficient;
     wire signed [MAC_ACC_W-1:0] mac_result;
     assign array_result = ACC_W'(mac_result);
     assign io_result = 42'(mac_result);
+    assign reverb_mac_sample = DATA_W'(reverb_sample);
+    assign reverb_mac_coefficient = MAC_COEFF_W'(reverb_coefficient);
 
     for (genvar lane = 0; lane < NUM_PE; lane++) begin : g_mac_width
         assign fir_mac_coeffs[lane] = MAC_COEFF_W'(array_coefficients[lane]);
@@ -167,7 +174,10 @@ module fir_top #(
         .capture_request(capture_request), .capture_ready(capture_ready), .capture_done(capture_done),
         .capture_samples(capture_mac_samples), .capture_coeffs(capture_mac_coeffs), .capture_seed(MAC_ACC_W'(capture_seed)),
         .gain_request(gain_request), .gain_ready(gain_ready), .gain_done(gain_done),
-        .gain_sample(gain_sample), .gain_coeff(MAC_COEFF_W'(gain_coeff))
+        .gain_sample(gain_sample), .gain_coeff(MAC_COEFF_W'(gain_coeff)),
+        .reverb_request(reverb_request), .reverb_reserved(reverb_reserved),
+        .reverb_sample(reverb_mac_sample), .reverb_coefficient(reverb_mac_coefficient),
+        .reverb_ready(reverb_ready), .reverb_done(reverb_done)
     );
 
     if (ENABLE_LMS && DATA_W == 16 && COEFF_W == 16) begin : g_lms

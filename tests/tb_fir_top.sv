@@ -46,7 +46,9 @@ module fir_top_test #(parameter int NUM_PE = 4)(
         .lms_noisy_sample(16'sd0), .lms_reference_sample(16'sd0),
         .lms_sample_valid(1'b0), .lms_adapt_enable(1'b0),
         .lms_sample_ready(lms_sample_ready), .lms_cleaned_sample(lms_cleaned_sample),
-        .lms_output_valid(lms_output_valid)
+        .lms_output_valid(lms_output_valid),
+        .reverb_request(1'b0), .reverb_reserved(1'b0), .reverb_sample(16'sd0),
+        .reverb_coefficient(18'sd0)
     );
 
     initial begin : CLOCK_INITIALIZATION

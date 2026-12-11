@@ -24,7 +24,7 @@ module voicelab_live_top (
     wire audio_clk, audio_resetn;
     wire signed [15:0] pcm_in, pcm_out, coeff_data;
     wire pcm_in_valid, pcm_out_valid;
-    wire busy, enable, mute, clean_enable, compress_enable, noise_inject_enable, lms_cancel_enable, coeff_we;
+    wire busy, enable, mute, clean_enable, compress_enable, noise_inject_enable, lms_cancel_enable, reverb_enable, coeff_we;
     wire [31:0] deadline_misses;
     wire [2:0] mode, playback_speed;
     wire [7:0] volume;
@@ -78,6 +78,7 @@ module voicelab_live_top (
         .enable(enable), .mute(mute), .clean_enable(clean_enable), .compress_enable(compress_enable), .mode(mode), .volume(volume),
         .playback_speed(playback_speed),
         .noise_inject_enable(noise_inject_enable), .lms_cancel_enable(lms_cancel_enable),
+        .reverb_enable(reverb_enable),
         .coeff_we(coeff_we), .coeff_addr(coeff_addr), .coeff_data(coeff_data),
         .clip_slot(clip_slot), .clip_record_toggle(clip_record_toggle),
         .clip_play_command(clip_play_command), .clip_delete_command(clip_delete_command),
@@ -108,6 +109,7 @@ module voicelab_live_top (
         .enable(enable), .mute(mute), .clean_enable(clean_enable), .compress_enable(compress_enable), .mode(mode), .volume(volume),
         .playback_speed(playback_speed),
         .noise_inject_enable(noise_inject_enable), .lms_cancel_enable(lms_cancel_enable),
+        .reverb_enable(reverb_enable),
         .coeff_we(coeff_we), .coeff_addr(coeff_addr), .coeff_data(coeff_data),
         .clip_slot(clip_slot), .clip_record_toggle(clip_record_toggle),
         .clip_play_command(clip_play_command), .clip_delete_command(clip_delete_command),

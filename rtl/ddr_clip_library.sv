@@ -41,6 +41,8 @@ module ddr_clip_library #(
     logic [63:0] pack, word_buffer;
     logic word_valid, outstanding, failed;
     logic playback_started;
+    logic restart_pending;
+    logic [1:0] restart_slot;
     logic signed [15:0] last_clip_sample;
     logic [20:0] next_word, request_word_q, word_index_q;
     logic [63:0] packed_sample;
@@ -89,6 +91,8 @@ module ddr_clip_library #(
             source_index <= 0;
             source_phase <= 0;
             playback_started <= 0;
+            restart_pending <= 0;
+            restart_slot <= 0;
             last_clip_sample <= 0;
             failed <= 0;
             source_sample <= 0;
@@ -141,6 +145,7 @@ module ddr_clip_library #(
                             word_valid <= 0;
                             word_index_q <= 0;
                             failed <= 0;
+                            restart_pending <= 0;
                         end
                     end
                 end
@@ -180,51 +185,79 @@ module ddr_clip_library #(
                     end
                 end
                 PLAY: begin
-                    if (response_valid) begin
-                        if (response_error) begin
-                            failed <= 1;
-                            state <= DRAIN;
+                    // Stop wins over a same-edge sample or DDR response. A
+                    // read accepted on this edge remains outstanding and is
+                    // consumed in DRAIN, but its data is discarded.
+                    if (play_command) begin
+                        state <= DRAIN;
+                        word_valid <= 0;
+                        playback_started <= 0;
+                        restart_pending <= 0;
+                    end else begin
+                        if (response_valid) begin
+                            if (response_error) begin
+                                failed <= 1;
+                                state <= DRAIN;
+                            end
+                            else begin
+                                word_buffer <= response_data;
+                                word_valid <= 1;
+                                word_index_q <= request_word_q;
+                            end
                         end
-                        else begin
-                            word_buffer <= response_data;
-                            word_valid <= 1;
-                            word_index_q <= request_word_q;
-                        end
-                    end
-                    if (live_valid) begin
-                        if (word_valid && word_index_q == source_index[22:2] &&
-                            source_index < lengths[active_slot]) begin
-                            source_sample <= word_buffer[source_index[1:0]*16 +: 16];
-                            source_valid <= 1'b1;
-                            // Tag only decoded samples actually published from DDR.
-                            source_is_clip <= 1'b1;
-                            source_clip_start <= !playback_started;
-                            playback_started <= 1'b1;
-                            last_clip_sample <= word_buffer[source_index[1:0]*16 +: 16];
-                            if (count != 23'h7fffff) count <= count + 1'b1;
-                            source_index <= source_position_next[24:2];
-                            source_phase <= source_position_next[1:0];
-                            if (source_position_next[24:2] >= lengths[active_slot]) state <= DRAIN;
-                        end else if (source_index < lengths[active_slot] && !playback_started) begin
-                            // Wait through initial DDR prefetch instead of mixing
-                            // a live microphone sample into the start of a clip.
-                            source_valid <= 1'b0;
-                            source_is_clip <= 1'b0;
-                            source_clip_start <= 1'b0;
-                        end else if (source_index < lengths[active_slot]) begin
-                            // Keep the output cadence if a later word misses its
-                            // deadline; do not advance the source position.
-                            failed <= 1'b1;
-                            source_sample <= last_clip_sample;
-                            source_valid <= 1'b1;
-                            source_is_clip <= 1'b1;
-                            source_clip_start <= 1'b0;
+                        if (live_valid) begin
+                            if (word_valid && word_index_q == source_index[22:2] &&
+                                source_index < lengths[active_slot]) begin
+                                source_sample <= word_buffer[source_index[1:0]*16 +: 16];
+                                source_valid <= 1'b1;
+                                // Tag only decoded samples actually published from DDR.
+                                source_is_clip <= 1'b1;
+                                source_clip_start <= !playback_started;
+                                playback_started <= 1'b1;
+                                last_clip_sample <= word_buffer[source_index[1:0]*16 +: 16];
+                                if (count != 23'h7fffff) count <= count + 1'b1;
+                                source_index <= source_position_next[24:2];
+                                source_phase <= source_position_next[1:0];
+                                if (source_position_next[24:2] >= lengths[active_slot]) state <= DRAIN;
+                            end else if (source_index < lengths[active_slot] && !playback_started) begin
+                                // Wait through initial DDR prefetch instead of mixing
+                                // a live microphone sample into the start of a clip.
+                                source_valid <= 1'b0;
+                                source_is_clip <= 1'b0;
+                                source_clip_start <= 1'b0;
+                            end else if (source_index < lengths[active_slot]) begin
+                                // Keep the output cadence if a later word misses its
+                                // deadline; do not advance the source position.
+                                failed <= 1'b1;
+                                source_sample <= last_clip_sample;
+                                source_valid <= 1'b1;
+                                source_is_clip <= 1'b1;
+                                source_clip_start <= 1'b0;
+                            end
                         end
                     end
                 end
                 DRAIN: begin
                     word_valid <= 0;
-                    if (!outstanding) state <= IDLE;
+                    if (play_command && valid_slot && occupied[selected_slot]) begin
+                        restart_pending <= 1'b1;
+                        restart_slot <= selected_slot;
+                    end
+                    if (!outstanding) begin
+                        if (restart_pending || (play_command && valid_slot && occupied[selected_slot])) begin
+                            state <= PLAY;
+                            active_slot <= restart_pending ? restart_slot : selected_slot;
+                            count <= 0;
+                            source_index <= 0;
+                            source_phase <= 0;
+                            playback_started <= 0;
+                            word_index_q <= 0;
+                            restart_pending <= 0;
+                            failed <= 0;
+                        end else begin
+                            state <= IDLE;
+                        end
+                    end
                 end
                 default: state <= IDLE;
             endcase

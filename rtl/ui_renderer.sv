@@ -4,7 +4,7 @@ module ui_renderer #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
     input logic [9:0] drawX, drawY,
     input logic [2:0] mode, playback_speed,
     input logic [1:0] clip_slot, clip_active_slot,
-    input logic mute, enable, clean_enable, noise_inject_enable, lms_cancel_enable,
+    input logic mute, enable, clean_enable, noise_inject_enable, lms_cancel_enable, compress_enable, reverb_enable,
     input logic clip_recording, clip_playing, clip_library_full,
     input logic [7:0] volume,
     input logic [15:0] input_level, output_level,
@@ -238,41 +238,50 @@ module ui_renderer #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
                             clip_library_full ? line_prefix("LIBRARY FULL", 12) : "LIVE AUDIO                      ";
             end else if (drawX >= 232 && drawX < 416) begin
                 col = (int'(drawX)-232) >>> 3;
-                text_line = !enable ? "AUDIO OFF                       " : mute ? "AUDIO MUTED                     " : "AUDIO ENABLED                   ";
-            end else if (drawX >= 424 && drawX < 608) begin
-                col = (int'(drawX)-424) >>> 3;
-                if (!CLIP_SECONDS_DISPLAY)
-                    text_line = clean_enable ? line_prefix("C CLEAN ON", 10) : line_prefix("C CLEAN OFF", 11);
-                else if (!noise_inject_enable && lms_cancel_enable)
-                    text_line = clean_enable ? line_prefix("C ON N OFF A NO REF", 19) :
-                                                line_prefix("C OFF N OFF A NO REF", 20);
-                else if (noise_inject_enable && lms_cancel_enable)
-                    text_line = clean_enable ? line_prefix("C ON N ON A ON", 14) :
-                                                line_prefix("C OFF N ON A ON", 15);
-                else if (noise_inject_enable)
-                    text_line = clean_enable ? line_prefix("C ON N ON A OFF", 15) :
-                                                line_prefix("C OFF N ON A OFF", 16);
+                if (!enable)
+                    text_line = compress_enable ? line_prefix("AUDIO OFF V COMP ON", 19) :
+                                                  line_prefix("AUDIO OFF V COMP OFF", 20);
+                else if (mute)
+                    text_line = compress_enable ? line_prefix("AUDIO MUTED V COMP ON", 21) :
+                                                  line_prefix("AUDIO MUTED V COMP OFF", 22);
                 else
-                    text_line = clean_enable ? line_prefix("C ON N OFF A OFF", 16) :
-                                                line_prefix("C OFF N OFF A OFF", 17);
+                    text_line = compress_enable ? line_prefix("AUDIO ON V COMP ON", 18) :
+                                                  line_prefix("AUDIO ON V COMP OFF", 19);
+            end else if (drawX >= 416 && drawX < 616) begin
+                col = (int'(drawX)-416) >>> 3;
+                if (!CLIP_SECONDS_DISPLAY)
+                    text_line = clean_enable ? (reverb_enable ? line_prefix("C ON T ON", 9) : line_prefix("C ON T OFF", 10)) :
+                                               (reverb_enable ? line_prefix("C OFF T ON", 10) : line_prefix("C OFF T OFF", 11));
+                else if (!noise_inject_enable && lms_cancel_enable)
+                    text_line = clean_enable ? (reverb_enable ? line_prefix("C ON N OFF A NOREF T ON", 23) : line_prefix("C ON N OFF A NOREF T OFF", 24)) :
+                                                (reverb_enable ? line_prefix("C OFF N OFF A NOREF T ON", 24) : line_prefix("C OFF N OFF A NOREF T OFF", 25));
+                else if (noise_inject_enable && lms_cancel_enable)
+                    text_line = clean_enable ? (reverb_enable ? line_prefix("C ON N ON A ON T ON", 18) : line_prefix("C ON N ON A ON T OFF", 19)) :
+                                                (reverb_enable ? line_prefix("C OFF N ON A ON T ON", 19) : line_prefix("C OFF N ON A ON T OFF", 20));
+                else if (noise_inject_enable)
+                    text_line = clean_enable ? (reverb_enable ? line_prefix("C ON N ON A OFF T ON", 20) : line_prefix("C ON N ON A OFF T OFF", 21)) :
+                                                (reverb_enable ? line_prefix("C OFF N ON A OFF T ON", 21) : line_prefix("C OFF N ON A OFF T OFF", 22));
+                else
+                    text_line = clean_enable ? (reverb_enable ? line_prefix("C ON N OFF A OFF T ON", 21) : line_prefix("C ON N OFF A OFF T OFF", 22)) :
+                                                (reverb_enable ? line_prefix("C OFF N OFF A OFF T ON", 22) : line_prefix("C OFF N OFF A OFF T OFF", 23));
             end
         end
         if (drawY[9:4] == 27) begin
             if (drawX >= 24 && drawX < 312) begin
                 col = (int'(drawX)-24) >>> 3;
-                text_line = "R RECORD/STOP  P PLAY           ";
+                text_line = "R RECORD/STOP  P PLAY/STOP      ";
             end else if (drawX >= 328 && drawX < 616) begin
                 col = (int'(drawX)-328) >>> 3;
-                text_line = "X DELETE  +/- VOLUME            ";
+                text_line = "V COMP  X DELETE  +/- VOLUME    ";
             end
         end
         if (drawY[9:4] == 28 && CLIP_SECONDS_DISPLAY) begin
             col = (int'(drawX)-24) >>> 3;
-            text_line = "M MUTE C CLEAN N NOISE A LMS    ";
+            text_line = line_prefix("M MUTE C CLEAN N/A LMS T REV", 29);
         end
         if (drawY[9:4] == 28 && !CLIP_SECONDS_DISPLAY) begin
             col = (int'(drawX)-24) >>> 3;
-            text_line = "M MUTE C CLEAN                  ";
+            text_line = line_prefix("M MUTE C CLEAN T REVERB", 23);
         end
         if (drawY >= 80 && drawY < 176 && drawX >= 344 && drawX < 608) begin
             slot_row = (int'(drawY)-80) / 32;

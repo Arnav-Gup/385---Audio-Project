@@ -34,7 +34,7 @@ int audio_load_filter(audio_device *dev, const int16_t taps[16], unsigned timeou
     uint32_t saved_control = audio_read(dev, AUDIO_CONTROL);
     unsigned i;
     audio_write(dev, AUDIO_CONTROL,
-        (saved_control & (AUDIO_CLEAN|AUDIO_NOISE|AUDIO_LMS|AUDIO_COMPRESS)) | AUDIO_MUTE);
+        (saved_control & (AUDIO_CLEAN|AUDIO_NOISE|AUDIO_LMS|AUDIO_COMPRESS|AUDIO_REVERB)) | AUDIO_MUTE);
     while (audio_read(dev, AUDIO_STATUS) & AUDIO_BUSY) {
         if (timeout_polls == 0) return -1; /* Remain disabled/muted on failure. */
         --timeout_polls;
@@ -45,7 +45,7 @@ int audio_load_filter(audio_device *dev, const int16_t taps[16], unsigned timeou
             return -2; /* Keep partially updated bank disabled. */
     }
     audio_write(dev, AUDIO_CONTROL,
-        saved_control & (AUDIO_ENABLE | AUDIO_MUTE | AUDIO_CLEAN | AUDIO_NOISE | AUDIO_LMS | AUDIO_COMPRESS));
+        saved_control & (AUDIO_ENABLE | AUDIO_MUTE | AUDIO_CLEAN | AUDIO_NOISE | AUDIO_LMS | AUDIO_COMPRESS | AUDIO_REVERB));
     return 0;
 }
 int audio_initialize(audio_device *dev, uintptr_t base)

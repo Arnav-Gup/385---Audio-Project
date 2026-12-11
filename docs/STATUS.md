@@ -419,3 +419,13 @@ reported zero errors and 10 advisories. CDC findings retain the same counts
 as the previous DDR build, including the existing critical MIG reset path.
 Program only the matching hardware and firmware from `build/ddr_dynamics`.
 Urbana calibration, USB, HDMI and listening checks remain pending.
+
+## Schroeder reverb, stop control and compressor status (December 11, 2026)
+
+This local combined DDR build includes the earlier compressor, playback speed, stacked FIR/Robot/Echo effects and LMS demo, plus a V playback stop control, HDMI compressor status, and the new Schroeder reverb on `T`. Reverb runs after Echo and before compression/gain/mute. The stop command drains or discards any outstanding DDR read before replay restarts; the regression covers stop/restart, effects, and clip-boundary behavior. The final existing Vivado project was rebuilt in place. A fresh global synthesis was used because the previous module-reference OOC checkpoint was stale; the linked synthesized design was checked for the registered meter before implementation. The BD returned to its original hierarchical synthesis mode after the build.
+
+All 33 RTL benches and both GCC host firmware/USB tests pass. The new reverb bench checks its impulse response and abort/re-enable path. The pipeline test covers 40 kHz contention and the existing LMS/reference path. The HDMI preview remains at `build/ddr_reverb/graphics_preview.png`.
+
+Fresh Vivado/Vitis 2022.2 artifacts are in `build/ddr_reverb/` (`voicelab_ddr.bit`, `.xsa`, `.elf`). They were generated from the same routed design and refreshed in the existing `vitis_dynamics` workspace. Exact routed timing is setup WNS **+0.114 ns** and hold WHS **+0.032 ns**, with zero failing endpoints. The routed design uses 20 RAMB36E1 plus 2 RAMB18E1 (21 BRAM tiles) and 7 DSP48E1 total. Hierarchical audit shows four RAMB36E1 for Schroeder reverb, eight for Echo, and exactly four DSP48E1 in the shared FIR array. The MicroBlaze ELF is 22,440 bytes (text 18,424, data 320, BSS 3,696). The package manifest verifies matching BIT/XSA/ELF and includes the 33 PASS logs.
+
+Routed DRC has zero errors and one inherited MIG REQP-1709 clock-buffer warning (down from the earlier DDR report set); CDC counts match the prior DDR build: 20 CDC-3 informational, one CDC-8 warning, one CDC-10 critical MIG reset-path finding, and 217 CDC-15 generated SmartConnect FIFO warnings. No new CDC findings were observed. The MIG DDR calibration and board-level stop, reverb-tail, audio and HDMI behavior still require Urbana testing; no board was programmed and nothing was pushed.

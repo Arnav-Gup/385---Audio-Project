@@ -108,6 +108,27 @@ module tb_ddr_clip_library;
         for (int i = 0; i < 5; i++) sample(9000,-7000+(i*2)*1234,1'b1,(i==0));
         sample(9000,9000);
         if (playing) $fatal(1,"2.00x DDR playback did not stop at source length");
+
+        // Stop on the exact edge that a DDR read is accepted. The command
+        // also forwards that edge's live PCM; a second P during DRAIN queues
+        // a clean replay start after the stale response has been discarded.
+        pulse(2);
+        wait(request_valid && request_ready);
+        @(negedge clk); play_command=1; live_valid=1; live_sample=16'sd9000;
+        @(posedge clk); #1;
+        if (playing || dut.state !== 3'd4 || !dut.outstanding || !source_valid ||
+            source_sample !== 16'sd9000 || source_is_clip || source_clip_start)
+            $fatal(1,"DDR stop did not drain the accepted read and publish live PCM");
+        @(negedge clk); play_command=0; live_valid=0;
+        pulse(2); // Queue restart while the accepted read is still outstanding.
+        wait(dut.state == 3'd3);
+        sample(9000,-7000,1'b1,1'b1);
+        pulse(2);
+        if (playing) $fatal(1,"DDR P command did not stop the restarted replay");
+        sample(9000,9000,1'b0,1'b0);
+        if (source_is_clip || source_clip_start)
+            $fatal(1,"DDR stopped playback did not return to the live source");
+
         pulse(4);
         if (occupied) $fatal(1,"Delete did not clear metadata");
         pulse(1);

@@ -30,7 +30,7 @@ module tb_audio_effect_modes;
         .MIC_HALF_CYCLES(2), .MIC_STARTUP_BITS(0), .BITS_PER_SAMPLE(125),
         .FIR_TAPS(1), .FIR_PES(1), .USE_URBANA_CIC(0),
         .ENABLE_SPEECH_CLEANUP(1), .PWM_W(4)
-    ) dut (.compress_enable(1'b0), .memory_ready(1'b0), .request_ready(1'b0), .response_valid(1'b0),
+    ) dut (.compress_enable(1'b0), .reverb_enable(1'b0), .memory_ready(1'b0), .request_ready(1'b0), .response_valid(1'b0),
         .response_error(1'b0), .response_data(64'd0), .*);
 
     int robot_index=0, robot_outputs=0;
@@ -76,7 +76,14 @@ module tb_audio_effect_modes;
         @(negedge clk); force dut.live_pcm_valid=1'b0;
         wait(dut.conditioned_valid); @(posedge clk); #1;
         @(negedge clk); mode=0; volume=0; mute=1;
-        repeat(8) @(negedge clk);
+        begin
+            int wait_cycles;
+            wait_cycles = 0;
+            while (robot_outputs == 0 && wait_cycles < 100) begin
+                @(negedge clk);
+                wait_cycles++;
+            end
+        end
         if (robot_outputs != 1) $fatal(1,"Robot result was lost on a mode change");
         mode=2; volume=255; mute=0;
         for (int i=1;i<160;i++) inject((i%2) ? -16'sd1000 : 16'sd1000);

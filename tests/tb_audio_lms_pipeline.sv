@@ -17,7 +17,7 @@ module tb_audio_lms_pipeline;
         .MIC_STARTUP_BITS(0), .DDR_CLIPS(1), .ENABLE_SPEECH_CLEANUP(1),
         .ENABLE_SPECTRUM(1), .ENABLE_LMS_DEMO(1)
     ) dut (
-        .compress_enable(1'b1),
+        .compress_enable(1'b1), .reverb_enable(1'b0),
         .clk(clk), .rst(rst), .mic_data(mic_data), .mic_clk(mic_clk), .pwm_out(),
         .enable(1'b1), .mode(3'd1), .volume(8'd128), .playback_speed(3'd2), .mute(1'b0), .clean_enable(1'b0),
         .noise_inject_enable(noise_inject_enable), .lms_cancel_enable(lms_cancel_enable),
@@ -156,6 +156,7 @@ module three_way_priority(input logic clk, rst, output bit passed);
         .fir_samples(zeros), .fir_coeffs(zeros), .fir_seed(39'sd11),
         .lms_samples(zeros), .lms_coeffs(zeros), .lms_seed(39'sd22),
         .spectrum_samples(zeros), .spectrum_coeffs(zeros), .spectrum_seed(39'sd33),
+        .reverb_request(1'b0), .reverb_reserved(1'b0), .reverb_sample(16'sd0), .reverb_coefficient(16'sd0),
         .result(result), .fir_done(fir_done), .lms_done(lms_done), .spectrum_done(spectrum_done)
     );
 

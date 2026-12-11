@@ -46,6 +46,8 @@ module tb_audio_clip_library;
     always @(posedge clk) if (collect && source_valid) begin
         if ($signed(source_sample) !== expected[received])
             $fatal(1,"play sample %0d got %0d expected %0d",received,$signed(source_sample),expected[received]);
+        if (source_is_clip !== 1'b1 || source_clip_start !== (received == 0))
+            $fatal(1,"BRAM replay source/start tag mismatch at sample %0d",received);
         received <= received+1;
     end
     task automatic command(input integer which);
@@ -118,6 +120,35 @@ module tb_audio_clip_library;
         wait(received==4);
         collect=0;
         if (playing) $fatal(1,"playback did not stop at recorded length");
+
+        // Stop while a synchronous read is pending, forwarding the same-edge
+        // live input and flushing the decoded clip marker before a restart.
+        command(1);
+        repeat(2) @(negedge clk);
+        input_tick(16'sd0);
+        if (!dut.pending_valid) $fatal(1,"test did not reach the pending BRAM read stage");
+        @(negedge clk); live_sample=16'sd2222; live_valid=1; play_command=1;
+        @(posedge clk); #1;
+        if (playing || !source_valid || source_sample !== 16'sd2222 || source_is_clip || source_clip_start)
+            $fatal(1,"BRAM stop did not prioritize live PCM over its pending clip sample");
+        @(negedge clk); live_valid=0; play_command=0;
+        repeat(3) begin
+            @(posedge clk); #1;
+            if (source_valid && source_is_clip)
+                $fatal(1,"stale BRAM decode escaped after stop");
+        end
+
+        received=0; collect=1;
+        command(1);
+        repeat(2) @(negedge clk);
+        input_tick(16'sd0); input_tick(16'sd0); input_tick(16'sd0);
+        wait(received==1);
+        collect=0;
+        if (!playing) $fatal(1,"P did not restart BRAM replay from its first sample");
+        command(1);
+        if (playing || dut.pending_valid || dut.decode_valid_q)
+            $fatal(1,"BRAM replay stop/restart left pending clip state");
+
         check_rate(3'd0,8,2); // 0.50x repeats each source index; start marker must stay one-shot.
         check_rate(3'd1,6,3); // 0.75x fractional stepping.
         check_rate(3'd2,4,4); // 1.00x retains the original sample sequence.

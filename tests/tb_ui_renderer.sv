@@ -3,7 +3,7 @@ module tb_ui_renderer;
     logic [9:0] drawX=0, drawY=0;
     logic [2:0] mode=1, playback_speed=2;
     logic [1:0] clip_slot=0, clip_active_slot=2;
-    logic mute=0, enable=1, clean_enable=0, noise_inject_enable=0, lms_cancel_enable=0;
+    logic mute=0, enable=1, clean_enable=0, noise_inject_enable=0, lms_cancel_enable=0, compress_enable=0, reverb_enable=0;
     logic clip_recording=0, clip_playing=1, clip_library_full=0;
     logic [7:0] volume=128;
     logic [15:0] input_level=1000, output_level=2000;
@@ -18,7 +18,8 @@ module tb_ui_renderer;
     ui_renderer #(.CLIP_SECONDS_DISPLAY(0)) legacy_ui (
         .drawX(drawX), .drawY(drawY), .mode(mode), .playback_speed(playback_speed), .clip_slot(clip_slot), .clip_active_slot(clip_active_slot),
         .mute(mute), .enable(enable), .clean_enable(clean_enable), .noise_inject_enable(noise_inject_enable),
-        .lms_cancel_enable(lms_cancel_enable), .clip_recording(clip_recording), .clip_playing(clip_playing),
+        .lms_cancel_enable(lms_cancel_enable), .compress_enable(compress_enable), .reverb_enable(reverb_enable),
+        .clip_recording(clip_recording), .clip_playing(clip_playing),
         .clip_library_full(clip_library_full), .volume(volume), .input_level(input_level), .output_level(output_level),
         .clip_occupied(clip_occupied), .clip_durations(clip_durations), .debug_source(debug_source),
         .background(legacy_background), .text_on(legacy_text_on)
@@ -28,13 +29,20 @@ module tb_ui_renderer;
         if (dut.character!==7'd67) $fatal(1,"Playing title should say CLIP PLAYBACK");
         drawX=24; drawY=400; #1;
         if (dut.character!==7'd80) $fatal(1,"Status should identify playback");
-        clean_enable=0; noise_inject_enable=1; lms_cancel_enable=1; drawX=472; drawY=400; #1;
+        drawX=368; #1;
+        if (dut.character!==7'd70) $fatal(1,"V COMP OFF should be visible when compression is disabled");
+        compress_enable=1; drawX=368; #1;
+        if (dut.character!==7'd78) $fatal(1,"V COMP ON should be visible when compression is enabled");
+        compress_enable=0;
+        clean_enable=0; noise_inject_enable=1; lms_cancel_enable=1; drawX=456; drawY=400; #1;
         if (dut.character!==7'd78) $fatal(1,"Noise status must show N when demo noise is enabled");
-        drawX=512; #1;
+        drawX=496; #1;
         if (dut.character!==7'd65) $fatal(1,"LMS status must show A when cancellation is requested");
-        noise_inject_enable=0; lms_cancel_enable=1; drawX=520; #1;
+        noise_inject_enable=0; lms_cancel_enable=1; drawX=512; #1;
         if (dut.character!==7'd65) $fatal(1,"LMS no-reference state must remain visible when noise is disabled");
-        drawX=424; #1; if (legacy_ui.character!==7'd67) $fatal(1,"16 kHz UI must retain its Clean-only status");
+        reverb_enable=1; drawX=576; #1;
+        if (dut.character!==7'd84) $fatal(1,"Reverb state must be visible in the status strip");
+        drawX=416; #1; if (legacy_ui.character!==7'd67) $fatal(1,"16 kHz UI must retain its Clean-only status");
         noise_inject_enable=0; lms_cancel_enable=0;
         drawX=176; drawY=368; #1;
         if (dut.character!==7'd50) $fatal(1,"FIR mode button should start on a glyph boundary");
@@ -65,15 +73,19 @@ module tb_ui_renderer;
         if (dut.character!==7'd82) $fatal(1,"R record legend missing");
         drawX=144; drawY=432; #1;
         if (dut.character!==7'd80) $fatal(1,"P playback legend missing");
-        drawX=152; drawY=448; #1;
-        if (legacy_ui.character!==7'd32) $fatal(1,"16 kHz footer must not advertise LMS demo controls");
-        drawX=424; drawY=400; #1;
+        drawX=200; #1;
+        if (dut.character!==7'd83) $fatal(1,"P stop legend missing");
+        drawX=144; drawY=448; #1;
+        if (legacy_ui.character!==7'd84) $fatal(1,"16 kHz footer should advertise the T reverb toggle, got %0d", legacy_ui.character);
+        drawX=416; drawY=400; #1;
         if (dut.character!==7'd67) $fatal(1,"Clean state must appear independently in the status row");
-        drawX=448; drawY=400; #1;
+        drawX=440; drawY=400; #1;
         if (dut.character!==7'd70) $fatal(1,"Clean OFF state missing during playback");
-        clean_enable=1; drawX=448; drawY=400; #1;
+        clean_enable=1; drawX=440; drawY=400; #1;
         if (dut.character!==7'd78) $fatal(1,"Clean ON state missing during playback");
         drawX=328; drawY=432; #1;
+        if (dut.character!==7'd86) $fatal(1,"V compressor key hint missing");
+        drawX=392; #1;
         if (dut.character!==7'd88) $fatal(1,"X delete legend missing");
         drawX=472; drawY=80; #1;
         if (dut.character!==7'd115) $fatal(1,"Duration suffix must remain before playback marker");

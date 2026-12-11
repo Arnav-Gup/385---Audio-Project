@@ -43,8 +43,9 @@ under `build/live/`; the matching ELF is copied there as well as remaining
 under `vitis_workspace_live/voicelab_app/Debug/`.
 Use USB keyboard, UART, and HDMI to check FIR, Robot, Echo, stacked effects,
 Clean A/B, clip-speed changes, volume, presets, mute, and deadline status.
-Keys 2/6/7 toggle FIR/Robot/Echo independently. Key 1 clears the effect mask
-and Clean/LMS. Brackets change saved-clip speed from 0.50x to 2.00x in 0.25x
+Keys 2/6/7 toggle FIR/Robot/Echo independently. **T** toggles Schroeder
+reverb after those effects. Key 1 clears the effect mask and Clean/LMS/
+compression/reverb. Brackets change saved-clip speed from 0.50x to 2.00x in 0.25x
 steps using sample repeat/skip; live audio remains at its normal cadence. Clip
 replay returns to live audio at the recorded length.
 The Echo effect repeats one sample 4,000 samples later at half amplitude
@@ -87,7 +88,7 @@ gcc -std=c11 -Wall -Wextra -Werror -Itests -Ifirmware firmware/audio_driver.c fi
 
 For an existing Vitis workspace after a new hardware export, run `xsct scripts/update_vitis.tcl` to update the platform/BSP and rebuild the application against the final XSA.
 
-Program the generated debug bitstream and matching firmware ELF, connect HDMI and a UART terminal at 115200 8N1. Firmware starts disabled/muted. **E** enables, **D** disables, **1** clears effects/Clean/LMS, **2/6/7** toggle FIR/Robot/Echo, **[ / ]** change clip rate, **+/-** changes volume, **M** mutes, **L/H** loads moving-average/high-pass presets, **S** prints status. In this debug build the effect buttons exercise the shared control/display interface and output is synthetic PCM; use the live target for audio effect acceptance. No headphones test is possible with this build.
+Program the generated debug bitstream and matching firmware ELF, connect HDMI and a UART terminal at 115200 8N1. Firmware starts disabled/muted. **E** enables, **D** disables, **1** clears effects/Clean/LMS/compression/reverb, **2/6/7** toggle FIR/Robot/Echo, **T** toggles reverb, **[ / ]** change clip rate, **+/-** changes volume, **M** mutes, **L/H** loads moving-average/high-pass presets, **S** prints status. In this debug build the effect buttons exercise the shared control/display interface and output is synthetic PCM; use the live target for audio effect acceptance. No headphones test is possible with this build.
 
 The live target includes the MAX3421E USB path. The synthetic debug target
 uses UART controls.

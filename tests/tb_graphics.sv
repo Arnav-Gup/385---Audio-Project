@@ -12,7 +12,7 @@ module tb_graphics;
     logic [15:0] input_level=32768,output_level=16384;
     logic [2:0] mode=5, playback_speed=5;
     logic [7:0] volume=128;
-    logic enable=1,mute=0,clean_enable=1,noise_inject_enable=0,lms_cancel_enable=0,debug_source=0;
+    logic enable=1,mute=0,clean_enable=1,noise_inject_enable=0,lms_cancel_enable=0,compress_enable=1,reverb_enable=1,debug_source=0;
     logic [1:0] clip_slot=0;
     logic [1:0] clip_active_slot=0;
     logic [2:0] clip_occupied=3'b011;
@@ -36,7 +36,7 @@ module tb_graphics;
         f=$fopen("graphics.ppm","w");$fwrite(f,"P3\n640 480\n255\n");
         wait(!pixel_reset);
         // Drive coordinates on negative edges; inspect registered pixel after positive.
-        repeat(2) begin
+        repeat(3) begin
             for(integer y=0;y<525;y=y+1) begin
                 for(integer x=0;x<800;x=x+1) begin
                     @(negedge pixel_clk);scanX=x;scanY=y;
@@ -73,20 +73,37 @@ module tb_graphics;
                             $fatal(1,"R record legend glyph missing");
                         if(x==144 && y==432 && dut.ui.character!==7'd80)
                             $fatal(1,"P playback legend glyph missing");
-                        if(x==328 && y==432 && dut.ui.character!==7'd88)
+                        if(x==200 && y==432 && dut.ui.character!==7'd83)
+                            $fatal(1,"P stop legend glyph missing");
+                        if(x==328 && y==432 && dut.ui.character!==7'd86)
+                            $fatal(1,"V compressor legend glyph missing");
+                        if(x==392 && y==432 && dut.ui.character!==7'd88)
                             $fatal(1,"X delete legend glyph missing");
-                        if(x==424 && y==400 && dut.ui.character!==7'd67)
+                        if(x==416 && y==400 && dut.ui.character!==7'd67)
                             $fatal(1,"Clean state is missing from the independent HDMI status row");
-                        if(x==496 && y==400 && dut.ui.character!==7'd78)
+                        if(x==440 && y==400 && dut.ui.character!==7'd78)
                             $fatal(1,"Clean ON state did not cross into the HDMI frame snapshot");
+                        if(frame_number==1 && x==368 && y==400 &&
+                           (dut.frame_metadata[91] !== 1'b1 || dut.ui.character !== 7'd78))
+                            $fatal(1,"Compressor ON state is missing from the coherent HDMI snapshot");
+                        if(frame_number==1 && x==456 && y==400 &&
+                           (dut.frame_metadata[92] !== 1'b1 || dut.ui.character !== 7'd84))
+                            $fatal(1,"Reverb ON state is missing from the coherent HDMI snapshot");
+                        if(frame_number==2 && x==368 && y==400 &&
+                           (dut.frame_metadata[91] !== 1'b0 || dut.ui.character !== 7'd70))
+                            $fatal(1,"Compressor OFF state is missing from the coherent HDMI snapshot");
                     end
+                    if(frame_number==2 && x==480 && y==400 &&
+                       (dut.frame_metadata[92] !== 1'b0 || dut.ui.character !== 7'd70))
+                        $fatal(1,"Reverb OFF state is missing from the coherent HDMI snapshot");
                 end
             end
             frame_number=frame_number+1;
+            if(frame_number==1) begin compress_enable=0; reverb_enable=0; end
         end
         $fclose(f);
         if(captured!=307200) $fatal(1,"Wrong frame size");
         $display("PASS tb_graphics");$finish;
     end
-    initial begin #40000000;$fatal(1,"graphics watchdog");end
+    initial begin #60000000;$fatal(1,"graphics watchdog");end
 endmodule

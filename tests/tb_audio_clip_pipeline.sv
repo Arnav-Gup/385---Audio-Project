@@ -25,7 +25,7 @@ module tb_audio_clip_pipeline;
         .MIC_HALF_CYCLES(2), .MIC_STARTUP_BITS(0), .BITS_PER_SAMPLE(125),
         .FIR_TAPS(1), .FIR_PES(1), .USE_URBANA_CIC(0), .ENABLE_CLIP_LIBRARY(1),
         .ENABLE_SPEECH_CLEANUP(1), .PWM_W(4)
-    ) dut (.compress_enable(1'b0), .memory_ready(1'b0), .request_valid(), .request_write(),
+    ) dut (.compress_enable(1'b0), .reverb_enable(1'b0), .memory_ready(1'b0), .request_valid(), .request_write(),
         .request_address(), .request_data(), .request_ready(1'b0), .response_valid(1'b0),
         .response_error(1'b0), .response_data(64'd0), .*);
 

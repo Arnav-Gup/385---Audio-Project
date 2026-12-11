@@ -28,9 +28,10 @@ Directions below are relative to the new BD, so PCM is an input to Arnav's logic
 | pcm_out_valid | in | 1 | Independent processed-sample pulse |
 | clean_enable | out | 1 | CONTROL bit 2; optional cleanup selected per raw sample, reset off |
 | compress_enable | out | 1 | CONTROL bit 5; peak-envelope dynamic range compression, reset off |
+| reverb_enable | out | 1 | CONTROL bit 6; optional Schroeder reverb; UART T / USB HID usage `0x17` |
 | noise_inject_enable | out | 1 | DDR CONTROL bit 3; deterministic demo noise, reset off |
 | lms_cancel_enable | out | 1 | DDR CONTROL bit 4; request LMS cancellation, reset off |
-| busy | in | 1 | High until all in-flight FIR work drains |
+| busy | in | 1 | High until accepted FIR/effect/output processing drains |
 | deadline_misses | in | 32 | Saturating count of enabled samples missed while busy, clears on reset |
 | enable | out | 1 | Stop starting new FIR work when 0; drain old work |
 | mute | out | 1 | Silence output without stopping microphone acquisition |
@@ -48,7 +49,7 @@ The new BD reuses the vacated Lab 7 HDMI address **0x44A00000**, with a **4 KiB*
 
 | Offset | Name | Access | Implemented behavior |
 |---|---|---|---|
-| 0x00 | CONTROL | RW | bit0 enable, bit1 mute, bit2 Clean, bit3 demo noise, bit4 LMS, bit5 compression; all reset 0 |
+| 0x00 | CONTROL | RW | bit0 enable, bit1 mute, bit2 Clean, bit3 demo noise, bit4 LMS, bit5 compression, bit6 reverb; all reset 0 |
 | 0x04 | MODE | RW | Bits [2:0] independently enable FIR / Robot / Echo; combinations 0..7, reset 0 |
 | 0x08 | VOLUME | RW | low 8 bits, reset 64 |
 | 0x14 | PLAYBACK_SPEED | RW | 0..6 map to 0.50x..2.00x in 0.25x steps; reset 2 (1.00x); affects saved clips only |
@@ -90,7 +91,7 @@ existing coherent snapshot handoffs to HDMI.
 
 ### Coefficient loading policy (must match Krishna)
 
-1. Save CONTROL. Temporarily write it with enable cleared and mute set; preserve bits 2–5 (Clean, DDR demo noise, LMS request, and compression). Microphone/raw samples can continue.
+1. Save CONTROL. Temporarily write it with enable cleared and mute set; preserve bits 2–6 (Clean, DDR demo noise, LMS request, compression, and reverb). Microphone/raw samples can continue.
 2. Poll busy until 0 with a bounded timeout. `busy` must include any pending pipeline work.
 3. Write 16 low-halfword coefficient values. Each accepted write emits coeff_we once; the FIR must accept every pulse while disabled/idle. Hardware rejects writes if enable=1 or busy=1; there is no queue/commit.
 4. Read back the local register mirror and then restore the previous CONTROL. Readback confirms Arnav's register write, not independent verification of Krishna's internal storage.
@@ -145,8 +146,8 @@ fixed-point format, and verification.
   `A NO REF`.
 - Mode is an independent bitmask: bit 0 FIR, bit 1 Robot, bit 2 Echo. UART
   and USB HID keys 2/6/7 toggle those effects independently; key 1 clears them
-  and clears Clean/LMS/compression while preserving enable, mute, volume, playback speed,
-  and demo-noise state. The effect order is FIR, Robot, Echo, then compression and volume/mute;
+  and clears Clean/LMS/compression/reverb while preserving enable, mute, volume, playback speed,
+  and demo-noise state. The effect order is FIR, Robot, Echo, reverb, compression, then volume/mute;
   FIR history continues updating when FIR is bypassed. Clean/LMS remain
   independent front-end controls. Robot flips polarity every 80 accepted
   samples (100 Hz at 16 kHz); Echo adds a half-level sample from 4,000 samples
@@ -160,10 +161,16 @@ fixed-point format, and verification.
   aligned through Clean's three-cycle sample path and the final replay sample.
   Clips return to live input after their recorded source length; record a quiet
   tail if you want the delayed repeat to be heard first.
+- CONTROL bit 6 and UART/USB key T enable Schroeder reverb. It uses the shared
+  systolic array with lane 0 scalar Q15 products, prioritized after capture,
+  FIR, LMS, and gain but ahead of spectrum. Its fixed-point delay RAM retains
+  the tail after clip playback returns to the live microphone.
 - The HDMI dashboard has four equal effect buttons, cyan input and violet
   output peak rings/labels, green output-level and blue 0–255 volume meters,
   a 3-slot clip list, side-by-side waveforms, an independent playback/audio/
   Clean status row, and record/play/delete/volume footer hints.
+  The dashboard also shows the independent T reverb state; its shared-metadata
+  bit is latched with the video frame so the label and AXI setting agree.
 - Generate the `live` target to build with `DEBUG_SYNTHETIC=0` and add the
   microphone/PWM pin constraints. The debug target keeps
   `DEBUG_SYNTHETIC=1` and never applies the audio pin constraints.

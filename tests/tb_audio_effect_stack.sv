@@ -27,7 +27,7 @@ module tb_audio_effect_stack;
         .FIR_TAPS(1), .FIR_PES(1), .RESET_COEFF(16'sd32767),
         .USE_URBANA_CIC(0), .ENABLE_SPEECH_CLEANUP(0), .PWM_W(4)
     ) dut (
-        .compress_enable(1'b0),
+        .compress_enable(1'b0), .reverb_enable(1'b0),
         .clk(clk), .rst(rst), .mic_data(mic_data), .mic_clk(mic_clk), .pwm_out(pwm_out),
         .enable(enable), .mode(mode), .volume(volume), .playback_speed(playback_speed),
         .mute(mute), .clean_enable(clean_enable), .noise_inject_enable(noise_inject_enable),

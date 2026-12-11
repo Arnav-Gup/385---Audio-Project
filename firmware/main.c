@@ -28,10 +28,10 @@ int main(void)
         return 1;
     }
     if (audio_read(&audio,AUDIO_CLIP_STATUS) & (1u << 31))
-        xil_printf("VoiceLab: E/D enable, 1 clear FX/C/A/V, 2/6/7 toggle FIR/Robot/Echo, [/] clip speed, +/- volume, M mute, C clean, V compression, N noise, A LMS\r\n");
+        xil_printf("VoiceLab: E/D enable, 1 clear FX/C/A/V/T, 2/6/7 toggle FIR/Robot/Echo, [/] clip speed, +/- volume, M mute, C clean, V compression, T reverb, N noise, A LMS\r\n");
     else
-        xil_printf("VoiceLab: E/D enable, 1 clear FX/C/V, 2/6/7 toggle FIR/Robot/Echo, [/] clip speed, +/- volume, M mute, C clean, V compression\r\n");
-    xil_printf("Effects stack independently; speed changes saved-clip playback only. R record/stop, 3-5 select, P play, X delete; S status.\r\n");
+        xil_printf("VoiceLab: E/D enable, 1 clear FX/C/V/T, 2/6/7 toggle FIR/Robot/Echo, [/] clip speed, +/- volume, M mute, C clean, V compression, T reverb\r\n");
+    xil_printf("Effects stack independently; speed changes saved-clip playback only. R record/stop, 3-5 select, P play/stop, X delete; S status.\r\n");
     usb_host_init();
     while (1) {
         if (!XUartLite_IsReceiveEmpty(UART_BASE)) {
@@ -41,11 +41,12 @@ int main(void)
                 uint32_t clips=audio_read(&audio,AUDIO_CLIP_STATUS);
                 uint32_t duration=audio_read(&audio,AUDIO_CLIP_DURATION);
                 { unsigned rate_hundredths = 50u + 25u*(audio_read(&audio,AUDIO_PLAYBACK_SPEED)&7u);
-                xil_printf("ctrl=%x fx=%d speed=%d.%02dx vol=%d clean=%d comp=%d noise=%d lms=%d in=%d out=%d missed=%d\r\n",
+                xil_printf("ctrl=%x fx=%d speed=%d.%02dx vol=%d clean=%d comp=%d reverb=%d noise=%d lms=%d in=%d out=%d missed=%d\r\n",
                     audio_read(&audio,AUDIO_CONTROL),audio_read(&audio,AUDIO_MODE),
                     rate_hundredths/100u,rate_hundredths%100u,
                     audio_read(&audio,AUDIO_VOLUME),!!(audio_read(&audio,AUDIO_CONTROL)&AUDIO_CLEAN),
                     !!(audio_read(&audio,AUDIO_CONTROL)&AUDIO_COMPRESS),
+                    !!(audio_read(&audio,AUDIO_CONTROL)&AUDIO_REVERB),
                     !!(audio_read(&audio,AUDIO_CONTROL)&AUDIO_NOISE),
                     !!(audio_read(&audio,AUDIO_CONTROL)&AUDIO_LMS),
                     audio_read(&audio,AUDIO_INPUT_LEVEL),

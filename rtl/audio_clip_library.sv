@@ -193,6 +193,23 @@ module audio_clip_library #(
                 source_valid <= 1;
                 source_is_clip <= 0;
             end
+            // The PLAY key uses the existing play command as a toggle. Flush
+            // the synchronous BRAM read/decode stages so stopped clip data can
+            // never leak into the live source stream.
+            if (play_command && playing) begin
+                playing <= 1'b0;
+                pending_valid <= 1'b0;
+                decode_valid_q <= 1'b0;
+                first_clip_pending <= 1'b0;
+                source_is_clip <= 1'b0;
+                source_clip_start <= 1'b0;
+                // Return this same-edge source tick to live audio instead of
+                // inserting a gap while the replay decoder is flushed.
+                if (live_valid) begin
+                    source_sample <= live_sample;
+                    source_valid <= 1'b1;
+                end
+            end
             if (record_toggle) begin
                 if (recording) begin
                     recording <= 0;
@@ -237,8 +254,8 @@ module audio_clip_library #(
                 lengths[selected_slot] <= 0;
                 length_hundredths[selected_slot] <= 0;
             end
-            if (play_command && selected_slot < NUM_CLIPS && occupied[selected_slot] &&
-                !recording && !playing && !encode_en_q && !wr_en_q &&
+            if (play_command && !playing && selected_slot < NUM_CLIPS && occupied[selected_slot] &&
+                !recording && !encode_en_q && !wr_en_q &&
                 !pending_valid && !decode_valid_q && !source_valid) begin
                 active_slot <= selected_slot;
                 source_index <= 0;
@@ -247,7 +264,7 @@ module audio_clip_library #(
                 playing <= 1;
                 first_clip_pending <= 1;
             end
-            if (playing && live_valid) begin
+            if (playing && live_valid && !play_command) begin
                 // The synchronous BRAM byte is available one clock after address.
                 pending_code <= memory[{active_slot, 16'(source_index)}];
                 pending_valid <= (source_index < lengths[active_slot]);
@@ -261,7 +278,7 @@ module audio_clip_library #(
                 decode_magnitude_q <= expand_mulaw_magnitude(pending_code);
                 pending_valid <= 0;
             end
-            if (decode_valid_q) begin
+            if (decode_valid_q && !(play_command && playing)) begin
                 source_sample <= decode_sign_q ? -$signed(decode_magnitude_q) : $signed(decode_magnitude_q);
                 source_valid <= 1;
                 source_is_clip <= 1;

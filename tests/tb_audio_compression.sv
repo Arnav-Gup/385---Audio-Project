@@ -15,7 +15,7 @@ module tb_audio_compression;
     wire [31:0] deadline_misses;
 
     audio_pipeline #(.MIC_STARTUP_BITS(0), .DDR_CLIPS(1), .ENABLE_SPEECH_CLEANUP(1)) dut (
-        .clk(clk), .rst(rst), .enable(enable), .compress_enable(compress_enable),
+        .clk(clk), .rst(rst), .enable(enable), .compress_enable(compress_enable), .reverb_enable(1'b0),
         .mic_clk(mic_clk), .mic_data(mic_data), .pwm_out(),
         .coeff_we(coeff_we), .coeff_addr(coeff_addr), .coeff_data(coeff_data),
         .mode(mode), .volume(volume), .playback_speed(3'd2),

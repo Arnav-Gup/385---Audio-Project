@@ -36,6 +36,7 @@ module audio_pipeline #(
     input logic [2:0] playback_speed, // 0..6 select 0.50x..2.00x clip source stepping; 2=1.00x
     input logic mute,           // Send zero PCM for a sample accepted while mute is high
     input logic compress_enable, // Optional peak-envelope compression after the selected effects.
+    input logic reverb_enable,   // Optional Schroeder tail after the selected effects.
     input logic clean_enable,   // Enable optional cleanup before Normal/FIR selection
     input logic noise_inject_enable, // Demo-only deterministic noise source, reset off
     input logic lms_cancel_enable,   // LMS cancellation request, reset off
@@ -107,6 +108,11 @@ module audio_pipeline #(
     logic signed [DATA_W-1:0] selected_sample; // Final selected echo or no-echo amplitude
     wire selected_valid;
     logic saved_compress, keep_result; // Snapshot compression and discard output after disable.
+    logic saved_reverb;
+    wire signed [DATA_W-1:0] reverb_sample, post_reverb_sample;
+    wire reverb_valid, post_reverb_valid, reverb_busy, reverb_mac_valid, reverb_mac_ready, reverb_mac_done;
+    wire signed [15:0] reverb_mac_sample;
+    wire signed [17:0] reverb_mac_coefficient;
     wire capture_request, capture_ready, capture_done;
     wire signed [15:0] capture_samples [0:FIR_PES-1];
     wire signed [17:0] capture_coeffs [0:FIR_PES-1];
@@ -115,7 +121,7 @@ module audio_pipeline #(
     wire signed [DATA_W-1:0] gain_sample, gained_pcm;
     wire signed [15:0] gain_coeff;
 
-    assign fir_busy = core_busy || transaction_pending;
+    assign fir_busy = core_busy || transaction_pending || reverb_busy;
     assign overrun = (deadline_misses != 0);
     wire accept_sample = conditioned_valid && enable && !fir_busy;
     assign fir_selected_sample = saved_mode[0] ? fir_sample : saved_sample;
@@ -125,11 +131,33 @@ module audio_pipeline #(
     assign robot_bypass_valid = fir_valid && !saved_mode[1];
     assign selected_sample = saved_mode[2] ? echo_sample : after_robot_sample;
     assign selected_valid = saved_mode[2] ? echo_valid : after_robot_valid;
+
+    // Reverb follows the selected FIR/Robot/Echo signal and precedes the
+    // compression/volume/mute stage. Its delay RAM is cleared on bypass.
+    assign post_reverb_sample = saved_reverb ? reverb_sample : selected_sample;
+    assign post_reverb_valid = saved_reverb ? reverb_valid : selected_valid;
+    if (DATA_W == 16) begin : g_reverb
+        schroeder_reverb #(.RATE_40K(DDR_CLIPS), .COEFF_W(18), .ACC_W(42)) reverb (
+            .clk(clk), .rst(rst), .clear(!enable || !saved_reverb),
+            .sample_valid(selected_valid && saved_reverb && keep_result && enable),
+            .sample_in(selected_sample), .sample_out(reverb_sample), .output_valid(reverb_valid),
+            .busy(reverb_busy), .mac_valid(reverb_mac_valid), .mac_ready(reverb_mac_ready),
+            .mac_done(reverb_mac_done), .mac_sample(reverb_mac_sample),
+            .mac_coefficient(reverb_mac_coefficient), .mac_result(io_result)
+        );
+    end else begin : g_no_reverb
+        assign reverb_sample = selected_sample;
+        assign reverb_valid = 1'b0;
+        assign reverb_busy = 1'b0;
+        assign reverb_mac_valid = 1'b0;
+        assign reverb_mac_sample = '0;
+        assign reverb_mac_coefficient = '0;
+    end
     audio_output_gain #(.DATA_W(DATA_W), .COEFF_W(16), .ACC_W(42),
                         .RELEASE_SHIFT(DDR_CLIPS ? 11 : 10)) output_gain (
-        .clk(clk), .rst(rst), .sample_valid(selected_valid && keep_result && enable),
+        .clk(clk), .rst(rst), .sample_valid(post_reverb_valid && keep_result && enable),
         .compress(saved_compress), .clear_envelope(!enable), .mute(saved_mute),
-        .sample_in(selected_sample), .volume(saved_volume), .busy(),
+        .sample_in(post_reverb_sample), .volume(saved_volume), .busy(),
         .output_valid(gain_valid), .sample_out(gained_pcm),
         .mac_valid(gain_request), .mac_ready(gain_ready), .mac_done(gain_done),
         .mac_sample(gain_sample), .mac_coefficient(gain_coeff), .mac_result(io_result)
@@ -373,7 +401,10 @@ module audio_pipeline #(
         .capture_request(capture_request), .capture_ready(capture_ready), .capture_done(capture_done),
         .capture_samples(capture_samples), .capture_coeffs(capture_coeffs), .capture_seed(capture_seed),
         .gain_request(gain_request), .gain_ready(gain_ready), .gain_done(gain_done),
-        .gain_sample(gain_sample), .gain_coeff(gain_coeff), .io_result(io_result)
+        .gain_sample(gain_sample), .gain_coeff(gain_coeff), .io_result(io_result),
+        .reverb_request(reverb_mac_valid), .reverb_reserved(reverb_busy),
+        .reverb_sample(reverb_mac_sample), .reverb_coefficient(reverb_mac_coefficient),
+        .reverb_ready(reverb_mac_ready), .reverb_done(reverb_mac_done)
     );
 
     wire signed [DATA_W-1:0] playback_sample;
@@ -405,6 +436,7 @@ module audio_pipeline #(
             saved_volume  <= '0;
             saved_mute    <= 1'b0;
             saved_compress <= 1'b0;
+            saved_reverb <= 1'b0;
             keep_result <= 1'b0;
             playback_silent <= 1'b1;
             pcm_out       <= '0;
@@ -414,7 +446,8 @@ module audio_pipeline #(
         end else begin
             was_enabled   <= enable;
             pcm_out_valid <= 1'b0;
-            if (gain_valid || (selected_valid && (!keep_result || !enable)))
+            if (gain_valid || (selected_valid && (!keep_result || !enable)) ||
+                (!enable && saved_reverb && (reverb_busy || reverb_valid)))
                 transaction_pending <= 1'b0;
 
             if (!enable) begin
@@ -434,6 +467,7 @@ module audio_pipeline #(
                     saved_volume <= volume;
                     saved_mute   <= mute;
                     saved_compress <= compress_enable;
+                    saved_reverb <= reverb_enable && (DATA_W == 16);
                     keep_result <= 1'b1;
                     saved_is_clip <= conditioned_is_clip;
                     saved_clip_start <= conditioned_clip_start;

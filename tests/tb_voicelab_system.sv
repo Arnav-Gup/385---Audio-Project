@@ -13,7 +13,7 @@ module tb_voicelab_system;
     logic [1:0] S_AXI_BRESP, S_AXI_RRESP;
     logic S_AXI_BVALID, S_AXI_BREADY = 0;
     logic S_AXI_ARVALID = 0, S_AXI_ARREADY, S_AXI_RVALID, S_AXI_RREADY = 0;
-    wire busy, enable, mute, clean_enable, compress_enable, noise_inject_enable, lms_cancel_enable, coeff_we;
+    wire busy, enable, mute, clean_enable, compress_enable, noise_inject_enable, lms_cancel_enable, reverb_enable, coeff_we;
     wire [31:0] deadline_misses;
     wire [15:0] input_level, output_level;
     wire [2:0] mode, playback_speed;
@@ -36,7 +36,7 @@ module tb_voicelab_system;
     audio_pipeline #(.MIC_STARTUP_BITS(0), .ENABLE_SPECTRUM(1)) audio (
         .clk(S_AXI_ACLK), .rst(!S_AXI_ARESETN), .mic_data(mic_data),
         .mic_clk(mic_clk), .pwm_out(pwm_out), .enable(enable), .mute(mute), .clean_enable(clean_enable), .compress_enable(compress_enable),
-        .noise_inject_enable(noise_inject_enable), .lms_cancel_enable(lms_cancel_enable),
+        .noise_inject_enable(noise_inject_enable), .lms_cancel_enable(lms_cancel_enable), .reverb_enable(reverb_enable),
         .mode(mode), .volume(volume), .playback_speed(playback_speed), .coeff_we(coeff_we),
         .coeff_addr(coeff_addr), .coeff_data(coeff_data),
         .clip_slot(clip_slot), .clip_record_toggle(1'b0), .clip_play_command(1'b0),
@@ -66,6 +66,7 @@ module tb_voicelab_system;
         .pcm_in_valid(pcm_in_valid), .pcm_out_valid(pcm_out_valid),
         .mode(mode), .volume(volume), .playback_speed(playback_speed), .enable(enable), .mute(mute), .clean_enable(clean_enable),
         .noise_inject_enable(noise_inject_enable), .lms_cancel_enable(lms_cancel_enable),
+        .compress_enable(compress_enable), .reverb_enable(reverb_enable),
         .debug_source(1'b0), .input_level(input_level), .output_level(output_level),
         .clip_slot(clip_slot), .clip_active_slot(clip_active_slot), .clip_occupied(clip_occupied),
         .clip_recording(clip_recording), .clip_playing(clip_playing),

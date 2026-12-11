@@ -198,6 +198,8 @@ int main(void)
     assert(calls == 6 && last_key == 'n');
     send_key(0x04); /* HID 0x04 maps to A LMS toggle. */
     assert(calls == 7 && last_key == 'a');
+    send_key(0x17); /* T toggles the Schroeder reverb. */
+    assert(calls == 8 && last_key == 't');
 
     set_device(0, 0);
     tick(20);
@@ -205,7 +207,9 @@ int main(void)
     tick(120);
     assert(progress == 3);
     send_key(0x1f); /* Reconnect clears held-key state. */
-    assert(calls == 8 && last_key == '2');
+    assert(calls == 9 && last_key == '2');
+    send_key(0x13); /* P now toggles saved-clip playback/stop. */
+    assert(calls == 10 && last_key == 'p');
     puts("PASS: USB SPI, full/low-speed boot enumeration, key delivery and hotplug");
     return 0;
 }

@@ -1,25 +1,27 @@
-# Shared FIR, LMS and spectrum accelerator
+# Shared FIR, LMS, reverb and spectrum accelerator
 
-The integrated audio RTL uses one systolic array for FIR, LMS and spectrum.
-The FIR computes its programmable convolution, LMS estimates and subtracts a
-reference signal, and the spectrum client measures a complex DFT bin from the
-accepted PCM. A standalone FIR build keeps the original width and timing with
-the optional clients disabled.
+The integrated audio RTL uses one systolic array for FIR, LMS, reverb and
+spectrum. The FIR computes its programmable convolution, LMS estimates and
+subtracts a reference signal, reverb performs scalar Q15 products for its
+feedback sections, and spectrum measures a complex DFT bin. A standalone FIR
+build keeps the original width and timing with optional clients disabled.
 
 ## RTL changes
 
 | File | Role |
 |---|---|
 | `rtl/fir_controller.sv` | Holds its prepared group and request in START until the scheduler accepts it. Tap order, scaling, coefficient writes, and saturation are preserved. |
-| `rtl/shared_dot_product.sv` | Owns the single systolic array. Selects operands at launch, holds the client selection through completion, and routes the completion pulse to the group owner. |
+| `rtl/shared_dot_product.sv` | Owns the single systolic array. Snapshots the selected owner, seed, and operand vectors before array start, then routes completion to the group owner. |
 | `rtl/spectrum_bin.sv` | Captures 128 samples and computes the real and imaginary terms in separate passes. Loads one lane per clock and zero-pads a partial final group. |
-| `rtl/fir_top.sv` | Connects the three clients. Uses a 39-bit accumulator for the default 16-bit operands with the shared clients enabled. |
+| `rtl/fir_top.sv` | Connects the shared FIR, LMS, reverb, capture and gain users. Uses a 42-bit shared accumulator for live IO clients. |
 | `rtl/audio_pipeline.sv` and `rtl/voicelab_live_top.sv` | Add opt-in spectrum/LMS clients for the DDR target; the normal 16 kHz live path does not instantiate the LMS demo. |
 
 `fir_pe.sv` and `systolic_array.sv` retain their existing datapath and latency.
-A group starts on a rising edge with its request and ready both high. The
-client holds the operands stable until its done pulse because later PEs sample
-them after launch. The two clients each retain their own running sums.
+A request is accepted on a rising edge when request and ready are both high.
+The scheduler snapshots its owner, seed, and operand vectors on that edge and
+starts the array on the following edge. Each client keeps its request payload
+stable through the acceptance edge; the scheduler owns the copy afterward.
+The two FIR-related clients each retain their own running sums.
 
 The scheduler reserves the array for FIR during sample acceptance and
 processing. A spectrum group already in flight can finish, after which FIR
@@ -27,12 +29,14 @@ gets the next grant. On the default four-PE design this can add at most four
 clocks to FIR completion. FIR busy reflects only FIR work, so the spectrum
 client cannot directly reject an audio sample.
 
-## LMS third client
+## LMS, reverb and spectrum clients
 
-The scheduler grants new groups in FIR, LMS, then spectrum order. It holds
+The scheduler prioritizes capture, FIR, LMS, gain, reverb, then spectrum. It holds
 the selected operands and sends completion to that owner until the group
 finishes. FIR and LMS also reserve gaps during an accepted audio sample,
-so spectrum only launches background groups between real-time work.
+so spectrum only launches background groups between real-time work. Reverb
+asserts a reservation for its whole eight-product sample operation, preventing
+spectrum from taking the array between its scalar MAC requests.
 
 The DDR target has reset-off runtime controls for its LMS demonstration:
 CONTROL bit 3 (`N`) adds a deterministic one-sample-delayed half-scale copy
@@ -44,11 +48,21 @@ off in the 16 kHz target. Source tags and valid strobes travel with the
 conditioned PCM. The bypass uses a one-cycle register; LMS results retain the
 accepted sample's source tags even if controls change while the MAC is busy.
 
+CONTROL bit 6 (`T`) enables Schroeder reverb after Echo and before compression,
+volume, and mute. It submits eight signed lane-0 Q15 operations per PCM sample
+through the same array; its delay RAM uses sample-rate-specific lengths at
+16 kHz and 40 kHz. `tb_schroeder_reverb` compares output and clearing against
+an integer reference at both rates while the PDM capture MAC competes. Measured
+input-to-output latency is 149 clocks at 16 kHz and 152 clocks at 40 kHz,
+within the corresponding PCM intervals. The scheduler snapshots scalar MAC
+requests before starting the shared array. The tail continues after replay
+returns to the live microphone.
+
 `tb_audio_lms_pipeline` verifies priority and owner retention with a directed
 three-way contention case. Its audio case drives the PDM decimator at the
 40 kHz cadence, checks a noise-only A/B interval followed by LMS cancellation,
 and compares the accumulated noise error. The verified run produced 384
-matching PCM outputs, three spectrum bins, zero deadline misses, 65 clocks
+matching PCM outputs, three spectrum bins, zero deadline misses, 94 clocks
 worst input-to-output latency, and reduced the accumulated demo-noise error
 from 262,144 to 212,564. This is a deterministic RTL demonstration, not a
 measurement of Urbana microphone noise or acoustic cancellation quality.

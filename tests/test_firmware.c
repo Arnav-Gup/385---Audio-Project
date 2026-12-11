@@ -50,10 +50,10 @@ int main(void)
     audio_set_playback_speed(&d,6); assert(regs[AUDIO_PLAYBACK_SPEED/4]==6);
     ui_key(&d,']'); assert(regs[AUDIO_PLAYBACK_SPEED/4]==6);
     audio_set_playback_speed(&d,99); assert(regs[AUDIO_PLAYBACK_SPEED/4]==6);
-    ui_key(&d,'N'); ui_key(&d,'A'); ui_key(&d,'V');
-    assert((regs[0] & AUDIO_COMPRESS) && (regs[0] & AUDIO_NOISE) && (regs[0] & AUDIO_LMS));
+    ui_key(&d,'N'); ui_key(&d,'A'); ui_key(&d,'V'); ui_key(&d,'T');
+    assert((regs[0] & AUDIO_COMPRESS) && (regs[0] & AUDIO_NOISE) && (regs[0] & AUDIO_LMS) && (regs[0] & AUDIO_REVERB));
     ui_key(&d,'V');
-    assert(regs[0]==(AUDIO_ENABLE|AUDIO_CLEAN|AUDIO_NOISE|AUDIO_LMS));
+    assert(regs[0]==(AUDIO_ENABLE|AUDIO_CLEAN|AUDIO_NOISE|AUDIO_LMS|AUDIO_REVERB));
     ui_key(&d,'1');
     assert(regs[AUDIO_MODE/4]==0 && regs[0]==(AUDIO_ENABLE|AUDIO_NOISE));
     assert(regs[AUDIO_PLAYBACK_SPEED/4]==6 && regs[AUDIO_VOLUME/4]==128);
@@ -64,6 +64,12 @@ int main(void)
     assert(regs[0] & AUDIO_COMPRESS);
     ui_key(&d,'D'); assert(regs[0] & AUDIO_COMPRESS);
     ui_key(&d,'E'); assert(regs[0] & AUDIO_COMPRESS);
+    ui_key(&d,'T'); assert(regs[0] & AUDIO_REVERB);
+    assert(audio_load_filter(&d,filter_highpass,10)==0);
+    assert(regs[0] & AUDIO_REVERB);
+    ui_key(&d,'D'); assert((regs[0] & (AUDIO_REVERB|AUDIO_MUTE)) == (AUDIO_REVERB|AUDIO_MUTE));
+    ui_key(&d,'E'); assert((regs[0] & (AUDIO_REVERB|AUDIO_ENABLE)) == (AUDIO_REVERB|AUDIO_ENABLE));
+    ui_key(&d,'T');
     ui_key(&d,'V');
     assert(regs[0]==(AUDIO_ENABLE|AUDIO_CLEAN|AUDIO_NOISE|AUDIO_LMS) && regs[31]==(uint16_t)-2048);
     ui_key(&d,'D'); assert(regs[0]==(AUDIO_MUTE|AUDIO_CLEAN|AUDIO_NOISE|AUDIO_LMS));
@@ -88,6 +94,13 @@ int main(void)
     regs[AUDIO_CONTROL/4]=AUDIO_MUTE; /* Startup state: disabled and muted. */
     assert(ui_key(&d,'P')==0 && regs[AUDIO_CONTROL/4]==(AUDIO_ENABLE|AUDIO_MUTE));
     assert(regs[AUDIO_CLIP_COMMAND/4]==2); /* Play auto-enables and preserves mute. */
+      regs[AUDIO_CLIP_STATUS/4]=1u|AUDIO_CLIP_PLAYING;
+      regs[AUDIO_CLIP_COMMAND/4]=0;
+      assert(ui_key(&d,'P')==0 && regs[AUDIO_CLIP_COMMAND/4]==2);
+      assert(regs[AUDIO_CONTROL/4]==(AUDIO_ENABLE|AUDIO_MUTE)); /* P while playing stops; it preserves mute. */
+      regs[AUDIO_CLIP_STATUS/4]=1u|AUDIO_CLIP_RECORDING;
+      assert(ui_key(&d,'P')==-1); /* P cannot interrupt an active recording. */
+      regs[AUDIO_CLIP_STATUS/4]=1u;
     ui_key(&d,'X'); assert(regs[AUDIO_CLIP_COMMAND/4]==4);
     regs[AUDIO_CLIP_STATUS/4]=7u|AUDIO_CLIP_FULL;
     assert(ui_key(&d,'R')==-1); /* Full library never overwrites an existing clip. */

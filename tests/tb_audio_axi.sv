@@ -23,7 +23,7 @@ logic S_AXI_RREADY;
 logic busy;
 logic [31:0] deadline_misses;
 logic [15:0] input_level, output_level;
-logic enable, mute, clean_enable, compress_enable, noise_inject_enable, lms_cancel_enable;
+logic enable, mute, clean_enable, compress_enable, noise_inject_enable, lms_cancel_enable, reverb_enable;
 logic [2:0] mode;
 logic [2:0] playback_speed;
 logic [7:0] volume;
@@ -39,7 +39,7 @@ logic [16:0] clip_sample_count=0;
 logic [9:0] clip_duration_hundredths=0;
 logic [29:0] clip_durations=0;
 wire [31:0] non_ddr_control_read;
-wire non_ddr_enable, non_ddr_mute, non_ddr_clean, non_ddr_noise, non_ddr_lms;
+wire non_ddr_enable, non_ddr_mute, non_ddr_clean, non_ddr_compress, non_ddr_noise, non_ddr_lms, non_ddr_reverb;
 wire [2:0] non_ddr_mode, non_ddr_playback_speed;
 wire [1:0] non_ddr_clip_slot;
 wire [7:0] non_ddr_volume;
@@ -53,7 +53,9 @@ wire signed [15:0] non_ddr_coeff_data;
         .wr_error(), .rd_addr(S_AXI_ARADDR), .rd_data(non_ddr_control_read),
         .busy(busy), .deadline_misses(deadline_misses), .input_level(input_level), .output_level(output_level),
         .enable(non_ddr_enable), .mute(non_ddr_mute), .clean_enable(non_ddr_clean),
+        .compress_enable(non_ddr_compress),
         .noise_inject_enable(non_ddr_noise), .lms_cancel_enable(non_ddr_lms),
+        .reverb_enable(non_ddr_reverb),
         .mode(non_ddr_mode), .volume(non_ddr_volume), .playback_speed(non_ddr_playback_speed), .coeff_we(non_ddr_coeff_we),
         .coeff_addr(non_ddr_coeff_addr), .coeff_data(non_ddr_coeff_data), .clip_slot(non_ddr_clip_slot),
         .clip_record_toggle(non_ddr_record), .clip_play_command(non_ddr_play),
@@ -124,7 +126,10 @@ wire signed [15:0] non_ddr_coeff_data;
         read_reg('h0,0); read_reg('h8,64); read_reg('h40,'h800); read_reg('h7c,'h800);
         write_reg('h0,'h18,1,0,0,0); read_reg('h0,'h18);
         if (!noise_inject_enable || !lms_cancel_enable) $fatal(1,"DDR demo control bits were not set");
-        if (non_ddr_noise || non_ddr_lms || non_ddr_control_read != 0)
+        write_reg('h0,'h40,1,0,0,0); read_reg('h0,'h40);
+        if (!reverb_enable || !non_ddr_reverb || non_ddr_control_read != 'h40)
+            $fatal(1,"Reverb CONTROL bit must be independently available in both targets");
+        if (non_ddr_noise || non_ddr_lms || non_ddr_control_read != 'h40)
             $fatal(1,"16 kHz register variant must mask the DDR-only demo bits");
         write_reg('h0,'h08,1,0,0,0); read_reg('h0,'h08);
         if (!noise_inject_enable || lms_cancel_enable) $fatal(1,"Noise toggle did not remain independent");
@@ -163,8 +168,12 @@ wire signed [15:0] non_ddr_coeff_data;
         write_reg('h0c,2,1,0,0,0);
         write_reg('h0c,4,1,0,0,0);
         if (clip_records!=1 || clip_plays!=1 || clip_deletes!=1) $fatal(1,"Clip command pulses missing");
+        clip_playing=1;
+        write_reg('h0c,2,1,0,0,0);
+        if (clip_plays!=2) $fatal(1,"AXI PLAY command did not pulse while status indicated active playback (stop)");
+        clip_playing=0;
         write_reg('h0c,3,1,0,0,2);
-        if (clip_records!=1 || clip_plays!=1 || clip_deletes!=1) $fatal(1,"Conflicting clip commands were not rejected");
+        if (clip_records!=1 || clip_plays!=2 || clip_deletes!=1) $fatal(1,"Conflicting clip commands were not rejected");
         write_reg('h108,1,15,0,0,2); read_reg('h8,200); read_reg('h108,0);
         write_reg('h9,1,15,0,0,2); read_reg('h8,200);
         write_reg('h7c,1,0,0,0,0); read_reg('h7c,'hf800);

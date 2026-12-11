@@ -28,7 +28,7 @@ module tb_audio_pipeline;
     wire pcm_in_valid, pcm_out_valid, fir_busy, overrun;
     wire [31:0] deadline_misses;
 
-    audio_pipeline #(.MIC_STARTUP_BITS(STARTUP_BITS), .URBANA_HEADPHONE_OUTPUT(1)) dut (.compress_enable(1'b0), .memory_ready(1'b0), .request_valid(), .request_write(),
+    audio_pipeline #(.MIC_STARTUP_BITS(STARTUP_BITS), .URBANA_HEADPHONE_OUTPUT(1)) dut (.compress_enable(1'b0), .reverb_enable(1'b0), .memory_ready(1'b0), .request_valid(), .request_write(),
         .request_address(), .request_data(), .request_ready(1'b0), .response_valid(1'b0),
         .response_error(1'b0), .response_data(64'd0), .*);
 

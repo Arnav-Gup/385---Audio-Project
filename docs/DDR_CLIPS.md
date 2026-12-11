@@ -47,7 +47,7 @@ source mux. Press **A** to enable the shared-array LMS canceller. With N on and
 A off, the headphones receive the noisy source; with both on, the adaptive
 filter subtracts its reference estimate. A is ignored unless N is on, and the
 HDMI status reports `A NO REF` in that case. Turning A off does not turn off
-the injected noise. CONTROL bits 3 and 4 retain these settings across E/D,
+the injected noise. CONTROL bits 3, 4, and 6 retain their settings across E/D,
 mute, Clean, playback, and coefficient-load transitions. The 16 kHz target
 does not expose the demo controls in firmware or HDMI.
 
@@ -89,6 +89,8 @@ Robot/Echo build.
    FIR/Robot/Echo and can be stacked; **1** clears effects and Clean/LMS. Test
    `[ / ]` over the 0.50x..2.00x speed range. Check the 250 ms Echo repeat,
    HDMI speed/effect indicators, DDR error status and `missed=0` over UART.
+   **T** toggles the Schroeder tail after Echo; compare T off/on and use **S**
+   to check `reverb=0/1`. The tail continues as playback returns to live audio.
 
 In the DDR variant, the clip status register (`0x28`) sets bit 31.
 Register `0x2c` reports calibrated in bit 9, a storage error in bit 8,

@@ -31,7 +31,7 @@ module voicelab_peripheral #(parameter integer DEBUG_SYNTHETIC = 0,
     input logic busy,
     input logic [31:0] deadline_misses,
 
-    output logic enable, mute, clean_enable, compress_enable, noise_inject_enable, lms_cancel_enable,
+    output logic enable, mute, clean_enable, compress_enable, noise_inject_enable, lms_cancel_enable, reverb_enable,
     output logic [2:0] mode,
     output logic [7:0] volume,
     output logic [2:0] playback_speed,
@@ -59,6 +59,8 @@ module voicelab_peripheral #(parameter integer DEBUG_SYNTHETIC = 0,
     logic [15:0] input_level, output_level;
     logic signed [15:0] raw_sample, processed_sample;
     logic raw_valid, processed_valid;
+    logic signed [15:0] input_meter_sample_q;
+    logic input_meter_valid_q;
     logic signed [15:0] debug_in, debug_out;
     logic debug_in_valid, debug_out_valid;
     logic clk_25MHz, clk_125MHz, locked, audio_reset, pixel_reset, capture_reset;
@@ -88,6 +90,7 @@ module voicelab_peripheral #(parameter integer DEBUG_SYNTHETIC = 0,
         .input_level(input_level), .output_level(output_level),
         .enable(enable), .mute(mute), .clean_enable(clean_enable), .compress_enable(compress_enable),
         .noise_inject_enable(noise_inject_enable), .lms_cancel_enable(lms_cancel_enable),
+        .reverb_enable(reverb_enable),
         .mode(mode), .volume(volume), .playback_speed(playback_speed),
         .coeff_we(coeff_we), .coeff_addr(coeff_addr), .coeff_data(coeff_data),
         .clip_slot(clip_slot), .clip_record_toggle(clip_record_toggle),
@@ -115,7 +118,18 @@ module voicelab_peripheral #(parameter integer DEBUG_SYNTHETIC = 0,
             assign processed_valid = pcm_out_valid;
         end
     endgenerate
-    audio_level input_meter (.clk(S_AXI_ACLK), .reset(capture_reset), .sample_in(raw_sample), .sample_valid(raw_valid), .level(input_level));
+    // Isolate the display-only input peak meter from control and audio source
+    // combinational paths. PCM and valid are delayed together by one AXI clock.
+    always_ff @(posedge S_AXI_ACLK) begin
+        if (capture_reset) begin
+            input_meter_sample_q <= '0;
+            input_meter_valid_q <= 1'b0;
+        end else begin
+            input_meter_sample_q <= raw_sample;
+            input_meter_valid_q <= raw_valid;
+        end
+    end
+    audio_level input_meter (.clk(S_AXI_ACLK), .reset(capture_reset), .sample_in(input_meter_sample_q), .sample_valid(input_meter_valid_q), .level(input_level));
     audio_level output_meter (.clk(S_AXI_ACLK), .reset(capture_reset), .sample_in(processed_sample), .sample_valid(processed_valid), .level(output_level));
     clk_wiz_0 clk_wiz (
         .clk_out1(clk_25MHz), .clk_out2(clk_125MHz), .reset(audio_reset), .locked(locked), .clk_in1(S_AXI_ACLK)
@@ -129,6 +143,8 @@ module voicelab_peripheral #(parameter integer DEBUG_SYNTHETIC = 0,
         .pcm_in(raw_sample), .pcm_out(processed_sample), .pcm_in_valid(raw_valid), .pcm_out_valid(processed_valid),
         .mode(mode), .volume(volume), .playback_speed(playback_speed), .enable(enable), .mute(mute), .clean_enable(clean_enable),
         .noise_inject_enable(noise_inject_enable), .lms_cancel_enable(lms_cancel_enable),
+        .compress_enable(compress_enable),
+        .reverb_enable(reverb_enable),
         .debug_source(DEBUG_SYNTHETIC != 0),
         .input_level(input_level), .output_level(output_level),
         .clip_slot(clip_slot), .clip_active_slot(clip_active_slot),
