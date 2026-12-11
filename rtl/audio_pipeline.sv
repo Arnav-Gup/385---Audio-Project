@@ -3,7 +3,7 @@
 // Connects the microphone, PCM decimator, programmable FIR and PWM output.
 // Mode 0 is passthrough and mode 1 is FIR. Both modes pass accepted samples
 // through the FIR to keep its history current. The capture filter, programmable
-// FIR, compression and volume share one systolic MAC array. Settings are
+// FIR, reverb, compression and volume share one systolic MAC array. Settings are
 // captured per sample. At 40 kHz a new PCM word arrives every 2500 clocks. An
 // unexpected arrival while enabled and busy increments the deadline counter.
 module audio_pipeline #(
@@ -33,6 +33,7 @@ module audio_pipeline #(
     input logic [1:0] mode,     // 0=passthrough, 1=FIR, other values use passthrough
     input logic [7:0] volume,   // 0=silent, 255=unity, intermediate values scale by volume/256
     input logic mute,           // Send zero PCM for a sample accepted while mute is high
+    input logic reverb_enable,
     input logic compress_enable, // Enable peak-envelope dynamic range compression
     input logic clean_enable,   // Enable optional cleanup before Normal/FIR selection
     input logic coeff_we,       // FIR write strobe, accepted only while disabled and idle
@@ -78,17 +79,20 @@ module audio_pipeline #(
     logic playback_silent;              // Mute state aligned with pcm_out_valid
     logic saved_mute;                      // Held mute for the in-flight sample
     wire signed [DATA_W-1:0] selected_sample; // Matched FIR or raw amplitude
-    logic saved_compress, keep_result;
+    logic saved_compress, saved_reverb, keep_result;
     wire gain_busy, gain_valid;
+    wire reverb_busy, reverb_valid;
+    wire signed [15:0] reverb_sample, reverb_mac_sample;
+    wire use_reverb = DATA_W == 16 && saved_reverb;
     wire signed [DATA_W-1:0] gained_sample;
 
     localparam int MAC_COEFF_W = COEFF_W > 18 ? COEFF_W : 18;
     localparam int FIR_ACC_W = DATA_W + MAC_COEFF_W + $clog2(FIR_TAPS);
     localparam int MAC_ACC_W = FIR_ACC_W > 42 ? FIR_ACC_W : 42;
-    wire [2:0] mac_valid, mac_ready, mac_done;
-    wire signed [DATA_W-1:0] mac_samples [0:2][0:FIR_PES-1];
-    wire signed [MAC_COEFF_W-1:0] mac_coefficients [0:2][0:FIR_PES-1];
-    wire signed [MAC_ACC_W-1:0] mac_initial_sum [0:2];
+    wire [3:0] mac_valid, mac_ready, mac_done;
+    wire signed [DATA_W-1:0] mac_samples [0:3][0:FIR_PES-1];
+    wire signed [MAC_COEFF_W-1:0] mac_coefficients [0:3][0:FIR_PES-1];
+    wire signed [MAC_ACC_W-1:0] mac_initial_sum [0:3];
     wire signed [MAC_ACC_W-1:0] mac_result;
 
     wire signed [15:0] capture_samples [0:FIR_PES-1];
@@ -98,12 +102,15 @@ module audio_pipeline #(
     wire signed [COEFF_W-1:0] fir_coefficients [0:FIR_PES-1];
     wire signed [MAC_COEFF_W-1:0] gain_coefficient;
 
-    assign fir_busy = core_busy || fir_valid || gain_busy || gain_valid;
+    wire signed [MAC_COEFF_W-1:0] reverb_mac_coefficient;
+
+    assign fir_busy = core_busy || fir_valid || reverb_busy || reverb_valid || gain_busy || gain_valid;
     assign overrun = (deadline_misses != 0);
 
     assign selected_sample = use_fir ? fir_sample : saved_sample;
     assign mac_initial_sum[0] = MAC_ACC_W'(capture_sum);
     assign mac_initial_sum[2] = '0;
+    assign mac_initial_sum[3] = '0;
     for (genvar lane = 0; lane < FIR_PES; lane++) begin : g_mac_lanes
         assign mac_samples[0][lane] = DATA_W'(capture_samples[lane]);
         assign mac_coefficients[0][lane] = MAC_COEFF_W'(capture_coefficients[lane]);
@@ -111,10 +118,12 @@ module audio_pipeline #(
         assign mac_coefficients[1][lane] = MAC_COEFF_W'(fir_coefficients[lane]);
         assign mac_samples[2][lane] = lane == 0 ? gain_sample : '0;
         assign mac_coefficients[2][lane] = lane == 0 ? gain_coefficient : '0;
+        assign mac_samples[3][lane] = lane == 0 ? DATA_W'(reverb_mac_sample) : '0;
+        assign mac_coefficients[3][lane] = lane == 0 ? reverb_mac_coefficient : '0;
     end
 
     audio_mac_scheduler #(
-        .NUM_PE(FIR_PES), .DATA_W(DATA_W), .COEFF_W(MAC_COEFF_W), .ACC_W(MAC_ACC_W)
+        .CLIENTS(4), .NUM_PE(FIR_PES), .DATA_W(DATA_W), .COEFF_W(MAC_COEFF_W), .ACC_W(MAC_ACC_W)
     ) shared_mac (
         .clk(clk), .rst(rst), .valid(mac_valid), .ready(mac_ready), .done(mac_done),
         .samples(mac_samples), .coefficients(mac_coefficients),
@@ -227,13 +236,31 @@ module audio_pipeline #(
         .mac_initial_sum(mac_initial_sum[1]), .mac_result(mac_result)
     );
 
+    if (DATA_W == 16) begin : g_reverb
+        schroeder_reverb #(.RATE_40K(DDR_CLIPS), .COEFF_W(MAC_COEFF_W), .ACC_W(MAC_ACC_W)) reverb (
+            .clk(clk), .rst(rst), .clear(!enable || !keep_result || !use_reverb),
+            .sample_in(selected_sample), .sample_valid(fir_valid && use_reverb),
+            .sample_out(reverb_sample), .output_valid(reverb_valid), .busy(reverb_busy),
+            .mac_valid(mac_valid[3]), .mac_ready(mac_ready[3]), .mac_done(mac_done[3]),
+            .mac_sample(reverb_mac_sample), .mac_coefficient(reverb_mac_coefficient),
+            .mac_result(mac_result)
+        );
+    end else begin : g_no_reverb
+        assign reverb_sample = '0;
+        assign reverb_valid = 1'b0;
+        assign reverb_busy = 1'b0;
+        assign mac_valid[3] = 1'b0;
+        assign reverb_mac_sample = '0;
+        assign reverb_mac_coefficient = '0;
+    end
+
     audio_output_gain #(
         .DATA_W(DATA_W), .COEFF_W(MAC_COEFF_W), .ACC_W(MAC_ACC_W),
         .RELEASE_SHIFT(DDR_CLIPS ? 11 : 10)
     ) output_gain (
-        .clk(clk), .rst(rst), .sample_valid(fir_valid && enable && keep_result),
+        .clk(clk), .rst(rst), .sample_valid((use_reverb ? reverb_valid : fir_valid) && enable && keep_result),
         .compress(saved_compress), .clear_envelope(!enable || !keep_result), .mute(saved_mute),
-        .sample_in(selected_sample), .volume(saved_volume), .busy(gain_busy),
+        .sample_in(use_reverb ? DATA_W'(reverb_sample) : selected_sample), .volume(saved_volume), .busy(gain_busy),
         .output_valid(gain_valid), .sample_out(gained_sample),
         .mac_valid(mac_valid[2]), .mac_ready(mac_ready[2]), .mac_done(mac_done[2]),
         .mac_sample(gain_sample), .mac_coefficient(gain_coefficient), .mac_result(mac_result)
@@ -264,6 +291,7 @@ module audio_pipeline #(
             saved_volume  <= '0;
             saved_mute    <= 1'b0;
             saved_compress <= 1'b0;
+            saved_reverb <= 1'b0;
             keep_result <= 1'b0;
             playback_silent <= 1'b1;
             pcm_out       <= '0;
@@ -291,6 +319,7 @@ module audio_pipeline #(
                     saved_volume <= volume;
                     saved_mute   <= mute;
                     saved_compress <= compress_enable;
+                    saved_reverb   <= reverb_enable;
                     keep_result  <= 1'b1;
                 end
 

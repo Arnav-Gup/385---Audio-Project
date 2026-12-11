@@ -14,7 +14,7 @@ module voicelab_debug_top (
         .hdmi_tx_n(hdmi_tmds_data_n), .hdmi_tx_p(hdmi_tmds_data_p),
         .pcm_in(16'd0), .pcm_out(16'd0), .pcm_in_valid(1'b0), .pcm_out_valid(1'b0),
         .busy(1'b0), .deadline_misses(32'd0),
-        .enable(), .mute(), .clean_enable(), .compress_enable(), .mode(), .volume(), .coeff_we(), .coeff_addr(), .coeff_data(),
+        .enable(), .mute(), .clean_enable(), .compress_enable(), .reverb_enable(), .mode(), .volume(), .coeff_we(), .coeff_addr(), .coeff_data(),
         .clip_slot(), .clip_record_toggle(), .clip_play_command(), .clip_delete_command(),
         .clip_occupied(3'b000), .clip_recording(1'b0), .clip_playing(1'b0),
         .clip_library_full(1'b0), .clip_active_slot(2'b00), .clip_sample_count(17'd0),

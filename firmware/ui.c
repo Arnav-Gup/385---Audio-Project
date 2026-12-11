@@ -11,10 +11,11 @@ int ui_key(audio_device *dev, char key)
     case 'm': case 'M': audio_toggle_mute(dev); break;
     case 'c': case 'C': audio_write(dev, AUDIO_CONTROL, audio_read(dev, AUDIO_CONTROL) ^ AUDIO_CLEAN); break;
     case 'v': case 'V': audio_write(dev, AUDIO_CONTROL, audio_read(dev, AUDIO_CONTROL) ^ AUDIO_COMPRESS); break;
+    case 't': case 'T': audio_write(dev, AUDIO_CONTROL, audio_read(dev, AUDIO_CONTROL) ^ AUDIO_REVERB); break;
     case 'e': case 'E': audio_write(dev, AUDIO_CONTROL,
-        (audio_read(dev, AUDIO_CONTROL) & (AUDIO_CLEAN | AUDIO_COMPRESS)) | AUDIO_ENABLE); break;
+        (audio_read(dev, AUDIO_CONTROL) & (AUDIO_CLEAN | AUDIO_COMPRESS | AUDIO_REVERB)) | AUDIO_ENABLE); break;
     case 'd': case 'D': audio_write(dev, AUDIO_CONTROL,
-        (audio_read(dev, AUDIO_CONTROL) & (AUDIO_CLEAN | AUDIO_COMPRESS)) | AUDIO_MUTE); break;
+        (audio_read(dev, AUDIO_CONTROL) & (AUDIO_CLEAN | AUDIO_COMPRESS | AUDIO_REVERB)) | AUDIO_MUTE); break;
     case '3': case '4': case '5':
         if (audio_read(dev,AUDIO_CLIP_STATUS)&(AUDIO_CLIP_RECORDING|AUDIO_CLIP_PLAYING)) return -1;
         audio_write(dev, AUDIO_CLIP_SLOT, (unsigned)(key-'3'));

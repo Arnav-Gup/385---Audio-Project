@@ -2,22 +2,24 @@
 
 // One group in flight. The captured operands stay stable through the last PE.
 module audio_mac_scheduler #(
+    parameter int CLIENTS = 3,
     parameter int NUM_PE = 4,
     parameter int DATA_W = 16,
     parameter int COEFF_W = 18,
     parameter int ACC_W = 42
 )(
     input logic clk, rst,
-    input logic [2:0] valid,
-    output logic [2:0] ready, done,
-    input logic signed [DATA_W-1:0] samples [0:2][0:NUM_PE-1],
-    input logic signed [COEFF_W-1:0] coefficients [0:2][0:NUM_PE-1],
-    input logic signed [ACC_W-1:0] initial_sum [0:2],
+    input logic [CLIENTS-1:0] valid,
+    output logic [CLIENTS-1:0] ready, done,
+    input logic signed [DATA_W-1:0] samples [0:CLIENTS-1][0:NUM_PE-1],
+    input logic signed [COEFF_W-1:0] coefficients [0:CLIENTS-1][0:NUM_PE-1],
+    input logic signed [ACC_W-1:0] initial_sum [0:CLIENTS-1],
     output wire signed [ACC_W-1:0] result
 );
     typedef enum logic [1:0] {IDLE, LAUNCH, WAIT_DONE} state_t;
     state_t state;
-    logic [1:0] selected, owner;
+    localparam int CLIENT_W = CLIENTS > 1 ? $clog2(CLIENTS) : 1;
+    logic [CLIENT_W-1:0] selected, owner;
     logic signed [DATA_W-1:0] samples_q [0:NUM_PE-1];
     logic signed [COEFF_W-1:0] coefficients_q [0:NUM_PE-1];
     logic signed [ACC_W-1:0] initial_sum_q;
@@ -25,10 +27,10 @@ module audio_mac_scheduler #(
     wire array_start = state == LAUNCH;
 
     always_comb begin
-        // Capture first, then programmable FIR, then scalar output effects.
-        if (valid[0]) selected = 0;
-        else if (valid[1]) selected = 1;
-        else selected = 2;
+        // Lower client index has higher priority.
+        selected = '0;
+        for (int i = CLIENTS-1; i >= 0; i--)
+            if (valid[i]) selected = CLIENT_W'(i);
 
         ready = '0;
         done = '0;

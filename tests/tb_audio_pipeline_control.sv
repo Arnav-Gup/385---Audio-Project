@@ -22,7 +22,7 @@ module tb_audio_pipeline_control;
     wire signed [15:0] pcm_in, pcm_out;
 
     audio_pipeline #(.MIC_STARTUP_BITS(0), .BITS_PER_SAMPLE(1), .FIR_PES(1)) dut (
-        .compress_enable(1'b0),
+        .reverb_enable(1'b0), .compress_enable(1'b0),
         .mic_data(1'b1), .memory_ready(1'b0), .request_valid(), .request_write(),
         .request_address(), .request_data(), .request_ready(1'b0), .response_valid(1'b0),
         .response_error(1'b0), .response_data(64'd0), .*

@@ -21,6 +21,7 @@ int usb_input_report(usb_keyboard_state *state, audio_device *dev, const uint8_t
         case 0x10: ascii='m'; break;
         case 0x06: ascii='c'; break;
         case 0x19: ascii='v'; break;
+        case 0x17: ascii='t'; break;
         case 0x08: ascii='e'; break;
         case 0x07: ascii='d'; break;
         case 0x0f: ascii='l'; break;
