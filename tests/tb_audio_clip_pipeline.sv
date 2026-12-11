@@ -4,7 +4,8 @@ module tb_audio_clip_pipeline;
     logic clk=0, rst=1;
     always #5 clk=~clk;
     logic enable=0, mute=0, clean_enable=0, noise_inject_enable=0, lms_cancel_enable=0, coeff_we=0;
-    logic [1:0] mode=1;
+    logic [2:0] mode=1;
+    logic [2:0] playback_speed=2;
     logic [7:0] volume=255;
     logic coeff_addr=0;
     logic signed [15:0] coeff_data=16'sh7fff;
@@ -87,21 +88,19 @@ module tb_audio_clip_pipeline;
                 if (dut.source_is_clip !== 1'b1 || dut.source_clip_start !== (in_count == 0))
                     $fatal(1,"clip source marker misaligned on replay sample %0d",in_count);
                 replay_tags++;
-                selected=clean_enable ? conditioned : raw_value;
-                if (mode==1) begin
-                    product=selected * 32767;
-                    selected=product >>> 15;
-                end
-                if (mode != 2) expected_output[in_count]=16'(selected);
                 in_count=in_count+1;
             end
         end
         if (check_playback && dut.conditioned_valid) begin
             if (dut.conditioned_is_clip !== 1'b1 || dut.conditioned_clip_start !== (clean_tags == 0))
                 $fatal(1,"clip source marker did not align with Clean output at sample %0d",clean_tags);
-            if (mode == 2) begin
-                if (conditioned_count >= 4) $fatal(1,"too many conditioned Robot samples");
-                robot_input_q=$signed(dut.conditioned_pcm) <<< 8;
+            selected=$signed(dut.conditioned_pcm);
+            if (mode[0]) begin
+                product=selected * 32767;
+                selected=product >>> 15;
+            end
+            if (mode[1]) begin
+                robot_input_q=selected <<< 8;
                 robot_error_q=robot_input_q-robot_dc_q;
                 robot_centered=robot_error_q >>> 8;
                 robot_value=(robot_phase >= 80) ? -robot_centered : robot_centered;
@@ -110,8 +109,11 @@ module tb_audio_clip_pipeline;
                 expected_output[conditioned_count]=16'(robot_value);
                 robot_dc_q=robot_dc_q+(robot_error_q >>> 6);
                 robot_phase=(robot_phase == 79) ? 0 : robot_phase+1;
-                conditioned_count++;
+            end else begin
+                expected_output[conditioned_count]=16'(selected);
             end
+            if (conditioned_count >= 4) $fatal(1,"too many conditioned samples");
+            conditioned_count++;
             clean_tags++;
         end
         if (check_playback && pcm_out_valid) begin
@@ -133,7 +135,7 @@ module tb_audio_clip_pipeline;
         @(negedge clk); clip_record_toggle=1;
         @(negedge clk); clip_record_toggle=0;
     endtask
-    task automatic play_and_check(input logic [1:0] selected_mode, input logic cleanup_mode);
+    task automatic play_and_check(input logic [2:0] selected_mode, input logic cleanup_mode);
         @(negedge clk);
         mode=selected_mode;
         clean_enable=cleanup_mode;
@@ -172,11 +174,13 @@ module tb_audio_clip_pipeline;
         play_and_check(0,1); // Normal, Clean on: reference-checked cleanup.
         play_and_check(1,1); // FIR, Clean on: same cleanup feeds the FIR.
         play_and_check(2,0); // Robot selection uses the captured sample and independent output valid.
-        play_and_check(3,0); // Echo starts dry until its delayed history becomes valid.
-        play_and_check(3,0); // Back-to-back replay restarts with a fresh history marker.
-        play_and_check(3,1); // Clean's delayed source marker still clears the first Echo sample.
+        play_and_check(4,0); // Echo starts dry until its delayed history becomes valid.
+        play_and_check(4,0); // Back-to-back replay restarts with a fresh history marker.
+        play_and_check(4,1); // Clean's delayed source marker still clears the first Echo sample.
+        play_and_check(3,0); // FIR then Robot, checked against an ordered arithmetic model.
+        play_and_check(7,0); // FIR→Robot→Echo; first four samples have no delayed contribution.
 
-        $display("PASS tb_audio_clip_pipeline (all four effects, Clean, clip tags, repeated Echo restart)");
+        $display("PASS tb_audio_clip_pipeline (stacked FIR/Robot/Echo, Clean, clip tags and replay restart)");
         $finish;
     end
     initial begin #1000000; $fatal(1,"clip pipeline watchdog"); end

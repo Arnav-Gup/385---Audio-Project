@@ -10,7 +10,7 @@ module tb_graphics;
     logic [3:0] red,green,blue;
     logic hsync,vsync,vde;
     logic [15:0] input_level=32768,output_level=16384;
-    logic [1:0] mode=3;
+    logic [2:0] mode=5, playback_speed=5;
     logic [7:0] volume=128;
     logic enable=1,mute=0,clean_enable=1,noise_inject_enable=0,lms_cancel_enable=0,debug_source=0;
     logic [1:0] clip_slot=0;
@@ -55,8 +55,14 @@ module tb_graphics;
                             $fatal(1,"Raw signed mapping/BRAM latency wrong");
                         if(x==464 && y==288 && {red,green,blue}!==12'h3da)
                             $fatal(1,"Output signed mapping/independent valid wrong");
+                        if(x==200 && y==380 && {red,green,blue}!==12'h35c)
+                            $fatal(1,"FIR highlight missing in stacked frame");
                         if(x==500 && y==380 && {red,green,blue}!==12'h35c)
                             $fatal(1,"Echo mode highlight missing");
+                        if(x==232 && y==176 && dut.ui.character!==7'd49)
+                            $fatal(1,"Stacked HDMI frame should show 1.75x clip speed");
+                        if(x==198 && y==184 && {red,green,blue}!==12'h39e)
+                            $fatal(1,"1.75x speed bar should show six active segments");
                         if(x==352 && y==80 && dut.ui.character!==7'd51)
                             $fatal(1,"Clip 01 row/highlight missing");
                         if(x==352 && y==80 && {red,green,blue}!==12'h35c)

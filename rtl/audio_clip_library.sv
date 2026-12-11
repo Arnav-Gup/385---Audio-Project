@@ -9,6 +9,7 @@ module audio_clip_library #(
 ) (
     input logic clk, reset,
     input logic [1:0] selected_slot,
+    input logic [2:0] playback_speed,
     input logic record_toggle, play_command, delete_command,
     input logic signed [15:0] live_sample,
     input logic live_valid,
@@ -27,14 +28,16 @@ module audio_clip_library #(
     localparam integer SLOT_STRIDE = 65536;
     (* ram_style = "block" *) logic [7:0] memory [0:NUM_CLIPS*SLOT_STRIDE-1];
     logic [16:0] lengths [0:NUM_CLIPS-1];
-    logic [16:0] write_count, read_count;
+    logic [16:0] write_count, source_index;
+    logic [1:0] source_phase;
+    wire [3:0] source_step_quarters;
+    wire [18:0] source_position_next = {source_index, source_phase} + {15'd0, source_step_quarters};
     logic encode_en_q, wr_en_q;
     logic [17:0] encode_addr_q;
     logic encode_sign_q;
     logic [15:0] encode_magnitude_q;
     logic [17:0] wr_addr_q;
     logic [7:0] wr_data_q;
-    logic [17:0] pending_address;
     logic [7:0] pending_code;
     logic pending_valid;
     logic decode_valid_q, decode_sign_q;
@@ -45,6 +48,8 @@ module audio_clip_library #(
     logic [7:0] samples_in_hundredth;
     logic [9:0] recording_hundredths;
     logic [9:0] length_hundredths [0:NUM_CLIPS-1];
+
+    playback_rate_step rate_step (.speed_code(playback_speed), .step_quarters(source_step_quarters));
 
     // Stage one of the encoder does only sign/magnitude, clipping and bias.
     // Keeping the magnitude at 16 bits avoids the long 32-bit integer path.
@@ -161,7 +166,8 @@ module audio_clip_library #(
             playing <= 1'b0;
             active_slot <= 0;
             write_count <= 0;
-            read_count <= 0;
+            source_index <= 0;
+            source_phase <= 0;
             sample_count <= 0;
             source_sample <= 0;
             source_valid <= 0;
@@ -235,22 +241,20 @@ module audio_clip_library #(
                 !recording && !playing && !encode_en_q && !wr_en_q &&
                 !pending_valid && !decode_valid_q && !source_valid) begin
                 active_slot <= selected_slot;
-                read_count <= 0;
+                source_index <= 0;
+                source_phase <= 0;
                 sample_count <= lengths[selected_slot];
                 playing <= 1;
                 first_clip_pending <= 1;
-                pending_address <= {selected_slot, 16'd0};
             end
             if (playing && live_valid) begin
                 // The synchronous BRAM byte is available one clock after address.
-                pending_code <= memory[pending_address];
-                pending_valid <= 1;
-                read_count <= read_count + 1'b1;
-                if (read_count + 1 >= lengths[active_slot]) begin
+                pending_code <= memory[{active_slot, 16'(source_index)}];
+                pending_valid <= (source_index < lengths[active_slot]);
+                source_index <= source_position_next[18:2];
+                source_phase <= source_position_next[1:0];
+                if (source_position_next[18:2] >= lengths[active_slot])
                     playing <= 0;
-                end else begin
-                    pending_address <= {active_slot, 16'(read_count + 1'b1)};
-                end
             end
             if (pending_valid) begin
                 decode_sign_q <= ~pending_code[7];

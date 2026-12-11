@@ -3,8 +3,9 @@ module graphics_top #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
     input logic audio_clk, audio_reset,
     input logic signed [15:0] pcm_in, pcm_out,
     input logic pcm_in_valid, pcm_out_valid,
-    input logic [1:0] mode,
+    input logic [2:0] mode,
     input logic [7:0] volume,
+    input logic [2:0] playback_speed,
     input logic enable, mute, clean_enable, noise_inject_enable, lms_cancel_enable, debug_source,
     input logic [15:0] input_level, output_level,
     input logic [1:0] clip_slot,
@@ -23,7 +24,7 @@ module graphics_top #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
     logic signed [15:0] previous_input, previous_output;
     logic input_valid, output_valid, frame_start;
     logic [9:0] drawX, drawY;
-    logic [86:0] latest_metadata, frame_metadata;
+    logic [90:0] latest_metadata, frame_metadata;
     logic wave_on, text_on;
     logic [11:0] wave_color, background, pixel_color;
     // Switch during vertical blank; subsequent visible pixels use the new bank.
@@ -39,9 +40,9 @@ module graphics_top #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
         .pixel_clk(pixel_clk), .pixel_reset(pixel_reset), .frame_start(frame_start),
         .rd_addr(rd_addr), .rd_data(output_sample), .snapshot_valid(output_valid)
     );
-    cdc_snapshot #(.WIDTH(87)) metadata (
+    cdc_snapshot #(.WIDTH(91)) metadata (
         .src_clk(audio_clk), .src_reset(audio_reset),
-        .src_data({lms_cancel_enable, noise_inject_enable, clean_enable, mode, volume, enable, mute, input_level, output_level,
+        .src_data({lms_cancel_enable, noise_inject_enable, clean_enable, playback_speed, mode, volume, enable, mute, input_level, output_level,
                    clip_slot, clip_occupied, clip_recording, clip_playing, clip_library_full,
                    clip_active_slot, clip_durations}),
         .dst_clk(pixel_clk), .dst_reset(pixel_reset), .dst_data(latest_metadata)
@@ -68,10 +69,10 @@ module graphics_top #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
         .input_valid(input_valid), .output_valid(output_valid), .wave_on(wave_on), .wave_color(wave_color)
     );
     ui_renderer #(.CLIP_SECONDS_DISPLAY(CLIP_SECONDS_DISPLAY)) ui (
-        .drawX(drawX), .drawY(drawY), .mode(frame_metadata[83:82]),
+        .drawX(drawX), .drawY(drawY), .mode(frame_metadata[84:82]), .playback_speed(frame_metadata[87:85]),
         .enable(frame_metadata[73]), .mute(frame_metadata[72]), .volume(frame_metadata[81:74]),
-        .clean_enable(frame_metadata[84]), .noise_inject_enable(frame_metadata[85]),
-        .lms_cancel_enable(frame_metadata[86]),
+        .clean_enable(frame_metadata[88]), .noise_inject_enable(frame_metadata[89]),
+        .lms_cancel_enable(frame_metadata[90]),
         .input_level(frame_metadata[71:56]), .output_level(frame_metadata[55:40]),
         .clip_slot(frame_metadata[39:38]), .clip_occupied(frame_metadata[37:35]),
         .clip_recording(frame_metadata[34]), .clip_playing(frame_metadata[33]),

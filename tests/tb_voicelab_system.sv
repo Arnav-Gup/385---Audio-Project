@@ -16,7 +16,7 @@ module tb_voicelab_system;
     wire busy, enable, mute, clean_enable, noise_inject_enable, lms_cancel_enable, coeff_we;
     wire [31:0] deadline_misses;
     wire [15:0] input_level, output_level;
-    wire [1:0] mode;
+    wire [2:0] mode, playback_speed;
     wire [7:0] volume;
     wire [3:0] coeff_addr;
     wire signed [15:0] coeff_data;
@@ -37,7 +37,7 @@ module tb_voicelab_system;
         .clk(S_AXI_ACLK), .rst(!S_AXI_ARESETN), .mic_data(mic_data),
         .mic_clk(mic_clk), .pwm_out(pwm_out), .enable(enable), .mute(mute), .clean_enable(clean_enable),
         .noise_inject_enable(noise_inject_enable), .lms_cancel_enable(lms_cancel_enable),
-        .mode(mode), .volume(volume), .coeff_we(coeff_we),
+        .mode(mode), .volume(volume), .playback_speed(playback_speed), .coeff_we(coeff_we),
         .coeff_addr(coeff_addr), .coeff_data(coeff_data),
         .clip_slot(clip_slot), .clip_record_toggle(1'b0), .clip_play_command(1'b0),
         .clip_delete_command(1'b0), .clip_occupied(), .clip_recording(),
@@ -64,7 +64,7 @@ module tb_voicelab_system;
         .audio_clk(S_AXI_ACLK), .audio_reset(!S_AXI_ARESETN),
         .pcm_in(pcm_in), .pcm_out(pcm_out),
         .pcm_in_valid(pcm_in_valid), .pcm_out_valid(pcm_out_valid),
-        .mode(mode), .volume(volume), .enable(enable), .mute(mute), .clean_enable(clean_enable),
+        .mode(mode), .volume(volume), .playback_speed(playback_speed), .enable(enable), .mute(mute), .clean_enable(clean_enable),
         .noise_inject_enable(noise_inject_enable), .lms_cancel_enable(lms_cancel_enable),
         .debug_source(1'b0), .input_level(input_level), .output_level(output_level),
         .clip_slot(clip_slot), .clip_active_slot(clip_active_slot), .clip_occupied(clip_occupied),
@@ -165,7 +165,7 @@ module tb_voicelab_system;
         repeat (4) @(negedge pixel_clk);
         if (!graphics.input_valid || !graphics.output_valid)
             $fatal(1, "Real PCM taps did not publish both waveform snapshots");
-        if (graphics.frame_metadata[84] !== 1'b1)
+        if (graphics.frame_metadata[88] !== 1'b1)
             $fatal(1, "AXI Clean control did not reach the coherent HDMI snapshot");
         if (spectrum_windows < 2)
             $fatal(1, "Spectrum did not produce two windows at the board PCM cadence");

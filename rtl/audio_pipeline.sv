@@ -1,9 +1,8 @@
 `timescale 1ns / 1ps
 
 // Connects the microphone, PCM decimator, programmable FIR and PWM output.
-// Modes 0/1 are passthrough/FIR, mode 2 is robot, and mode 3 is echo. All modes pass accepted samples
-// through the FIR to keep its history current. Each mode publishes on its own
-// aligned valid pulse. Mode, gain and mute are captured per sample.
+// MODE is a stackable mask: bit 0 FIR, bit 1 Robot, bit 2 Echo. The clean/LMS
+// controls are separate. Every accepted sample still advances FIR history.
 // PCM arrives every 6,250 clocks at 16 kHz or every 2,500 clocks at 40 kHz. An
 // unexpected arrival while enabled and busy increments the deadline counter.
 module audio_pipeline #(
@@ -32,8 +31,9 @@ module audio_pipeline #(
     output wire pwm_out,   // Mono PWM for either or both audio channels
 
     input logic enable,         // Starts new FIR jobs when high; low drains and silences playback.
-    input logic [1:0] mode,     // 0=passthrough, 1=FIR, other values use passthrough
+    input logic [2:0] mode,     // Stack mask: bit 0=FIR, bit 1=Robot, bit 2=Echo
     input logic [7:0] volume,   // 0=silent, 255=unity, intermediate values scale by volume/256
+    input logic [2:0] playback_speed, // 0..6 select 0.50x..2.00x clip source stepping; 2=1.00x
     input logic mute,           // Send zero PCM for a sample accepted while mute is high
     input logic clean_enable,   // Enable optional cleanup before Normal/FIR selection
     input logic noise_inject_enable, // Demo-only deterministic noise source, reset off
@@ -86,31 +86,38 @@ module audio_pipeline #(
     wire signed [DATA_W-1:0] robot_sample, echo_sample;
     wire robot_valid, echo_valid;
 
-    logic signed [DATA_W-1:0] saved_sample; // Original PCM for the passthrough result
-    logic [1:0] saved_mode;                // Mode captured with the in-flight PCM sample
+    logic signed [DATA_W-1:0] saved_sample; // Clean/LMS-conditioned dry PCM for this transaction
+    logic [2:0] saved_mode;                // Stack mask captured with the in-flight PCM sample
+    logic saved_is_clip, saved_clip_start; // Source metadata captured with that exact PCM word
+    logic saved_echo_restart, echo_restart_pending, echo_selection_q;
+    wire echo_selection_now = enable && mode[2];
+    wire echo_selection_changed = echo_selection_now != echo_selection_q;
+    logic transaction_pending;             // Owns one sample until its last selected effect finishes
     logic previous_echo_mode, previous_echo_source_clip;
     logic [7:0] saved_volume;              // Held gain for the in-flight sample
     logic was_enabled;                    // Detect a disable edge even between PCM samples.
     logic playback_silent;              // Mute state aligned with pcm_out_valid
     logic saved_mute;                      // Held mute for the in-flight sample
-    logic signed [DATA_W-1:0] selected_sample; // Matched bypass/FIR/robot/echo amplitude
+    logic signed [DATA_W-1:0] fir_selected_sample;
+    wire signed [DATA_W-1:0] robot_bypass_sample;
+    wire robot_bypass_valid;
+    wire signed [DATA_W-1:0] after_robot_sample;
+    wire after_robot_valid;
+    logic signed [DATA_W-1:0] selected_sample; // Final selected echo or no-echo amplitude
     wire selected_valid;
     wire signed [DATA_W+8:0] volume_product;  // Wide signed product including gain bits
     wire signed [DATA_W+8:0] volume_scaled;   // Product after removing the 8 gain bits
 
-    assign fir_busy = core_busy || fir_valid;
+    assign fir_busy = core_busy || transaction_pending;
     assign overrun = (deadline_misses != 0);
-
-    always_comb begin
-        case (saved_mode)
-            2'd0: selected_sample = saved_sample;
-            2'd1: selected_sample = fir_sample;
-            2'd2: selected_sample = robot_sample;
-            default: selected_sample = echo_sample;
-        endcase
-    end
-    assign selected_valid = (saved_mode == 2'd2) ? robot_valid :
-                            (saved_mode == 2'd3) ? echo_valid : fir_valid;
+    wire accept_sample = conditioned_valid && enable && !fir_busy;
+    assign fir_selected_sample = saved_mode[0] ? fir_sample : saved_sample;
+    assign after_robot_sample = robot_valid ? robot_sample : robot_bypass_sample;
+    assign after_robot_valid = robot_valid || robot_bypass_valid;
+    assign robot_bypass_sample = fir_selected_sample;
+    assign robot_bypass_valid = fir_valid && !saved_mode[1];
+    assign selected_sample = saved_mode[2] ? echo_sample : after_robot_sample;
+    assign selected_valid = saved_mode[2] ? echo_valid : after_robot_valid;
     assign volume_product  = selected_sample * $signed({1'b0, saved_volume});
     assign volume_scaled   = volume_product >>> 8;
 
@@ -138,6 +145,7 @@ module audio_pipeline #(
         wire storage_error;
         ddr_clip_library clips (
             .clk(clk), .reset(rst), .memory_ready(memory_ready), .selected_slot(clip_slot),
+            .playback_speed(playback_speed),
             .record_toggle(clip_record_toggle), .play_command(clip_play_command),
             .delete_command(clip_delete_command), .live_sample(live_pcm),
             .live_valid(live_pcm_valid), .source_sample(source_pcm),
@@ -157,6 +165,7 @@ module audio_pipeline #(
     end else if (ENABLE_CLIP_LIBRARY && DATA_W == 16 && BITS_PER_SAMPLE == 125) begin : g_clip_library
         audio_clip_library clips (
             .clk(clk), .reset(rst), .selected_slot(clip_slot),
+            .playback_speed(playback_speed),
             .record_toggle(clip_record_toggle), .play_command(clip_play_command),
             .delete_command(clip_delete_command), .live_sample(live_pcm),
             .live_valid(live_pcm_valid), .source_sample(source_pcm),
@@ -285,34 +294,43 @@ module audio_pipeline #(
     robot_effect #(.DATA_W(DATA_W),
                    .HALF_PERIOD_SAMPLES(DDR_CLIPS ? 200 : 80),
                    .DC_SHIFT(DDR_CLIPS ? 7 : 6)) robot (
-        .clk(clk), .rst(rst), .sample_in(conditioned_pcm),
-        .sample_valid(conditioned_valid && enable && !fir_busy && mode == 2'd2),
+        .clk(clk), .rst(rst), .sample_in(fir_selected_sample),
+        .sample_valid(fir_valid && saved_mode[1]),
         .sample_out(robot_sample), .output_valid(robot_valid)
     );
 
     // Echo state is retained only across consecutive Echo samples from one
     // source. Re-entry, live/replay changes, and each replay start clear its
     // validity bookkeeping; the RAM itself is not reset.
-    wire echo_sample_valid = conditioned_valid && enable && !fir_busy && mode == 2'd3;
+    wire echo_sample_valid = after_robot_valid && saved_mode[2];
     wire echo_clear = echo_sample_valid &&
-        (!previous_echo_mode || (conditioned_is_clip != previous_echo_source_clip) || conditioned_clip_start);
+        (!previous_echo_mode || saved_echo_restart ||
+         (saved_is_clip != previous_echo_source_clip) || saved_clip_start);
     always_ff @(posedge clk) begin
         if (rst) begin
             previous_echo_mode <= 1'b0;
             previous_echo_source_clip <= 1'b0;
-        end else if (!enable) begin
-            previous_echo_mode <= 1'b0;
-        end else if (conditioned_valid) begin
-            previous_echo_mode <= enable && (mode == 2'd3);
-            if (mode == 2'd3)
-                previous_echo_source_clip <= conditioned_is_clip;
+            echo_restart_pending <= 1'b0;
+            echo_selection_q <= 1'b0;
+        end else begin
+            // Keep a restart request until the next accepted Echo sample. An
+            // already-accepted transaction keeps the settings/tags it captured.
+            echo_selection_q <= echo_selection_now;
+            if (echo_selection_changed) echo_restart_pending <= 1'b1;
+            if (accept_sample && mode[2]) echo_restart_pending <= 1'b0;
+            if (after_robot_valid) begin
+                previous_echo_mode <= saved_mode[2];
+                if (saved_mode[2]) begin
+                    previous_echo_source_clip <= saved_is_clip;
+                end
+            end
         end
     end
     echo_effect #(.DATA_W(DATA_W),
                   .BUFFER_DEPTH(DDR_CLIPS ? 16384 : 4096),
                   .DELAY_SAMPLES(DDR_CLIPS ? 10000 : 4000)) echo (
         .clk(clk), .rst(rst), .clear_history(echo_clear),
-        .sample_in(conditioned_pcm), .sample_valid(echo_sample_valid),
+        .sample_in(after_robot_sample), .sample_valid(echo_sample_valid),
         .sample_out(echo_sample), .output_valid(echo_valid)
     );
 
@@ -321,7 +339,7 @@ module audio_pipeline #(
         .COEFF_W(COEFF_W), .COEFF_FRAC(COEFF_FRAC), .RESET_COEFF(RESET_COEFF),
         .ENABLE_SPECTRUM(ENABLE_SPECTRUM), .ENABLE_LMS(LMS_ENABLED)
     ) fir (
-        .clk(clk), .reset(rst), .sample_in(conditioned_pcm), .sample_valid(conditioned_valid && enable && !fir_busy),
+        .clk(clk), .reset(rst), .sample_in(conditioned_pcm), .sample_valid(accept_sample),
         .coeff_we(coeff_we && !enable && !fir_busy), .coeff_addr(coeff_addr), .coeff_data(coeff_data),
         .sample_out(fir_sample), .output_valid(fir_valid), .busy(core_busy),
         .lms_noisy_sample(lms_noisy), .lms_reference_sample(lms_reference),
@@ -351,7 +369,11 @@ module audio_pipeline #(
     always_ff @(posedge clk) begin
         if (rst) begin
             saved_sample  <= '0;
-            saved_mode    <= 2'd0;
+            saved_mode    <= 3'd0;
+            saved_is_clip <= 1'b0;
+            saved_clip_start <= 1'b0;
+            saved_echo_restart <= 1'b0;
+            transaction_pending <= 1'b0;
             saved_volume  <= '0;
             saved_mute    <= 1'b0;
             playback_silent <= 1'b1;
@@ -362,6 +384,7 @@ module audio_pipeline #(
         end else begin
             was_enabled   <= enable;
             pcm_out_valid <= 1'b0;
+            if (selected_valid) transaction_pending <= 1'b0;
 
             if (!enable) begin
                 // Capture continues for graphics. A disable also queues PWM midpoint
@@ -374,11 +397,15 @@ module audio_pipeline #(
                 if ((lms_miss || (conditioned_valid && fir_busy)) && !(&deadline_misses))
                     deadline_misses <= deadline_misses + 1'b1;
 
-                if (conditioned_valid && !fir_busy) begin
+                if (accept_sample) begin
                     saved_sample <= conditioned_pcm;
                     saved_mode   <= mode;
                     saved_volume <= volume;
                     saved_mute   <= mute;
+                    saved_is_clip <= conditioned_is_clip;
+                    saved_clip_start <= conditioned_clip_start;
+                    saved_echo_restart <= echo_restart_pending || echo_selection_changed;
+                    transaction_pending <= 1'b1;
                 end
 
                 if (selected_valid) begin

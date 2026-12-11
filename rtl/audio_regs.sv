@@ -14,8 +14,9 @@ module audio_regs #(parameter bit DDR_CLIPS = 0) (
     input logic [31:0] deadline_misses,
     input logic [15:0] input_level, output_level,
     output logic enable, mute, clean_enable, noise_inject_enable, lms_cancel_enable,
-    output logic [1:0] mode,
+    output logic [2:0] mode,
     output logic [7:0] volume,
+    output logic [2:0] playback_speed,
     output logic coeff_we,
     output logic [3:0] coeff_addr,
     output logic signed [15:0] coeff_data,
@@ -47,8 +48,9 @@ module audio_regs #(parameter bit DDR_CLIPS = 0) (
                 wr_error = wr_strb[0] && ((wr_data[0] && wr_data[1]) ||
                     (wr_data[0] && wr_data[2]) || (wr_data[1] && wr_data[2]));
             else if (wr_addr == 12'h010) wr_error = wr_strb[0] && (wr_data[1:0] >= 3);
+            else if (wr_addr == 12'h014) wr_error = wr_strb[0] && (wr_data[2:0] > 6);
             else if (wr_addr != 12'h000 && wr_addr != 12'h004 && wr_addr != 12'h008 &&
-                     wr_addr != 12'h00c && wr_addr != 12'h010) wr_error = 1'b1;
+                     wr_addr != 12'h00c && wr_addr != 12'h010 && wr_addr != 12'h014) wr_error = 1'b1;
         end
     end
     always_ff @(posedge clk)
@@ -60,8 +62,9 @@ module audio_regs #(parameter bit DDR_CLIPS = 0) (
             clean_enable <= 1'b0;
             noise_inject_enable <= 1'b0;
             lms_cancel_enable <= 1'b0;
-            mode <= 2'd0;
+            mode <= 3'd0;
             volume <= 8'd64;
+            playback_speed <= 3'd2;
             coeff_we <= 1'b0;
             coeff_addr <= 0;
             coeff_data <= 0;
@@ -89,7 +92,7 @@ module audio_regs #(parameter bit DDR_CLIPS = 0) (
                         noise_inject_enable <= DDR_CLIPS && wr_data[3];
                         lms_cancel_enable <= DDR_CLIPS && wr_data[4];
                     end
-                    12'h004: if (wr_strb[0]) mode <= wr_data[1:0];
+                    12'h004: if (wr_strb[0]) mode <= wr_data[2:0];
                     12'h008: if (wr_strb[0]) volume <= wr_data[7:0];
                     12'h00c: if (wr_strb[0]) begin
                         clip_record_toggle <= wr_data[0];
@@ -97,6 +100,7 @@ module audio_regs #(parameter bit DDR_CLIPS = 0) (
                         clip_delete_command <= wr_data[2];
                     end
                     12'h010: if (wr_strb[0] && wr_data[1:0] < 3) clip_slot <= wr_data[1:0];
+                    12'h014: if (wr_strb[0] && wr_data[2:0] < 7) playback_speed <= wr_data[2:0];
                     default: if (coeff_selected && (|wr_strb[1:0]))
                     begin
                         coefficients[wr_addr[5:2]] <= merged_coeff;
@@ -116,8 +120,9 @@ module audio_regs #(parameter bit DDR_CLIPS = 0) (
             case (rd_addr)
                 12'h000: rd_data = {27'd0, lms_cancel_enable, noise_inject_enable,
                                      clean_enable, mute, enable};
-                12'h004: rd_data = {30'd0, mode};
+                12'h004: rd_data = {29'd0, mode};
                 12'h008: rd_data = {24'd0, volume};
+                12'h014: rd_data = {29'd0, playback_speed};
                 12'h018: rd_data = {30'd0, (|deadline_misses), busy};
                 12'h01c: rd_data = {16'd0, input_level};
                 12'h020: rd_data = {16'd0, output_level};

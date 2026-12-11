@@ -4,7 +4,8 @@ module tb_audio_effect_modes_ddr;
     logic clk=0, rst=1;
     always #5 clk=~clk;
     logic enable=1, mute=0, clean_enable=0, noise_inject_enable=0, lms_cancel_enable=0, coeff_we=0;
-    logic [1:0] mode=2;
+    logic [2:0] mode=2;
+    logic [2:0] playback_speed=2;
     logic [7:0] volume=255;
     logic coeff_addr=0;
     logic signed [15:0] coeff_data=0;
@@ -74,7 +75,7 @@ module tb_audio_effect_modes_ddr;
         check_robot=0;
         if (robot_outputs != 400) $fatal(1,"40 kHz Robot valid count %0d",robot_outputs);
 
-        mode=3;
+        mode=4;
         check_echo=1;
         for (int i=0;i<=10000;i++) inject((i==0) ? 16'sd20000 : 16'sd0);
         check_echo=0;

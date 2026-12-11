@@ -96,13 +96,15 @@ sources before rebuilding. Rebuild the hardware if RTL or constraints change.
 | Key | Action |
 |---|---|
 | E / D | Enable and unmute / disable |
-| 1 / 2 / 6 / 7 | Normal bypass / systolic FIR / Robot / Echo |
+| 1 | Clear FIR/Robot/Echo, Clean, and LMS; keep enable, mute, volume, speed, and noise as-is |
+| 2 / 6 / 7 | Toggle FIR / Robot / Echo independently; effects stack in that order |
+| [ / ] | Slower / faster saved-clip playback (0.50x..2.00x, 0.25x steps) |
 | + / - | Increase / decrease volume |
 | M | Toggle mute |
 | C | Toggle optional Clean conditioning (defaults off); HDMI footer shows `C CLEAN ON/OFF` |
 | N / A (DDR target only) | Toggle demo noise / LMS cancellation; both reset off, A needs N |
 | L / H | Load 16-tap moving-average / high-pass coefficients safely |
-| S (UART only) | Print control, mode, volume, Clean and DDR-only noise/LMS state, input/output level, missed deadlines |
+| S (UART only) | Print controls, effect mask, actual clip rate, volume, Clean/noise/LMS, levels, and missed deadlines |
 | U (UART only) | Print USB controller, enumeration and receive FIFO status |
 
 ## DDR LMS demo A/B
@@ -118,8 +120,13 @@ and `missed=0`. The deterministic reference tests the LMS RTL; it is not
 microphone-noise measurement or a prediction of acoustic improvement. Normal
 16 kHz builds hide and mask these two controls.
 
-Robot changes its square-wave polarity every 80 accepted PCM samples at
-16 kHz or 200 at 40 kHz (5 ms per half-cycle at either rate). Echo adds one
+FIR, Robot, and Echo can be enabled together with keys 2, 6, and 7; the
+pipeline applies them in that order after the optional Clean/LMS stages. The
+first key 1 clears those effect toggles and Clean/LMS. Playback rate applies
+only to saved clips and uses sample repeat/skip (pitch changes); live PCM stays
+at the board sample rate. Robot changes its square-wave polarity every 80
+accepted PCM samples at 16 kHz or 200 at 40 kHz (5 ms per half-cycle at either
+rate). Echo adds one
 half-amplitude repeat delayed by 4,000 samples at 16 kHz or 10,000 at 40 kHz
 (250 ms). Clips return to the live microphone after their
 recorded sample count; leave at least a quarter-second of quiet at the end

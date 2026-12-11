@@ -93,14 +93,12 @@ tested on the Urbana board.
 
 ## Robot and Echo audio effects
 
-The live mode selector now supports Normal (0), FIR (1), Robot (2), and Echo
-(3). Robot inverts the signed PCM polarity every 80 valid samples. Echo adds a
-half-amplitude delayed copy from a 4,096 x 16-bit BRAM with a 4,000-sample
-delay. Both effects run after optional Clean and before the existing volume
-and mute stages. Saved clips and live PCM use the selected mode; source tags
-follow Clean's latency so Echo restarts cleanly at live/clip boundaries.
-Keyboard top-row `6` and `7` select Robot and Echo; UART and AXI mode values
-match.
+The live effect register is a three-bit mask: bit 0 FIR, bit 1 Robot, bit 2
+Echo. Each effect can be combined; the ordered path is FIR→Robot→Echo after
+optional Clean/LMS and before volume/mute. Robot inverts signed PCM polarity
+every 80 valid samples at 16 kHz. Echo adds a half-amplitude delayed copy from
+a 4,096 x 16-bit BRAM with a 4,000-sample delay. Keyboard `2/6/7` toggles the
+effects, and key `1` clears the effect mask plus Clean/LMS.
 
 - The full 23-bench Vivado 2022.2 regression passed. Integrated checks cover
   Robot's 80-sample polarity interval, mode/gain/mute changes while samples
@@ -350,3 +348,51 @@ The final DDR target was built with Vivado/Vitis 2022.2. The 29 RTL testbenches 
 The routed DRC has 0 errors and 11 inherited warnings: 10 DPIP-1 DSP input-pipeline performance advisories and the MIG PLLE2_ADV REQP-1709 clock-buffer advisory. CDC findings match the existing DDR baseline: 20 CDC-3 informational, 1 CDC-8 warning, 1 CDC-10 critical on the MIG reset path, and 217 CDC-15 warnings in generated SmartConnect FIFOs. No new DRC/CDC findings were observed.
 
 Matching outputs are `build/ddr_lms/voicelab_ddr.bit`, `build/ddr_lms/voicelab_ddr.xsa`, and `build/ddr_lms/voicelab_ddr.elf`. `build/ddr_lms/manifest.json` verifies their hashes and the final source/test/report hashes; all three hardware/software artifacts match. The ELF size is 21,464 bytes (text 17,448, data 320, BSS 3,696). Actual DDR calibration, audio playback, and the N/A board A/B remain pending Urbana testing; simulation does not establish board acceptance. No board was programmed and no changes were pushed.
+
+## Clip playback speed and stackable effects
+
+The `feature/playback-speed-effects` branch adds seven saved-clip source rates
+(0.50x through 2.00x in 0.25x steps, default 1.00x) at AXI offset `0x14`.
+Nearest-neighbor source repeats/skips change clip pitch and duration while live
+PCM cadence remains 40 kHz. Effect-mask bits 0/1/2 independently select FIR,
+Robot, and Echo, and combinations run FIR→Robot→Echo. Key `1` clears those
+effects plus Clean/LMS while preserving enable/mute, volume, playback rate, and
+the independent DDR demo-noise setting. The HDMI dashboard shows the numeric
+rate and simultaneous effect highlights; UART status reports the actual rate.
+
+All 31 RTL testbenches pass, and the two bundled GCC firmware/USB tests pass.
+Coverage includes all seven rate codes; BRAM 0.5x/1x/2x replay; DDR speed changes
+across a 64-bit word; one-shot clip-start tags, rate-counter bounds and underrun
+tags; AXI rate/mask read-write; and a 4,001-sample stacked FIR→Robot→Echo
+scoreboard with an exact 4,000-sample delayed repeat. The LMS pipeline test also
+passes (384 PCM samples, 3 spectrum bins, zero deadline misses). The rendered
+HDMI frame preview is `build/tests/current/graphics_preview.png` (FIR+Echo,
+1.75x, volume 128). The package manifest records all 31 PASS logs.
+
+Fresh Vivado/Vitis 2022.2 outputs are under `C:/Users/knpla/Documents/Codex/vlspeed`:
+project `vivado_ddr/voicelab.xpr`, DDR BIT/XSA/ELF in `build/ddr_speedfx/`, and
+workspace `vitis_speedfx/`. The final matching package passed `scripts/package_live.py`;
+its manifest contains 149 hashes with zero mismatches. Firmware size is 22,104
+bytes total (text 18,084, data 320, BSS 3,700).
+
+The routed design uses 12,736 LUTs, 11,799 registers, 16 RAMB36E1 plus 2
+RAMB18E1, and 9 DSP48E1. The Echo instance uses 8 RAMB36E1. Post-route
+`phys_opt_design -directive AggressiveExplore` produced global setup WNS
+**+0.039 ns** and hold WHS **+0.015 ns**, with zero TNS/THS and zero failing
+endpoints. The matching BIT was regenerated from that optimized routed design
+and the XSA embeds the same BIT. To reproduce the timing recovery after routing,
+run `scripts/physopt_routed_ddr.tcl` against the generated DDR project; it saves
+pre/post optimization DCPs, fresh timing/utilization/CDC/DRC/bus-skew reports,
+and exports the checked BIT/XSA pair. Vivado 2022.2 automatically selects
+post-route physical optimization on the open routed design; do not pass the
+unsupported `-post_route` option.
+
+DRC has zero errors and 11 warnings: 10 inherited DSP input-pipeline
+performance advisories and the MIG PLL output-buffer advisory. CDC findings
+match the upstream DDR project: 20 CDC-3 informational, one CDC-8 warning, one
+CDC-10 critical finding on the MIG reset path, and 217 CDC-15 SmartConnect FIFO
+warnings. No new DRC/CDC findings were introduced. These generated-IP findings
+remain visible in the reports. Hardware-server/JTAG and physical board
+acceptance were not performed; DDR calibration, recording/playback, audio
+quality, and HDMI operation still require Urbana testing. No board was
+programmed and nothing was pushed.

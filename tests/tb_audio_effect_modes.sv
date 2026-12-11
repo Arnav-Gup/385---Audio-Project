@@ -4,7 +4,8 @@ module tb_audio_effect_modes;
     logic clk=0, rst=1;
     always #5 clk=~clk;
     logic enable=1, mute=0, clean_enable=0, noise_inject_enable=0, lms_cancel_enable=0, coeff_we=0;
-    logic [1:0] mode=2;
+    logic [2:0] mode=2;
+    logic [2:0] playback_speed=2;
     logic [7:0] volume=255;
     logic coeff_addr=0;
     logic signed [15:0] coeff_data=0;
@@ -82,17 +83,17 @@ module tb_audio_effect_modes;
         check_robot=0;
         if (robot_outputs != 160) $fatal(1,"Robot valid count %0d",robot_outputs);
 
-        mode=3;
+        mode=4;
         check_echo=1;
         // The accepted Echo word must keep its mode, gain, and mute as controls change.
         @(negedge clk); injected_sample=16'sd20000; force dut.live_pcm=injected_sample; force dut.live_pcm_valid=1'b1;
         @(negedge clk); force dut.live_pcm_valid=1'b0;
         wait(dut.conditioned_valid); @(posedge clk); #1;
         @(negedge clk); mode=0; volume=0; mute=1;
-        repeat(8) @(negedge clk);
-        if (echo_outputs != 1) $fatal(1,"Echo result was lost on an in-flight mode change");
-        mode=3; volume=255; mute=0;
-        for (int i=1;i<=4000;i++) inject(16'sd0);
+        wait (echo_outputs == 1); // Wait for FIR→Robot-bypass→Echo pipeline completion.
+        mode=4; volume=255; mute=0;
+        echo_index=0; echo_outputs=0;
+        for (int i=0;i<=4000;i++) inject((i==0) ? 16'sd20000 : 16'sd0);
         check_echo=0;
         if (echo_outputs != 4001) $fatal(1,"Echo valid count %0d",echo_outputs);
         if (overrun || deadline_misses != 0) $fatal(1,"Effect modes missed their PCM schedule");

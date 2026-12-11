@@ -12,13 +12,18 @@ void audio_write(const audio_device *dev, unsigned offset, uint32_t value)
 }
 int audio_set_mode(audio_device *dev, unsigned mode)
 {
-    if (mode > 3) return -1; /* 2=Robot and 3=Echo; the other values are invalid. */
+    if (mode > 7) return -1; /* Bit mask: FIR=1, Robot=2, Echo=4; combinations stack. */
     audio_write(dev, AUDIO_MODE, mode);
     return audio_read(dev, AUDIO_MODE) == mode ? 0 : -1;
 }
 void audio_set_volume(audio_device *dev, unsigned volume)
 {
     audio_write(dev, AUDIO_VOLUME, volume > 255 ? 255 : volume);
+}
+void audio_set_playback_speed(audio_device *dev, unsigned speed_code)
+{
+    audio_write(dev, AUDIO_PLAYBACK_SPEED,
+        speed_code > AUDIO_SPEED_MAX ? AUDIO_SPEED_MAX : speed_code);
 }
 void audio_toggle_mute(audio_device *dev)
 {

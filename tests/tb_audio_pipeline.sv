@@ -8,7 +8,8 @@ module tb_audio_pipeline;
     always #5 clk = ~clk;
 
     logic rst, mic_data, enable;
-    logic [1:0] mode;
+    logic [2:0] mode;
+    logic [2:0] playback_speed=2;
     logic [7:0] volume;
     logic mute, clean_enable, noise_inject_enable=0, lms_cancel_enable=0, coeff_we;
     logic [3:0] coeff_addr;

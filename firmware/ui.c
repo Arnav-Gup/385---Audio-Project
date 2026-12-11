@@ -4,12 +4,27 @@ int ui_key(audio_device *dev, char key)
 {
     unsigned volume = audio_read(dev, AUDIO_VOLUME) & 255u;
     switch (key) {
-    case '1': return audio_set_mode(dev, 0);
-    case '2': return audio_set_mode(dev, 1);
-    case '6': return audio_set_mode(dev, 2);
-    case '7': return audio_set_mode(dev, 3);
+    case '1': {
+        uint32_t control = audio_read(dev, AUDIO_CONTROL);
+        audio_set_mode(dev, 0); /* Clear the three stacked FIR/Robot/Echo bits. */
+        audio_write(dev, AUDIO_CONTROL, control & ~(AUDIO_CLEAN|AUDIO_LMS));
+        break;
+    }
+    case '2': audio_set_mode(dev, (audio_read(dev, AUDIO_MODE) & 7u) ^ AUDIO_EFFECT_FIR); break;
+    case '6': audio_set_mode(dev, (audio_read(dev, AUDIO_MODE) & 7u) ^ AUDIO_EFFECT_ROBOT); break;
+    case '7': audio_set_mode(dev, (audio_read(dev, AUDIO_MODE) & 7u) ^ AUDIO_EFFECT_ECHO); break;
     case '+': case '=': audio_set_volume(dev, volume > 247 ? 255 : volume+8); break;
     case '-': audio_set_volume(dev, volume < 8 ? 0 : volume-8); break;
+    case '[': {
+        unsigned speed = audio_read(dev, AUDIO_PLAYBACK_SPEED) & 7u;
+        audio_set_playback_speed(dev, speed <= AUDIO_SPEED_MIN ? AUDIO_SPEED_MIN : speed-1);
+        break;
+    }
+    case ']': {
+        unsigned speed = audio_read(dev, AUDIO_PLAYBACK_SPEED) & 7u;
+        audio_set_playback_speed(dev, speed >= AUDIO_SPEED_MAX ? AUDIO_SPEED_MAX : speed+1);
+        break;
+    }
     case 'm': case 'M': audio_toggle_mute(dev); break;
     case 'c': case 'C': audio_write(dev, AUDIO_CONTROL, audio_read(dev, AUDIO_CONTROL) ^ AUDIO_CLEAN); break;
     case 'n': case 'N': audio_write(dev, AUDIO_CONTROL, audio_read(dev, AUDIO_CONTROL) ^ AUDIO_NOISE); break;

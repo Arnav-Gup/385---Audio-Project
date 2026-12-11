@@ -4,6 +4,7 @@ module tb_ddr_clip_library;
     always #5 clk = ~clk;
     logic reset = 1, memory_ready = 0;
     logic [1:0] selected_slot = 2;
+    logic [2:0] playback_speed = 2;
     logic record_toggle = 0, play_command = 0, delete_command = 0;
     logic signed [15:0] live_sample = 0, source_sample;
     logic live_valid = 0, source_valid, source_is_clip, source_clip_start;
@@ -86,6 +87,27 @@ module tb_ddr_clip_library;
         for (int i = 0; i < 9; i++) sample(8000,-7000+i*1234,1'b1,(i==0));
         sample(9000,9000);
         if (playing || reads != 3) $fatal(1,"Playback did not finish at exact clip length");
+        playback_speed = 0; pulse(2);
+        for (int i = 0; i < 4; i++) sample(9000,-7000+(i/2)*1234,1'b1,(i==0));
+        // Change rate while playing. The 2x skip crosses the 64-bit boundary
+        // from source index 2 to 4; output must come from the prefetched word.
+        playback_speed = 6;
+        for (int i = 4; i < 8; i++) sample(9000,-7000+((i==4)?2:(i==5)?4:(i==6)?6:8)*1234,1'b1,1'b0);
+        sample(9000,9000);
+        if (playing) $fatal(1,"mixed-rate DDR playback did not stop at source length");
+        playback_speed = 0; pulse(2);
+        sample(9000,-7000,1'b1,1'b1);
+        force dut.count = 23'h7fffff; // Full 120s clip at half-speed exceeds this display counter.
+        sample(9000,-7000,1'b1,1'b0);
+        if (dut.count !== 23'h7fffff) $fatal(1,"DDR playback tick counter wrapped at its maximum");
+        release dut.count;
+        for (int i = 2; i < 18; i++) sample(9000,-7000+(i/2)*1234,1'b1,1'b0);
+        sample(9000,9000);
+        if (playing) $fatal(1,"0.50x DDR playback did not stop at source length");
+        playback_speed = 6; pulse(2);
+        for (int i = 0; i < 5; i++) sample(9000,-7000+(i*2)*1234,1'b1,(i==0));
+        sample(9000,9000);
+        if (playing) $fatal(1,"2.00x DDR playback did not stop at source length");
         pulse(4);
         if (occupied) $fatal(1,"Delete did not clear metadata");
         pulse(1);

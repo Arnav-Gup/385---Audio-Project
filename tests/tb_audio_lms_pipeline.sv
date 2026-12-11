@@ -18,7 +18,7 @@ module tb_audio_lms_pipeline;
         .ENABLE_SPECTRUM(1), .ENABLE_LMS_DEMO(1)
     ) dut (
         .clk(clk), .rst(rst), .mic_data(mic_data), .mic_clk(mic_clk), .pwm_out(),
-        .enable(1'b1), .mode(2'd1), .volume(8'd255), .mute(1'b0), .clean_enable(1'b0),
+        .enable(1'b1), .mode(3'd1), .volume(8'd255), .playback_speed(3'd2), .mute(1'b0), .clean_enable(1'b0),
         .noise_inject_enable(noise_inject_enable), .lms_cancel_enable(lms_cancel_enable),
         .coeff_we(1'b0), .coeff_addr(4'd0), .coeff_data(16'sd0),
         .clip_slot(2'd0), .clip_record_toggle(1'b0), .clip_play_command(1'b0), .clip_delete_command(1'b0),
@@ -44,7 +44,7 @@ module tb_audio_lms_pipeline;
 
     always @(posedge clk) if (!rst) begin
         cycles++;
-        if (overrun || deadline_misses != 0) $fatal(1, "40 kHz audio missed a sample");
+        if (overrun || deadline_misses != 0) $fatal(1, "40 kHz audio missed sample: overrun=%b misses=%0d in=%0d out=%0d firbusy=%b pending=%b lmsmiss=%b", overrun,deadline_misses,count_in,count_out,dut.fir_busy,dut.transaction_pending,dut.lms_miss);
         if (pcm_in_valid) begin
             if (count_in != 0 && cycles - in_cycle != SAMPLE_CYCLES)
                 $fatal(1, "Expected 40 kHz PCM cadence");

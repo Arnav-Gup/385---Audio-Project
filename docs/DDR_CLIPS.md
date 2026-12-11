@@ -27,6 +27,11 @@ The implementation clears validity bookkeeping at a live/replay boundary and
 at the first decoded sample of each replay. DDR prefetch samples and an
 underrun fallback remain tagged as live audio; the final decoded sample stays
 tagged as replay. Clean and these source markers have matching pipeline delay.
+The independent speed register steps replay source positions at 0.50x through
+2.00x in 0.25x increments using sample repeats/skips; this changes pitch and
+clip duration while the output sample cadence remains 40 kHz. The default is
+1.00x, and changing the rate mid-playback takes effect on the next emitted
+sample without resetting the fractional source-position phase.
 
 The FIR coefficients are unchanged, so their frequency responses scale with
 sample rate. The 16-tap moving-average preset's first null is 2.5 kHz at 40 kHz
@@ -80,9 +85,10 @@ Robot/Echo build.
 2. Press **E**, select a slot with **3**, **4** or **5**, and use **R** to
    record and stop. Try a clip longer than four seconds. The slot becomes
    occupied after its final DDR response, and HDMI shows whole seconds.
-3. Press **P** and check the full playback. Test Normal/FIR, Clean and **X**
-   delete. Also check Robot/Echo selection, the 250 ms repeat, Clean state and
-   the HDMI status. Check **S** for DDR errors or missed audio deadlines.
+3. Press **P** and check the full playback. Keys **2/6/7** independently toggle
+   FIR/Robot/Echo and can be stacked; **1** clears effects and Clean/LMS. Test
+   `[ / ]` over the 0.50x..2.00x speed range. Check the 250 ms Echo repeat,
+   HDMI speed/effect indicators, DDR error status and `missed=0` over UART.
 
 In the DDR variant, the clip status register (`0x28`) sets bit 31.
 Register `0x2c` reports calibrated in bit 9, a storage error in bit 8,

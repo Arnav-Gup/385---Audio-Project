@@ -24,7 +24,8 @@ logic busy;
 logic [31:0] deadline_misses;
 logic [15:0] input_level, output_level;
 logic enable, mute, clean_enable, noise_inject_enable, lms_cancel_enable;
-logic [1:0] mode;
+logic [2:0] mode;
+logic [2:0] playback_speed;
 logic [7:0] volume;
 logic coeff_we;
 logic [3:0] coeff_addr;
@@ -39,7 +40,8 @@ logic [9:0] clip_duration_hundredths=0;
 logic [29:0] clip_durations=0;
 wire [31:0] non_ddr_control_read;
 wire non_ddr_enable, non_ddr_mute, non_ddr_clean, non_ddr_noise, non_ddr_lms;
-wire [1:0] non_ddr_mode, non_ddr_clip_slot;
+wire [2:0] non_ddr_mode, non_ddr_playback_speed;
+wire [1:0] non_ddr_clip_slot;
 wire [7:0] non_ddr_volume;
 wire non_ddr_coeff_we, non_ddr_record, non_ddr_play, non_ddr_delete;
 wire [3:0] non_ddr_coeff_addr;
@@ -52,7 +54,7 @@ wire signed [15:0] non_ddr_coeff_data;
         .busy(busy), .deadline_misses(deadline_misses), .input_level(input_level), .output_level(output_level),
         .enable(non_ddr_enable), .mute(non_ddr_mute), .clean_enable(non_ddr_clean),
         .noise_inject_enable(non_ddr_noise), .lms_cancel_enable(non_ddr_lms),
-        .mode(non_ddr_mode), .volume(non_ddr_volume), .coeff_we(non_ddr_coeff_we),
+        .mode(non_ddr_mode), .volume(non_ddr_volume), .playback_speed(non_ddr_playback_speed), .coeff_we(non_ddr_coeff_we),
         .coeff_addr(non_ddr_coeff_addr), .coeff_data(non_ddr_coeff_data), .clip_slot(non_ddr_clip_slot),
         .clip_record_toggle(non_ddr_record), .clip_play_command(non_ddr_play),
         .clip_delete_command(non_ddr_delete),
@@ -130,7 +132,9 @@ wire signed [15:0] non_ddr_coeff_data;
         write_reg('h8,200,1,0,5,0); read_reg('h8,200); // AW first
         write_reg('h4,1,1,6,0,0); read_reg('h4,1); // W first
         write_reg('h4,2,1,0,0,0); read_reg('h4,2); // Robot mode
-        write_reg('h4,'hffff0003,1,0,0,0); read_reg('h4,3); // Echo; reserved upper bits ignored
+        write_reg('h4,4,1,0,0,0); read_reg('h4,4); // Echo bit is independent
+        write_reg('h4,7,1,0,0,0); read_reg('h4,7); // All three effects may stack
+        write_reg('h4,'hffff0003,1,0,0,0); read_reg('h4,3); // Reserved upper bits ignored
         write_reg('h8,'hffff0000,12,0,0,0); read_reg('h8,200);
         write_reg('h40,'h000080ff,3,0,0,0); read_reg('h40,'h80ff);
         write_reg('h40,'h00001200,2,0,0,0); read_reg('h40,'h12ff);
@@ -147,6 +151,10 @@ wire signed [15:0] non_ddr_coeff_data;
         clip_durations={10'd400,10'd184,10'd0};
         read_reg('h38,{2'd0,10'd400,10'd184,10'd0});
         write_reg('h10,2,1,0,0,0); read_reg('h34,2);
+        read_reg('h14,2); write_reg('h14,0,1,0,0,0); read_reg('h14,0);
+        write_reg('h14,6,1,0,0,0); read_reg('h14,6);
+        write_reg('h14,7,1,0,0,2); read_reg('h14,6);
+        write_reg('h14,2,1,0,0,0); read_reg('h14,2);
         write_reg('h0c,1,1,0,0,0);
         write_reg('h0c,2,1,0,0,0);
         write_reg('h0c,4,1,0,0,0);

@@ -2,7 +2,8 @@
 // 640x480 VoiceLab clip dashboard using the reused Lab 7 8x16 glyph ROM.
 module ui_renderer #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
     input logic [9:0] drawX, drawY,
-    input logic [1:0] mode, clip_slot, clip_active_slot,
+    input logic [2:0] mode, playback_speed,
+    input logic [1:0] clip_slot, clip_active_slot,
     input logic mute, enable, clean_enable, noise_inject_enable, lms_cancel_enable,
     input logic clip_recording, clip_playing, clip_library_full,
     input logic [7:0] volume,
@@ -17,7 +18,7 @@ module ui_renderer #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
     logic [7:0] font_row;
     logic [255:0] text_line;
     integer col, dx, dy, radius_metric, input_radius, output_radius;
-    integer slot_row, seconds, hundredths, meter_index, level_segments, volume_segments;
+    integer slot_row, seconds, hundredths, meter_index, level_segments, volume_segments, speed_segments;
 
     font_rom font_rm_instance (.addr({character, drawY[3:0]}), .data(font_row));
 
@@ -88,16 +89,16 @@ module ui_renderer #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
             background = 12'h112;
 
         // Upper left peak-ring panel and right-side clip library.
-        if (drawX >= 16 && drawX < 312 && drawY >= 48 && drawY < 176)
+        if (drawX >= 16 && drawX < 312 && drawY >= 48 && drawY < 192)
             background = 12'h123;
-        if (drawX >= 328 && drawX < 624 && drawY >= 48 && drawY < 176)
+        if (drawX >= 328 && drawX < 624 && drawY >= 48 && drawY < 192)
             background = 12'h123;
-        if ((drawX == 16 || drawX == 311) && drawY >= 48 && drawY < 176) background = 12'h789;
-        if ((drawY == 48 || drawY == 175) && drawX >= 16 && drawX < 312) background = 12'h789;
-        if ((drawX == 328 || drawX == 623) && drawY >= 48 && drawY < 176) background = 12'h789;
-        if ((drawY == 48 || drawY == 175) && drawX >= 328 && drawX < 624) background = 12'h789;
+        if ((drawX == 16 || drawX == 311) && drawY >= 48 && drawY < 192) background = 12'h789;
+        if ((drawY == 48 || drawY == 191) && drawX >= 16 && drawX < 312) background = 12'h789;
+        if ((drawX == 328 || drawX == 623) && drawY >= 48 && drawY < 192) background = 12'h789;
+        if ((drawY == 48 || drawY == 191) && drawX >= 328 && drawX < 624) background = 12'h789;
         if (drawX >= 344 && drawX < 608 &&
-            (drawY == 104 || drawY == 136 || drawY == 168))
+            (drawY == 104 || drawY == 136 || drawY == 168 || drawY == 184))
             background = 12'h789;
         if (drawX >= 344 && drawX < 608 && drawY >= 80 && drawY < 176) begin
             slot_row = (int'(drawY)-80) / 32;
@@ -107,7 +108,7 @@ module ui_renderer #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
                 background = 12'h35c;
         end
         // Distinct cyan input and violet output peak rings.
-        if (drawX < 312 && drawY < 176) begin
+        if (drawX < 312 && drawY < 144) begin
             if (radius_metric >= input_radius && radius_metric < input_radius+3)
                 background = 12'h39e;
             if (radius_metric >= output_radius && radius_metric < output_radius+3)
@@ -130,12 +131,18 @@ module ui_renderer #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
             if ((int'(drawX)-136) % 16 >= 2 && meter_index < 8)
                 background = (meter_index < volume_segments) ? 12'h39e : 12'h345;
         end
+        speed_segments = int'(playback_speed) + 1;
+        if (drawX >= 136 && drawX < 220 && drawY >= 180 && drawY < 189) begin
+            meter_index = (int'(drawX)-136) / 12;
+            if ((int'(drawX)-136) % 12 >= 2 && meter_index < 7)
+                background = (meter_index < speed_segments) ? 12'h39e : 12'h345;
+        end
 
         // Two side-by-side waveform windows with a fine grid.
         if (((drawX >= 16 && drawX < 312) || (drawX >= 328 && drawX < 624)) &&
-            drawY >= 176 && drawY < 360) background = 12'h123;
+            drawY >= 192 && drawY < 360) background = 12'h123;
         if (((drawX >= 16 && drawX < 312) || (drawX >= 328 && drawX < 624)) &&
-            (drawY == 176 || drawY == 359 || drawX == 16 || drawX == 311 || drawX == 328 || drawX == 623))
+            (drawY == 192 || drawY == 359 || drawX == 16 || drawX == 311 || drawX == 328 || drawX == 623))
             background = 12'h789;
         if (((drawX >= 32 && drawX < 304) || (drawX >= 344 && drawX < 616)) &&
             drawY >= 224 && drawY < 352) begin
@@ -144,10 +151,10 @@ module ui_renderer #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
         end
         // Mode buttons, playback/record state, and keyboard legend.
         if (drawY >= 368 && drawY < 400) begin
-            if (drawX >= 16 && drawX < 164) background = (mode == 0) ? 12'h35c : 12'h345;
-            if (drawX >= 172 && drawX < 320) background = (mode == 1) ? 12'h35c : 12'h345;
-            if (drawX >= 328 && drawX < 476) background = (mode == 2) ? 12'h35c : 12'h345;
-            if (drawX >= 484 && drawX < 624) background = (mode == 3) ? 12'h35c : 12'h345;
+            if (drawX >= 16 && drawX < 164) background = ((mode == 0) && !clean_enable && !lms_cancel_enable) ? 12'h35c : 12'h345;
+            if (drawX >= 172 && drawX < 320) background = mode[0] ? 12'h35c : 12'h345;
+            if (drawX >= 328 && drawX < 476) background = mode[1] ? 12'h35c : 12'h345;
+            if (drawX >= 484 && drawX < 624) background = mode[2] ? 12'h35c : 12'h345;
         end
         if (drawY >= 400 && drawY < 424) begin
             if (drawX >= 16 && drawX < 624) background = 12'h234;
@@ -192,15 +199,36 @@ module ui_renderer #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
             text_line[240 +: 8] = 8'd48 + ((int'(volume) / 10) % 10);
             text_line[232 +: 8] = 8'd48 + (int'(volume) % 10);
         end
+        if (drawY[9:4] == 11) begin
+            if (drawX >= 32 && drawX < 136) begin
+                col = (int'(drawX)-32) >>> 3;
+                text_line = line_prefix("SPEED", 5);
+            end else if (drawX >= 232 && drawX < 296) begin
+                col = (int'(drawX)-232) >>> 3;
+                case (playback_speed)
+                    3'd0: text_line = line_prefix("0.50x", 5);
+                    3'd1: text_line = line_prefix("0.75x", 5);
+                    3'd2: text_line = line_prefix("1.00x", 5);
+                    3'd3: text_line = line_prefix("1.25x", 5);
+                    3'd4: text_line = line_prefix("1.50x", 5);
+                    3'd5: text_line = line_prefix("1.75x", 5);
+                    3'd6: text_line = line_prefix("2.00x", 5);
+                    default: text_line = line_prefix("1.00x", 5);
+                endcase
+            end
+        end
         if (drawY[9:4] == 12) begin
             if (drawX < 320) begin col = (int'(drawX)-32) >>> 3; text_line = "INPUT WAVEFORM                  "; end
             else begin col = (int'(drawX)-344) >>> 3; text_line = "OUTPUT WAVEFORM                 "; end
         end
         if (drawY[9:4] == 23) begin
-            if (drawX >= 24 && drawX < 96) begin col = (int'(drawX)-24) >>> 3; text_line = line_prefix("1 NORMAL", 8); end
-            else if (drawX >= 176 && drawX < 232) begin col = (int'(drawX)-176) >>> 3; text_line = line_prefix("2 FIR", 5); end
-            else if (drawX >= 328 && drawX < 392) begin col = (int'(drawX)-328) >>> 3; text_line = line_prefix("6 ROBOT", 7); end
-            else if (drawX >= 488 && drawX < 544) begin col = (int'(drawX)-488) >>> 3; text_line = line_prefix("7 ECHO", 6); end
+            if (drawX >= 24 && drawX < 160) begin
+                col = (int'(drawX)-24) >>> 3;
+                text_line = line_prefix("1 CLEAR FX", 10);
+            end
+            else if (drawX >= 176 && drawX < 320) begin col = (int'(drawX)-176) >>> 3; text_line = line_prefix("2 FIR", 5); end
+            else if (drawX >= 328 && drawX < 472) begin col = (int'(drawX)-328) >>> 3; text_line = line_prefix("6 ROBOT", 7); end
+            else if (drawX >= 488 && drawX < 616) begin col = (int'(drawX)-488) >>> 3; text_line = line_prefix("7 ECHO", 6); end
         end
         if (drawY[9:4] == 25) begin
             if (drawX >= 24 && drawX < 216) begin

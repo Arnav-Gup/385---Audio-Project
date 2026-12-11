@@ -6,7 +6,8 @@ module tb_audio_pipeline_control;
 
     logic rst = 1, enable = 0, mute = 0, clean_enable = 0;
     logic noise_inject_enable = 0, lms_cancel_enable = 0, coeff_we = 0;
-    logic [1:0] mode = 1;
+    logic [2:0] mode = 1;
+    logic [2:0] playback_speed = 2;
     logic [7:0] volume = 255;
     logic [3:0] coeff_addr = 0;
     logic signed [15:0] coeff_data = -4096;

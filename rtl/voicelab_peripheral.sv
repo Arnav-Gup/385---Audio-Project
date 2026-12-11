@@ -32,8 +32,9 @@ module voicelab_peripheral #(parameter integer DEBUG_SYNTHETIC = 0,
     input logic [31:0] deadline_misses,
 
     output logic enable, mute, clean_enable, noise_inject_enable, lms_cancel_enable,
-    output logic [1:0] mode,
+    output logic [2:0] mode,
     output logic [7:0] volume,
+    output logic [2:0] playback_speed,
     output logic coeff_we,
     output logic [3:0] coeff_addr,
     output logic signed [15:0] coeff_data
@@ -87,7 +88,7 @@ module voicelab_peripheral #(parameter integer DEBUG_SYNTHETIC = 0,
         .input_level(input_level), .output_level(output_level),
         .enable(enable), .mute(mute), .clean_enable(clean_enable),
         .noise_inject_enable(noise_inject_enable), .lms_cancel_enable(lms_cancel_enable),
-        .mode(mode), .volume(volume),
+        .mode(mode), .volume(volume), .playback_speed(playback_speed),
         .coeff_we(coeff_we), .coeff_addr(coeff_addr), .coeff_data(coeff_data),
         .clip_slot(clip_slot), .clip_record_toggle(clip_record_toggle),
         .clip_play_command(clip_play_command), .clip_delete_command(clip_delete_command),
@@ -100,7 +101,7 @@ module voicelab_peripheral #(parameter integer DEBUG_SYNTHETIC = 0,
         if (DEBUG_SYNTHETIC) begin : debug_source
             synthetic_pcm source (
                 .clk(S_AXI_ACLK), .reset(audio_reset), .enable(enable), .mute(mute),
-                .volume(volume), .mode(mode), .pcm_in(debug_in), .pcm_out(debug_out),
+                .volume(volume), .mode({1'b0, mode[0]}), .pcm_in(debug_in), .pcm_out(debug_out),
                 .pcm_in_valid(debug_in_valid), .pcm_out_valid(debug_out_valid)
             );
             assign raw_sample = debug_in;
@@ -126,7 +127,7 @@ module voicelab_peripheral #(parameter integer DEBUG_SYNTHETIC = 0,
     graphics_top #(.CLIP_SECONDS_DISPLAY(CLIP_SECONDS_DISPLAY)) graphics (
         .audio_clk(S_AXI_ACLK), .audio_reset(capture_reset),
         .pcm_in(raw_sample), .pcm_out(processed_sample), .pcm_in_valid(raw_valid), .pcm_out_valid(processed_valid),
-        .mode(mode), .volume(volume), .enable(enable), .mute(mute), .clean_enable(clean_enable),
+        .mode(mode), .volume(volume), .playback_speed(playback_speed), .enable(enable), .mute(mute), .clean_enable(clean_enable),
         .noise_inject_enable(noise_inject_enable), .lms_cancel_enable(lms_cancel_enable),
         .debug_source(DEBUG_SYNTHETIC != 0),
         .input_level(input_level), .output_level(output_level),

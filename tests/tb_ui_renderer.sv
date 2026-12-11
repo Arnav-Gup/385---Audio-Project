@@ -1,7 +1,8 @@
 `timescale 1ns / 1ps
 module tb_ui_renderer;
     logic [9:0] drawX=0, drawY=0;
-    logic [1:0] mode=1, clip_slot=0, clip_active_slot=2;
+    logic [2:0] mode=1, playback_speed=2;
+    logic [1:0] clip_slot=0, clip_active_slot=2;
     logic mute=0, enable=1, clean_enable=0, noise_inject_enable=0, lms_cancel_enable=0;
     logic clip_recording=0, clip_playing=1, clip_library_full=0;
     logic [7:0] volume=128;
@@ -15,7 +16,7 @@ module tb_ui_renderer;
     wire [11:0] legacy_background;
     wire legacy_text_on;
     ui_renderer #(.CLIP_SECONDS_DISPLAY(0)) legacy_ui (
-        .drawX(drawX), .drawY(drawY), .mode(mode), .clip_slot(clip_slot), .clip_active_slot(clip_active_slot),
+        .drawX(drawX), .drawY(drawY), .mode(mode), .playback_speed(playback_speed), .clip_slot(clip_slot), .clip_active_slot(clip_active_slot),
         .mute(mute), .enable(enable), .clean_enable(clean_enable), .noise_inject_enable(noise_inject_enable),
         .lms_cancel_enable(lms_cancel_enable), .clip_recording(clip_recording), .clip_playing(clip_playing),
         .clip_library_full(clip_library_full), .volume(volume), .input_level(input_level), .output_level(output_level),
@@ -45,7 +46,7 @@ module tb_ui_renderer;
         if (dut.character!==7'd54) $fatal(1,"Robot mode label glyph is missing");
         drawX=340; drawY=380; #1;
         if (background!==12'h35c) $fatal(1,"Robot highlight missing");
-        mode=3; drawX=488; drawY=368; #1;
+        mode=4; drawX=488; drawY=368; #1;
         if (dut.character!==7'd55) $fatal(1,"Echo mode label glyph is missing");
         drawX=500; drawY=380; #1;
         if (background!==12'h35c) $fatal(1,"Echo highlight missing");
@@ -88,6 +89,12 @@ module tb_ui_renderer;
         if (background!==12'h4e8) $fatal(1,"Output level meter should be green and full-scale");
         drawX=280; drawY=160; #1;
         if (dut.character!==7'd50) $fatal(1,"Volume number should show 128");
+        drawX=32; drawY=176; #1; if (dut.character!==7'd83) $fatal(1,"Speed label missing");
+        drawX=232; drawY=176; #1; if (dut.character!==7'd49) $fatal(1,"Default speed must display 1.00x");
+        playback_speed=0; drawX=232; drawY=176; #1;
+        if (dut.character!==7'd48) $fatal(1,"0.50x speed label missing");
+        playback_speed=6; drawX=232; drawY=176; #1;
+        if (dut.character!==7'd50) $fatal(1,"2.00x speed label missing");
         drawX=288; drawY=160; #1;
         if (dut.character!==7'd56) $fatal(1,"Volume number should end in 8");
         volume=0; drawX=272; drawY=160; #1;

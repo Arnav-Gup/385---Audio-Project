@@ -3,6 +3,7 @@ module tb_audio_clip_library;
     logic clk=0, reset=1;
     always #5 clk=~clk;
     logic [1:0] selected_slot=0;
+    logic [2:0] playback_speed=2;
     logic record_toggle=0, play_command=0, delete_command=0;
     logic signed [15:0] live_sample=0;
     logic live_valid=0;
@@ -28,7 +29,7 @@ module tb_audio_clip_library;
     wire [9:0] full_duration_hundredths;
     wire [29:0] full_slot_durations;
     audio_clip_library full_clip (
-        .clk(clk), .reset(full_reset), .selected_slot(2'd0),
+        .clk(clk), .reset(full_reset), .selected_slot(2'd0), .playback_speed(3'd2),
         .record_toggle(full_record_toggle), .play_command(1'b0), .delete_command(1'b0),
         .live_sample(full_live_sample), .live_valid(full_live_valid),
         .source_sample(full_source_sample), .source_valid(full_source_valid),
@@ -57,6 +58,28 @@ module tb_audio_clip_library;
     task automatic input_tick(input logic signed [15:0] sample);
         @(negedge clk); live_sample=sample; live_valid=1;
         @(negedge clk); live_valid=0;
+    endtask
+
+    task automatic check_rate(input logic [2:0] speed_code, input integer expected_outputs, input integer index_step_quarters);
+        integer n, source_index;
+        begin
+            wait (!source_valid && !dut.pending_valid && !dut.decode_valid_q);
+            playback_speed = speed_code;
+            command(1);
+            n = 0;
+            while (n < expected_outputs) begin
+                input_tick(16'sd0); // The BRAM playback read advances on a source sample tick.
+                do begin @(posedge clk); #1; end while (!source_valid);
+                source_index = (n * index_step_quarters) / 4;
+                if ($signed(source_sample) !== expected[source_index])
+                    $fatal(1,"speed %0d output %0d sample %0d expected source %0d value %0d",
+                        speed_code,n,$signed(source_sample),source_index,$signed(expected[source_index]));
+                if (source_clip_start !== (n == 0))
+                    $fatal(1,"speed %0d clip-start pulse repeated/missing at output %0d",speed_code,n);
+                n++;
+            end
+            wait (!playing && !dut.pending_valid && !dut.decode_valid_q);
+        end
     endtask
 
     initial begin
@@ -95,6 +118,13 @@ module tb_audio_clip_library;
         wait(received==4);
         collect=0;
         if (playing) $fatal(1,"playback did not stop at recorded length");
+        check_rate(3'd0,8,2); // 0.50x repeats each source index; start marker must stay one-shot.
+        check_rate(3'd1,6,3); // 0.75x fractional stepping.
+        check_rate(3'd2,4,4); // 1.00x retains the original sample sequence.
+        check_rate(3'd3,4,5); // 1.25x fractional stepping.
+        check_rate(3'd4,3,6); // 1.50x fractional stepping.
+        check_rate(3'd5,3,7); // 1.75x fractional stepping.
+        check_rate(3'd6,2,8); // 2.00x skips every other source index.
         command(2);
         if (occupied[0] || dut.lengths[0] != 0) $fatal(1,"delete did not clear clip metadata");
         selected_slot=1;

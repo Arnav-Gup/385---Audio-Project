@@ -28,10 +28,10 @@ int main(void)
         return 1;
     }
     if (audio_read(&audio,AUDIO_CLIP_STATUS) & (1u << 31))
-        xil_printf("VoiceLab: E enable, D disable, 1 normal, 2 FIR, 6 robot, 7 echo, +/- volume, M mute, C clean, N noise, A LMS\r\n");
+        xil_printf("VoiceLab: E/D enable, 1 clear FX/C/A, 2/6/7 toggle FIR/Robot/Echo, [/] clip speed, +/- volume, M mute, C clean, N noise, A LMS\r\n");
     else
-        xil_printf("VoiceLab: E enable, D disable, 1 normal, 2 FIR, 6 robot, 7 echo, +/- volume, M mute, C clean\r\n");
-    xil_printf("R record/stop, 3-5 select, P play, X delete; S status. Starts disabled/muted.\r\n");
+        xil_printf("VoiceLab: E/D enable, 1 clear FX/C, 2/6/7 toggle FIR/Robot/Echo, [/] clip speed, +/- volume, M mute, C clean\r\n");
+    xil_printf("Effects stack independently; speed changes saved-clip playback only. R record/stop, 3-5 select, P play, X delete; S status.\r\n");
     usb_host_init();
     while (1) {
         if (!XUartLite_IsReceiveEmpty(UART_BASE)) {
@@ -40,13 +40,16 @@ int main(void)
             if (key=='s' || key=='S') {
                 uint32_t clips=audio_read(&audio,AUDIO_CLIP_STATUS);
                 uint32_t duration=audio_read(&audio,AUDIO_CLIP_DURATION);
-                xil_printf("ctrl=%x mode=%d vol=%d clean=%d noise=%d lms=%d in=%d out=%d missed=%d\r\n",
+                { unsigned rate_hundredths = 50u + 25u*(audio_read(&audio,AUDIO_PLAYBACK_SPEED)&7u);
+                xil_printf("ctrl=%x fx=%d speed=%d.%02dx vol=%d clean=%d noise=%d lms=%d in=%d out=%d missed=%d\r\n",
                     audio_read(&audio,AUDIO_CONTROL),audio_read(&audio,AUDIO_MODE),
+                    rate_hundredths/100u,rate_hundredths%100u,
                     audio_read(&audio,AUDIO_VOLUME),!!(audio_read(&audio,AUDIO_CONTROL)&AUDIO_CLEAN),
                     !!(audio_read(&audio,AUDIO_CONTROL)&AUDIO_NOISE),
                     !!(audio_read(&audio,AUDIO_CONTROL)&AUDIO_LMS),
                     audio_read(&audio,AUDIO_INPUT_LEVEL),
                     audio_read(&audio,AUDIO_OUTPUT_LEVEL),audio_read(&audio,AUDIO_DEADLINE_MISSES));
+                }
                 xil_printf("clips=%d%d%d rec=%d play=%d ",
                     !!(clips&4),!!(clips&2),!!(clips&1),!!(clips&AUDIO_CLIP_RECORDING),
                     !!(clips&AUDIO_CLIP_PLAYING));

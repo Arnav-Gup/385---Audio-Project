@@ -12,9 +12,9 @@ this machine, run `./scripts/build_all_live.ps1` from the repository root.
 `voicelab_live_top` connects the Urbana microphone, two-stage PDM decimator,
 folded 16-tap FIR, and fractional PWM output to the shared MicroBlaze/AXI
 clock domain. The HDMI dashboard shows side-by-side waveforms from microphone PCM and
-the selected, volume-adjusted PCM sent to PWM. It highlights Normal, FIR,
-Robot, or Echo, shows clip playback state, input/output peaks, output level,
-and numeric volume.
+the selected, volume-adjusted PCM sent to PWM. FIR, Robot, and Echo highlights
+can be combined; it also shows clip rate, playback state, peak levels, volume,
+and side-by-side waveforms.
 The optional Clean stage is controlled with **C** and starts off; it
 conditions live or replayed PCM before effect selection while leaving
 recorded clips and the input waveform raw.
@@ -33,15 +33,20 @@ your tool installation paths:
 & ./scripts/run_tests.ps1 -VivadoBin 'C:/Xilinx/Vivado/2022.2/bin'
 & 'C:/Xilinx/Vivado/2022.2/bin/vivado.bat' -mode batch -source scripts/create_project.tcl -tclargs live
 & 'C:/Xilinx/Vivado/2022.2/bin/vivado.bat' -mode batch -source scripts/build_live.tcl
+# For the DDR target, after route, run post-route timing recovery and export:
+& 'C:/Xilinx/Vivado/2022.2/bin/vivado.bat' -mode batch -source scripts/physopt_routed_ddr.tcl -tclargs vivado_ddr build/ddr
 & 'C:/Xilinx/Vitis/2022.2/bin/xsct.bat' scripts/create_vitis.tcl build/live/voicelab_live.xsa
 ```
 
 The live project is `vivado_live/voicelab.xpr`. Use the matching BIT/XSA
 under `build/live/`; the matching ELF is copied there as well as remaining
 under `vitis_workspace_live/voicelab_app/Debug/`.
-Use USB keyboard, UART, and HDMI to check Normal, FIR, Robot, Echo, Clean A/B,
-volume, preset changes, mute, and deadline status on the board. Robot is key
-6 and Echo is key 7; clip replay returns to live audio at the recorded length.
+Use USB keyboard, UART, and HDMI to check FIR, Robot, Echo, stacked effects,
+Clean A/B, clip-speed changes, volume, presets, mute, and deadline status.
+Keys 2/6/7 toggle FIR/Robot/Echo independently. Key 1 clears the effect mask
+and Clean/LMS. Brackets change saved-clip speed from 0.50x to 2.00x in 0.25x
+steps using sample repeat/skip; live audio remains at its normal cadence. Clip
+replay returns to live audio at the recorded length.
 The Echo effect repeats one sample 4,000 samples later at half amplitude
 (250 ms at 16 kHz); record at least a quiet quarter-second tail if you want to
 hear the repeat before live microphone audio resumes. The FPGA audio path has separate digital
@@ -82,7 +87,7 @@ gcc -std=c11 -Wall -Wextra -Werror -Itests -Ifirmware firmware/audio_driver.c fi
 
 For an existing Vitis workspace after a new hardware export, run `xsct scripts/update_vitis.tcl` to update the platform/BSP and rebuild the application against the final XSA.
 
-Program the generated debug bitstream and matching firmware ELF, connect HDMI and a UART terminal at 115200 8N1. Firmware starts disabled/muted. **E** enables, **D** disables, **1/2/6/7** selects Normal/FIR/Robot/Echo, **+/-** changes volume, **M** mutes, **L/H** loads moving-average/high-pass presets, **S** prints status. In this debug build the effect buttons exercise the shared control/display interface and output is synthetic PCM; use the live target for audio effect acceptance. No headphones test is possible with this build.
+Program the generated debug bitstream and matching firmware ELF, connect HDMI and a UART terminal at 115200 8N1. Firmware starts disabled/muted. **E** enables, **D** disables, **1** clears effects/Clean/LMS, **2/6/7** toggle FIR/Robot/Echo, **[ / ]** change clip rate, **+/-** changes volume, **M** mutes, **L/H** loads moving-average/high-pass presets, **S** prints status. In this debug build the effect buttons exercise the shared control/display interface and output is synthetic PCM; use the live target for audio effect acceptance. No headphones test is possible with this build.
 
 The live target includes the MAX3421E USB path. The synthetic debug target
 uses UART controls.

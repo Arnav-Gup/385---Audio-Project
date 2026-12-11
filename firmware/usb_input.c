@@ -20,6 +20,8 @@ int usb_input_report(usb_keyboard_state *state, audio_device *dev, const uint8_t
         case 0x1f: ascii='2'; break;
         case 0x2e: ascii='+'; break;
         case 0x2d: ascii='-'; break;
+        case 0x2f: ascii='['; break;
+        case 0x30: ascii=']'; break;
         case 0x10: ascii='m'; break;
         case 0x06: ascii='c'; break;
         case 0x08: ascii='e'; break;

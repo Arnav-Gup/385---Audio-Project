@@ -33,7 +33,7 @@ Directions below are relative to the new BD, so PCM is an input to Arnav's logic
 | deadline_misses | in | 32 | Saturating count of enabled samples missed while busy, clears on reset |
 | enable | out | 1 | Stop starting new FIR work when 0; drain old work |
 | mute | out | 1 | Silence output without stopping microphone acquisition |
-| mode | out | 2 | 0 bypass, 1 FIR, 2 Robot, 3 Echo |
+| mode | out | 3 | Independent effect mask: bit 0 FIR, bit 1 Robot, bit 2 Echo; values 0..7 stack effects |
 | volume | out | 8 | 0 silent, 255 exact unity; other values multiply by volume/256 |
 | coeff_we | out | 1 | Single-clock accepted coefficient update |
 | coeff_addr | out | 4 | Tap 0 newest through tap 15 oldest |
@@ -48,8 +48,9 @@ The new BD reuses the vacated Lab 7 HDMI address **0x44A00000**, with a **4 KiB*
 | Offset | Name | Access | Implemented behavior |
 |---|---|---|---|
 | 0x00 | CONTROL | RW | bit0 enable, bit1 mute, bit2 Clean, bit3 demo noise, bit4 LMS; all reset 0 |
-| 0x04 | MODE | RW | 0 normal / 1 FIR / 2 Robot / 3 Echo, reset 0 |
+| 0x04 | MODE | RW | Bits [2:0] independently enable FIR / Robot / Echo; combinations 0..7, reset 0 |
 | 0x08 | VOLUME | RW | low 8 bits, reset 64 |
+| 0x14 | PLAYBACK_SPEED | RW | 0..6 map to 0.50x..2.00x in 0.25x steps; reset 2 (1.00x); affects saved clips only |
 | 0x18 | STATUS | RO | bit0 busy; bit1 deadline_misses != 0 |
 | 0x1C | INPUT_LEVEL | RO | unsigned 0..32768 peak / 256 valid raw samples |
 | 0x20 | OUTPUT_LEVEL | RO | unsigned 0..32768 peak / 256 valid output samples |
@@ -133,18 +134,23 @@ fixed-point format, and verification.
   bits are on. Turning LMS off leaves the noise on for A/B; requesting LMS
   without the reference leaves the audio path bypassed and HDMI shows
   `A NO REF`.
-- Effect mode values are 0 Normal/bypass, 1 FIR, 2 Robot, and 3 Echo. UART
-  keys 1/2/6/7 and USB HID top-row keys 1/2/6/7 select those modes. Clean,
-  volume, and mute remain independent controls. Robot flips the PCM sign every
-  80 accepted samples (100 Hz at 16 kHz); Echo adds one half-level sample from
-  4,000 samples earlier using a 4,096-word circular BRAM buffer (250 ms at
-  16 kHz). Echo history validity is cleared at Echo re-entry, enable restart,
-  live/clip source change, and the explicit first decoded sample of each clip.
-  Clip source/start tags are delayed alongside Clean's 3-cycle sample path;
-  the final decoded clip sample remains tagged as replay before returning to
-  live microphone audio. The RAM is not erased on these clears. Clips return to
-  live input after their recorded sample count, so recording a quiet tail lets
-  the 250 ms echo repeat be heard before live audio resumes.
+- Mode is an independent bitmask: bit 0 FIR, bit 1 Robot, bit 2 Echo. UART
+  and USB HID keys 2/6/7 toggle those effects independently; key 1 clears them
+  and clears Clean/LMS while preserving enable, mute, volume, playback speed,
+  and demo-noise state. The effect order is FIR, Robot, Echo, then volume/mute;
+  FIR history continues updating when FIR is bypassed. Clean/LMS remain
+  independent front-end controls. Robot flips polarity every 80 accepted
+  samples (100 Hz at 16 kHz); Echo adds a half-level sample from 4,000 samples
+  earlier using a 4,096-word circular BRAM buffer (250 ms at 16 kHz).
+  Playback-speed register 0x14 steps the replay source index at 0.50x, 0.75x,
+  1.00x, 1.25x, 1.50x, 1.75x, or 2.00x. It uses nearest-neighbor repeat/skip,
+  so it changes pitch and duration; live audio cadence is unchanged. UART `[`/
+  `]` and USB HID bracket keys lower/raise the rate. Echo history validity is
+  cleared at Echo re-entry, enable restart, live/clip source change, and the
+  explicit first decoded sample of each clip. Clip source/start tags remain
+  aligned through Clean's three-cycle sample path and the final replay sample.
+  Clips return to live input after their recorded source length; record a quiet
+  tail if you want the delayed repeat to be heard first.
 - The HDMI dashboard has four equal effect buttons, cyan input and violet
   output peak rings/labels, green output-level and blue 0–255 volume meters,
   a 3-slot clip list, side-by-side waveforms, an independent playback/audio/

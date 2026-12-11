@@ -36,11 +36,26 @@ int main(void)
     ui_key(&d,'e'); assert(regs[0]==(AUDIO_ENABLE|AUDIO_CLEAN));
     ui_key(&d,'2'); assert(regs[AUDIO_MODE/4]==1);
     assert(audio_set_mode(&d,2)==0 && regs[AUDIO_MODE/4]==2);
-    assert(audio_set_mode(&d,3)==0 && regs[AUDIO_MODE/4]==3);
-    assert(audio_set_mode(&d,4)==-1);
-    ui_key(&d,'6'); assert(regs[AUDIO_MODE/4]==2);
-    ui_key(&d,'7'); assert(regs[AUDIO_MODE/4]==3);
+    ui_key(&d,'7'); assert(regs[AUDIO_MODE/4]==6); /* Echo toggles independently. */
+    ui_key(&d,'6'); assert(regs[AUDIO_MODE/4]==4); /* Robot toggle leaves Echo on. */
+    ui_key(&d,'2'); assert(regs[AUDIO_MODE/4]==5);
+    assert(audio_set_mode(&d,7)==0 && regs[AUDIO_MODE/4]==7);
+    assert(audio_set_mode(&d,8)==-1);
+    regs[AUDIO_PLAYBACK_SPEED/4]=2;
+    ui_key(&d,'['); assert(regs[AUDIO_PLAYBACK_SPEED/4]==1);
+    ui_key(&d,']'); assert(regs[AUDIO_PLAYBACK_SPEED/4]==2);
+    audio_set_playback_speed(&d,0); assert(regs[AUDIO_PLAYBACK_SPEED/4]==0);
+    ui_key(&d,'['); assert(regs[AUDIO_PLAYBACK_SPEED/4]==0);
+    ui_key(&d,']'); assert(regs[AUDIO_PLAYBACK_SPEED/4]==1);
+    audio_set_playback_speed(&d,6); assert(regs[AUDIO_PLAYBACK_SPEED/4]==6);
+    ui_key(&d,']'); assert(regs[AUDIO_PLAYBACK_SPEED/4]==6);
+    audio_set_playback_speed(&d,99); assert(regs[AUDIO_PLAYBACK_SPEED/4]==6);
     ui_key(&d,'N'); ui_key(&d,'A');
+    assert(regs[0]==(AUDIO_ENABLE|AUDIO_CLEAN|AUDIO_NOISE|AUDIO_LMS));
+    ui_key(&d,'1');
+    assert(regs[AUDIO_MODE/4]==0 && regs[0]==(AUDIO_ENABLE|AUDIO_NOISE));
+    assert(regs[AUDIO_PLAYBACK_SPEED/4]==6 && regs[AUDIO_VOLUME/4]==128);
+    ui_key(&d,'C'); ui_key(&d,'A');
     assert(regs[0]==(AUDIO_ENABLE|AUDIO_CLEAN|AUDIO_NOISE|AUDIO_LMS));
     assert(audio_load_filter(&d,filter_highpass,10)==0);
     assert(regs[0]==(AUDIO_ENABLE|AUDIO_CLEAN|AUDIO_NOISE|AUDIO_LMS) && regs[31]==(uint16_t)-2048);
@@ -97,10 +112,16 @@ int main(void)
     report[2]=0x10;usb_input_report(&keyboard,&d,report);assert(regs[0]==1);
     report[2]=0; usb_input_report(&keyboard,&d,report);
     report[2]=0x23; usb_input_report(&keyboard,&d,report);
-    assert(regs[AUDIO_MODE/4]==2); /* USB top-row 6 selects Robot. */
+    assert(regs[AUDIO_MODE/4]==2); /* USB top-row 6 toggles Robot. */
     report[2]=0; usb_input_report(&keyboard,&d,report);
     report[2]=0x24; usb_input_report(&keyboard,&d,report);
-    assert(regs[AUDIO_MODE/4]==3); /* USB top-row 7 selects Echo. */
+    assert(regs[AUDIO_MODE/4]==6); /* USB top-row 7 stacks Echo. */
+    report[2]=0; usb_input_report(&keyboard,&d,report);
+    report[2]=0x2f; usb_input_report(&keyboard,&d,report);
+    assert(regs[AUDIO_PLAYBACK_SPEED/4]==5); /* HID [ decreases speed. */
+    report[2]=0; usb_input_report(&keyboard,&d,report);
+    report[2]=0x30; usb_input_report(&keyboard,&d,report);
+    assert(regs[AUDIO_PLAYBACK_SPEED/4]==6); /* HID ] increases speed. */
     report[2]=0; usb_input_report(&keyboard,&d,report);
     regs[AUDIO_CLIP_STATUS/4]=0;
     report[2]=0x22; usb_input_report(&keyboard,&d,report);
