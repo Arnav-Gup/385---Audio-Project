@@ -396,3 +396,26 @@ remain visible in the reports. Hardware-server/JTAG and physical board
 acceptance were not performed; DDR calibration, recording/playback, audio
 quality, and HDMI operation still require Urbana testing. No board was
 programmed and nothing was pushed.
+
+## Dynamic range compression with playback speed and stacked effects
+
+The combined local build applies the compressor after FIR, Robot and Echo
+and before manual volume. **V** toggles it from UART or USB. It starts off.
+UART **S** shows the current setting as `comp=0` or `comp=1`. CONTROL bit 5
+is shared by the BRAM and DDR builds. DDR demo noise and LMS retain bits 3
+and 4. Clip recordings still capture pre-effect PCM.
+
+The 100 MHz audio path shares one four-PE array between the capture FIR,
+programmable FIR, LMS, gain and spectrum. The 40 kHz combined simulation
+checked 384 PCM results, three spectrum windows, and completion counts for
+all five clients. Its maximum audio latency was 80 clocks out of 2,500
+available per sample, with zero missed samples. All 32 RTL benches and both
+host firmware/USB checks passed.
+
+The new DDR project met routed setup and hold timing on the first pass,
+at +0.124 ns and +0.020 ns respectively, with no failing endpoints. It uses
+17 of 75 BRAM tiles and 7 of 120 DSP blocks across the full design. DRC
+reported zero errors and 10 advisories. CDC findings retain the same counts
+as the previous DDR build, including the existing critical MIG reset path.
+Program only the matching hardware and firmware from `build/ddr_dynamics`.
+Urbana calibration, USB, HDMI and listening checks remain pending.
