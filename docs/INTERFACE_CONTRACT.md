@@ -39,7 +39,7 @@ Directions below are relative to the new BD, so PCM is an input to Arnav's logic
 | coeff_addr | out | 4 | Tap 0 newest through tap 15 oldest |
 | coeff_data | out | signed 16 | Q1.15 bits |
 
-No ready/backpressure port exists on visualization taps. Do not gate live audio on graphics activity. Independent snapshots are coherent individually but are not guaranteed input/output time-aligned.
+No ready/backpressure port exists on visualization taps. Do not gate live audio on graphics activity. Independent snapshots are coherent individually but are not guaranteed input/output time-aligned. The [particle visualizer](HARDWARE_PARTICLES.md) passively observes processed PCM and uses a separate coherent feature snapshot.
 
 ## Register map
 

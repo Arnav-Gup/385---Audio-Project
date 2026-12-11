@@ -16,7 +16,7 @@ module ui_renderer #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
     logic [6:0] character;
     logic [7:0] font_row;
     logic [255:0] text_line;
-    integer col, dx, dy, radius_metric, input_radius, output_radius;
+    integer col;
     integer slot_row, seconds, hundredths, meter_index, level_segments, volume_segments;
 
     font_rom font_rm_instance (.addr({character, drawY[3:0]}), .data(font_row));
@@ -75,19 +75,13 @@ module ui_renderer #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
         end
     endfunction
 
-    // Panel positions follow the supplied screenshot: level rings and clips
-    // share the upper half; raw/processed traces occupy the two lower panels.
+    // The upper left panel hosts the audio-reactive geometry and level bars.
     always_comb begin
-        dx = (drawX >= 78) ? int'(drawX)-78 : 78-int'(drawX);
-        dy = (drawY >= 98) ? int'(drawY)-98 : 98-int'(drawY);
-        radius_metric = (dx > dy) ? dx+(dy>>1) : dy+(dx>>1);
-        input_radius = 12 + ((input_level >= 65536) ? 28 : int'(input_level >> 11));
-        output_radius = 16 + ((output_level >= 65536) ? 28 : int'(output_level >> 11));
         background = 12'h111;
         if (drawX >= 16 && drawX < 624 && drawY >= 8 && drawY < 472)
             background = 12'h112;
 
-        // Upper left peak-ring panel and right-side clip library.
+        // Upper left visualizer and right-side clip library.
         if (drawX >= 16 && drawX < 312 && drawY >= 48 && drawY < 176)
             background = 12'h123;
         if (drawX >= 328 && drawX < 624 && drawY >= 48 && drawY < 176)
@@ -106,15 +100,11 @@ module ui_renderer #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
                 ((int'(drawY)-80) % 32) < 28)
                 background = 12'h35c;
         end
-        // Distinct cyan input and violet output peak rings.
-        if (drawX < 312 && drawY < 176) begin
-            if (radius_metric >= input_radius && radius_metric < input_radius+3)
-                background = 12'h39e;
-            if (radius_metric >= output_radius && radius_metric < output_radius+3)
-                background = 12'hb7d;
-        end
-        if (drawX >= 128 && drawX < 140 && drawY >= 68 && drawY < 80) background = 12'h39e;
-        if (drawX >= 128 && drawX < 140 && drawY >= 100 && drawY < 112) background = 12'hb7d;
+        // Input and output peak bars occupy the right edge of the visualizer.
+        if (drawX >= 216 && drawX < 280 && drawY >= 81 && drawY < 85)
+            background = (drawX - 10'd216 < {3'd0,input_level[15:9]}) ? 12'h39e : 12'h345;
+        if (drawX >= 216 && drawX < 280 && drawY >= 113 && drawY < 117)
+            background = (drawX - 10'd216 < {3'd0,output_level[15:9]}) ? 12'hb7d : 12'h345;
 
         // Eight-segment level and volume bars; active segments use green/blue.
         level_segments = (int'(output_level)*8 + 32767) >> 15;
@@ -168,12 +158,12 @@ module ui_renderer #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
             end
         end
         if (drawY[9:4] == 4) begin
-            if (drawX >= 152 && drawX < 312) begin col = (int'(drawX)-152) >>> 3; text_line = "INPUT PEAK                      "; end
+            if (drawX < 216) begin col = (int'(drawX)-32) >>> 3; text_line = line_prefix("VISUALIZER", 10); end
+            else if (drawX < 312) begin col = (int'(drawX)-216) >>> 3; text_line = line_prefix("INPUT PEAK", 10); end
             else begin col = (int'(drawX)-344) >>> 3; text_line = "CLIP LIBRARY                    "; end
         end
-        if (drawY[9:4] == 6 && drawX >= 152 && drawX < 312) begin
-            col = (int'(drawX)-152) >>> 3;
-            text_line = "OUTPUT PEAK                     ";
+        if (drawY[9:4] == 6 && drawX >= 216 && drawX < 312) begin
+            col = (int'(drawX)-216) >>> 3; text_line = line_prefix("OUTPUT PEAK", 11);
         end
         if (drawY[9:4] == 9 && drawX >= 32 && drawX < 136) begin
             col = (int'(drawX)-32) >>> 3;
