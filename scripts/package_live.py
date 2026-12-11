@@ -10,7 +10,7 @@ import zipfile
 root = Path(__file__).resolve().parents[1]
 target = sys.argv[2] if len(sys.argv) > 2 else "live"
 assert target in ("live", "ddr")
-out = root / "build" / target
+out = Path(sys.argv[3]).resolve() if len(sys.argv) > 3 else root / "build" / target
 stem = f"voicelab_{target}"
 digest = lambda data: hashlib.sha256(data).hexdigest()
 bit, xsa, elf = [out / f"{stem}.{ext}" for ext in ("bit", "xsa", "elf")]
@@ -53,13 +53,13 @@ files += [p for folder in ("rtl", "firmware", "constraints", "scripts", "tests")
           if p.is_file() and "__pycache__" not in p.parts]
 manifest = {
     "target": "voicelab_live_top", "variant": target, "tool_version": "Vivado/Vitis 2022.2",
-    "hardware_acceptance": "Board acceptance pending for the Clean A/B toggle and clip library: verify Clean reset-off, C toggling, persistent HDMI Clean status during replay, fixed-volume Normal/FIR A/B listening, record/stop, overwrite protection, delete and mute behavior. Digital tests do not establish analog noise reduction.",
+    "hardware_acceptance": "Pending Urbana acceptance of DDR calibration, 40 kHz clip recording/playback, four audio modes, Echo tail, Robot pitch, Clean toggle, deterministic N/A LMS cancellation demo, and updated HDMI behavior. Simulation and package checks do not establish board behavior.",
     "rtl_tests_passed": test_names,
     "sha256": {p.relative_to(root).as_posix(): digest(p.read_bytes()) for p in files},
 }
 if target == "ddr":
     config = root / "reference/urbana_ddr3/urbana_ddr3.prj"
     manifest["sha256"][config.relative_to(root).as_posix()] = digest(config.read_bytes())
-    manifest["hardware_acceptance"] = "DDR calibration and 40 kHz recording/playback on Urbana pending."
+    manifest["DDR3 configuration"] = "Urbana MIG project; DDR calibration and board audio acceptance are pending."
 (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 print("PASS: live embedded BIT, platform XSA, ELF and imported firmware all match")

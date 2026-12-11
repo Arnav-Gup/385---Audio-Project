@@ -188,8 +188,16 @@ int main(void)
     send_key(0);   /* Release. */
     send_key(0x1f);
     assert(calls == 2 && last_key == '2');
+    send_key(0x23); /* Top-row 6 selects Robot. */
+    assert(calls == 3 && last_key == '6');
+    send_key(0x24); /* Top-row 7 selects Echo. */
+    assert(calls == 4 && last_key == '7');
     send_key(0x06); /* C toggles audio cleanup. */
-    assert(calls == 3 && last_key == 'c');
+    assert(calls == 5 && last_key == 'c');
+    send_key(0x11); /* HID 0x11 maps to N noise toggle. */
+    assert(calls == 6 && last_key == 'n');
+    send_key(0x04); /* HID 0x04 maps to A LMS toggle. */
+    assert(calls == 7 && last_key == 'a');
 
     set_device(0, 0);
     tick(20);
@@ -197,7 +205,7 @@ int main(void)
     tick(120);
     assert(progress == 3);
     send_key(0x1f); /* Reconnect clears held-key state. */
-    assert(calls == 4 && last_key == '2');
+    assert(calls == 8 && last_key == '2');
     puts("PASS: USB SPI, full/low-speed boot enumeration, key delivery and hotplug");
     return 0;
 }

@@ -8,6 +8,7 @@ module tb_audio_clip_library;
     logic live_valid=0;
     wire signed [15:0] source_sample;
     wire source_valid;
+    wire source_is_clip, source_clip_start;
     wire [2:0] occupied;
     wire recording,playing,library_full;
     wire [1:0] active_slot;
@@ -19,6 +20,7 @@ module tb_audio_clip_library;
     logic signed [15:0] full_live_sample=16'sd1234;
     wire signed [15:0] full_source_sample;
     wire full_source_valid;
+    wire full_source_is_clip, full_source_clip_start;
     wire [2:0] full_occupied;
     wire full_recording, full_playing, full_library_full;
     wire [1:0] full_active_slot;
@@ -30,6 +32,7 @@ module tb_audio_clip_library;
         .record_toggle(full_record_toggle), .play_command(1'b0), .delete_command(1'b0),
         .live_sample(full_live_sample), .live_valid(full_live_valid),
         .source_sample(full_source_sample), .source_valid(full_source_valid),
+        .source_is_clip(full_source_is_clip), .source_clip_start(full_source_clip_start),
         .occupied(full_occupied), .recording(full_recording), .playing(full_playing),
         .library_full(full_library_full), .active_slot(full_active_slot),
         .sample_count(full_sample_count), .duration_hundredths(full_duration_hundredths),

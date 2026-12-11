@@ -14,6 +14,8 @@ module audio_clip_library #(
     input logic live_valid,
     output logic signed [15:0] source_sample,
     output logic source_valid,
+    output logic source_is_clip, // Sideband aligned with source_valid; remains set for final pending decoded sample.
+    output logic source_clip_start, // One pulse with the first decoded sample of every replay.
     output logic [2:0] occupied,
     output logic recording, playing, library_full,
     output logic [1:0] active_slot,
@@ -36,6 +38,7 @@ module audio_clip_library #(
     logic [7:0] pending_code;
     logic pending_valid;
     logic decode_valid_q, decode_sign_q;
+    logic first_clip_pending;
     logic [15:0] decode_magnitude_q;
     // Hundredth-second display state. Keeping this count beside the sample
     // counters avoids a wide sample_count / 160 divider in the audio clock.
@@ -162,6 +165,9 @@ module audio_clip_library #(
             sample_count <= 0;
             source_sample <= 0;
             source_valid <= 0;
+            source_is_clip <= 0;
+            source_clip_start <= 0;
+            first_clip_pending <= 0;
             pending_valid <= 0;
             decode_valid_q <= 0;
             decode_sign_q <= 0;
@@ -174,10 +180,12 @@ module audio_clip_library #(
             end
         end else begin
             source_valid <= 0;
+            source_clip_start <= 0;
             decode_valid_q <= pending_valid;
             if (!playing && !play_command && !pending_valid && !decode_valid_q && live_valid) begin
                 source_sample <= live_sample;
                 source_valid <= 1;
+                source_is_clip <= 0;
             end
             if (record_toggle) begin
                 if (recording) begin
@@ -230,6 +238,7 @@ module audio_clip_library #(
                 read_count <= 0;
                 sample_count <= lengths[selected_slot];
                 playing <= 1;
+                first_clip_pending <= 1;
                 pending_address <= {selected_slot, 16'd0};
             end
             if (playing && live_valid) begin
@@ -251,6 +260,9 @@ module audio_clip_library #(
             if (decode_valid_q) begin
                 source_sample <= decode_sign_q ? -$signed(decode_magnitude_q) : $signed(decode_magnitude_q);
                 source_valid <= 1;
+                source_is_clip <= 1;
+                source_clip_start <= first_clip_pending;
+                first_clip_pending <= 0;
             end
         end
     end

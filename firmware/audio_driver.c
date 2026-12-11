@@ -12,7 +12,7 @@ void audio_write(const audio_device *dev, unsigned offset, uint32_t value)
 }
 int audio_set_mode(audio_device *dev, unsigned mode)
 {
-    if (mode > 1) return -1; /* Robot/echo are reserved in baseline. */
+    if (mode > 3) return -1; /* 2=Robot and 3=Echo; the other values are invalid. */
     audio_write(dev, AUDIO_MODE, mode);
     return audio_read(dev, AUDIO_MODE) == mode ? 0 : -1;
 }
@@ -28,7 +28,8 @@ int audio_load_filter(audio_device *dev, const int16_t taps[16], unsigned timeou
 {
     uint32_t saved_control = audio_read(dev, AUDIO_CONTROL);
     unsigned i;
-    audio_write(dev, AUDIO_CONTROL, (saved_control & AUDIO_CLEAN) | AUDIO_MUTE); /* Disable new FIR work without changing Clean selection. */
+    audio_write(dev, AUDIO_CONTROL,
+        (saved_control & (AUDIO_CLEAN|AUDIO_NOISE|AUDIO_LMS)) | AUDIO_MUTE);
     while (audio_read(dev, AUDIO_STATUS) & AUDIO_BUSY) {
         if (timeout_polls == 0) return -1; /* Remain disabled/muted on failure. */
         --timeout_polls;
@@ -38,7 +39,8 @@ int audio_load_filter(audio_device *dev, const int16_t taps[16], unsigned timeou
         if ((uint16_t)audio_read(dev, AUDIO_COEFF_BASE + 4*i) != (uint16_t)taps[i])
             return -2; /* Keep partially updated bank disabled. */
     }
-    audio_write(dev, AUDIO_CONTROL, saved_control & (AUDIO_ENABLE | AUDIO_MUTE | AUDIO_CLEAN));
+    audio_write(dev, AUDIO_CONTROL,
+        saved_control & (AUDIO_ENABLE | AUDIO_MUTE | AUDIO_CLEAN | AUDIO_NOISE | AUDIO_LMS));
     return 0;
 }
 int audio_initialize(audio_device *dev, uintptr_t base)

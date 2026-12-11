@@ -11,6 +11,8 @@ module ddr_clip_library #(
     input logic live_valid,
     output logic signed [15:0] source_sample,
     output logic source_valid,
+    output logic source_is_clip,
+    output logic source_clip_start,
     output logic [2:0] occupied,
     output logic recording, playing, library_full,
     output logic [1:0] active_slot,
@@ -73,12 +75,16 @@ module ddr_clip_library #(
             failed <= 0;
             source_sample <= 0;
             source_valid <= 0;
+            source_is_clip <= 0;
+            source_clip_start <= 0;
             for (int i = 0; i < 3; i++) begin
                 lengths[i] <= 0;
                 durations[i] <= 0;
             end
         end else begin
             source_valid <= live_valid;
+            source_is_clip <= 1'b0;
+            source_clip_start <= 1'b0;
             if (live_valid) source_sample <= live_sample;
             if (transfer) begin
                 outstanding <= 1;
@@ -160,6 +166,10 @@ module ddr_clip_library #(
                     if (live_valid) begin
                         if (word_valid) begin
                             source_sample <= word_buffer[count[1:0]*16 +: 16];
+                            // Tag only decoded samples actually published from DDR.
+                            // Prefetch and underrun fallback continue to be live audio.
+                            source_is_clip <= 1'b1;
+                            source_clip_start <= (count == 0);
                             count <= count + 1'b1;
                             if (count[1:0] == 3) word_valid <= 0;
                             if (count + 1'b1 == lengths[active_slot]) state <= DRAIN;

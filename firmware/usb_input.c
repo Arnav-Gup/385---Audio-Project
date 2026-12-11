@@ -15,6 +15,8 @@ int usb_input_report(usb_keyboard_state *state, audio_device *dev, const uint8_t
         if (!key || held) continue;
         switch (key) {
         case 0x1e: ascii='1'; break;
+        case 0x23: ascii='6'; break;
+        case 0x24: ascii='7'; break;
         case 0x1f: ascii='2'; break;
         case 0x2e: ascii='+'; break;
         case 0x2d: ascii='-'; break;
@@ -22,6 +24,8 @@ int usb_input_report(usb_keyboard_state *state, audio_device *dev, const uint8_t
         case 0x06: ascii='c'; break;
         case 0x08: ascii='e'; break;
         case 0x07: ascii='d'; break;
+        case 0x11: ascii='n'; break;
+        case 0x04: ascii='a'; break;
         case 0x0f: ascii='l'; break;
         case 0x0b: ascii='h'; break;
         case 0x20: ascii='3'; break;

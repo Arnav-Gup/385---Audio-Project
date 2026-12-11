@@ -1,0 +1,87 @@
+`timescale 1ns / 1ps
+// Check that Robot/Echo sample-domain timing scales with the 40 kHz DDR path.
+module tb_audio_effect_modes_ddr;
+    logic clk=0, rst=1;
+    always #5 clk=~clk;
+    logic enable=1, mute=0, clean_enable=0, noise_inject_enable=0, lms_cancel_enable=0, coeff_we=0;
+    logic [1:0] mode=2;
+    logic [7:0] volume=255;
+    logic coeff_addr=0;
+    logic signed [15:0] coeff_data=0;
+    logic [1:0] clip_slot=0;
+    logic clip_record_toggle=0, clip_play_command=0, clip_delete_command=0;
+    logic mic_data=0, memory_ready=0, request_ready=0, response_valid=0;
+    logic response_error=0;
+    logic [63:0] response_data=0;
+    wire request_valid, request_write;
+    wire [26:0] request_address;
+    wire [63:0] request_data;
+    wire mic_clk, pwm_out, pcm_in_valid, pcm_out_valid, fir_busy, overrun;
+    wire signed [15:0] pcm_in, pcm_out;
+    wire [31:0] deadline_misses;
+    wire [2:0] clip_occupied;
+    wire clip_recording, clip_playing, clip_library_full;
+    wire [1:0] clip_active_slot;
+    wire [16:0] clip_sample_count;
+    wire [9:0] clip_duration_hundredths;
+    wire [29:0] clip_durations;
+
+    logic signed [15:0] injected_sample=0;
+    audio_pipeline #(
+        .MIC_HALF_CYCLES(2), .MIC_STARTUP_BITS(0), .BITS_PER_SAMPLE(125),
+        .FIR_TAPS(1), .FIR_PES(1), .USE_URBANA_CIC(0), .DDR_CLIPS(1),
+        .ENABLE_SPEECH_CLEANUP(1), .PWM_W(4)
+    ) dut (.*);
+
+    int robot_index=0, robot_outputs=0;
+    int echo_index=0, echo_outputs=0;
+    logic check_robot=0, check_echo=0;
+    always @(posedge clk) begin
+        #1;
+        if (check_robot && pcm_out_valid) begin
+            logic expected_positive;
+            expected_positive = (((robot_index / 200) % 2) == 0) == ((robot_index % 2) == 0);
+            if (($signed(pcm_out) > 0) !== expected_positive)
+                $fatal(1,"40 kHz Robot polarity sample %0d got %0d",robot_index,$signed(pcm_out));
+            robot_index++;
+            robot_outputs++;
+        end
+        if (check_echo && pcm_out_valid) begin
+            logic signed [15:0] expected_echo;
+            expected_echo = (echo_index == 0) ? 16'sd20000 :
+                            (echo_index == 10000) ? 16'sd10000 : 16'sd0;
+            if ($signed(pcm_out) !== expected_echo)
+                $fatal(1,"40 kHz Echo sample %0d got %0d expected %0d",echo_index,$signed(pcm_out),expected_echo);
+            echo_index++;
+            echo_outputs++;
+        end
+    end
+
+    task automatic inject(input logic signed [15:0] value);
+        @(negedge clk);
+        injected_sample=value;
+        force dut.live_pcm=injected_sample;
+        force dut.live_pcm_valid=1'b1;
+        @(negedge clk); force dut.live_pcm_valid=1'b0;
+        repeat(34) @(negedge clk);
+        if (deadline_misses != 0) $fatal(1,"40 kHz effect path deadline miss");
+    endtask
+
+    initial begin
+        repeat(4) @(negedge clk); rst=0;
+        check_robot=1;
+        for (int i=0;i<400;i++) inject((i%2) ? -16'sd1000 : 16'sd1000);
+        check_robot=0;
+        if (robot_outputs != 400) $fatal(1,"40 kHz Robot valid count %0d",robot_outputs);
+
+        mode=3;
+        check_echo=1;
+        for (int i=0;i<=10000;i++) inject((i==0) ? 16'sd20000 : 16'sd0);
+        check_echo=0;
+        if (echo_outputs != 10001) $fatal(1,"40 kHz Echo valid count %0d",echo_outputs);
+        if (overrun || deadline_misses != 0) $fatal(1,"40 kHz effect modes missed their PCM schedule");
+        $display("PASS tb_audio_effect_modes_ddr (200-sample Robot phase, 10,000-sample Echo delay)");
+        $finish;
+    end
+    initial begin #100000000; $fatal(1,"DDR effect-mode test watchdog"); end
+endmodule

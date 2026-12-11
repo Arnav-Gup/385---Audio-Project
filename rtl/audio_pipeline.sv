@@ -1,10 +1,10 @@
 `timescale 1ns / 1ps
 
 // Connects the microphone, PCM decimator, programmable FIR and PWM output.
-// Mode 0 is passthrough and mode 1 is FIR. Both modes pass accepted samples
-// through the FIR to keep its history current. Both publish a result on the
-// same FIR completion event when enabled. Mode, gain and mute are captured per sample.
-// A new PCM word arrives every 6250 clocks at the baseline rates. An
+// Modes 0/1 are passthrough/FIR, mode 2 is robot, and mode 3 is echo. All modes pass accepted samples
+// through the FIR to keep its history current. Each mode publishes on its own
+// aligned valid pulse. Mode, gain and mute are captured per sample.
+// PCM arrives every 6,250 clocks at 16 kHz or every 2,500 clocks at 40 kHz. An
 // unexpected arrival while enabled and busy increments the deadline counter.
 module audio_pipeline #(
     parameter int DATA_W          = 16,    // Signed PCM word width
@@ -21,7 +21,9 @@ module audio_pipeline #(
     parameter bit DDR_CLIPS = 0,
     parameter bit ENABLE_CLIP_LIBRARY = 0, // Opt in only on the fully integrated live design
     parameter bit ENABLE_SPEECH_CLEANUP = 0, // Opt in to the shared live/replay conditioner
-    parameter bit URBANA_HEADPHONE_OUTPUT = 0 // Center PCM and apply safe listening gain
+    parameter bit URBANA_HEADPHONE_OUTPUT = 0, // Center PCM and apply safe listening gain
+    parameter bit ENABLE_SPECTRUM = 0, // Analyze accepted FIR input PCM in the background
+    parameter bit ENABLE_LMS_DEMO = 0 // Opt in to a synthetic DDR3 noise reference
 )(
     input logic clk,       // Shared system clock (100 MHz on Urbana)
     input logic rst,       // Synchronous active-high reset
@@ -34,6 +36,8 @@ module audio_pipeline #(
     input logic [7:0] volume,   // 0=silent, 255=unity, intermediate values scale by volume/256
     input logic mute,           // Send zero PCM for a sample accepted while mute is high
     input logic clean_enable,   // Enable optional cleanup before Normal/FIR selection
+    input logic noise_inject_enable, // Demo-only deterministic noise source, reset off
+    input logic lms_cancel_enable,   // LMS cancellation request, reset off
     input logic coeff_we,       // FIR write strobe, accepted only while disabled and idle
     input logic [((FIR_TAPS > 1) ? $clog2(FIR_TAPS) : 1)-1:0] coeff_addr, // Tap index
     input logic signed [COEFF_W-1:0] coeff_data, // Encoded FIR coefficient
@@ -64,26 +68,49 @@ module audio_pipeline #(
     wire pdm_bit, pdm_valid; // Captured microphone data and one-clock capture strobe
     wire signed [DATA_W-1:0] live_pcm, source_pcm;
     wire live_pcm_valid, source_pcm_valid;
+    wire source_is_clip, source_clip_start;
+    wire signed [DATA_W-1:0] frontend_pcm;
+    wire frontend_valid, frontend_is_clip, frontend_clip_start;
+    localparam bit LMS_ENABLED = ENABLE_LMS_DEMO && DDR_CLIPS && DATA_W == 16 && COEFF_W == 16;
+    wire signed [15:0] lms_noisy, lms_reference, lms_residual;
+    wire lms_ready, lms_valid, lms_miss;
+    wire lms_path_requested = LMS_ENABLED && noise_inject_enable && lms_cancel_enable;
+    wire lms_input_valid = lms_path_requested && source_pcm_valid;
     wire signed [DATA_W-1:0] fir_sample; // Filtered PCM before volume adjustment
     wire signed [DATA_W-1:0] conditioned_pcm; // Optional cleanup result; raw source is displayed/recorded
     wire conditioned_valid; // Cleanup latency-aligned sample strobe
+    logic [3:0] clip_kind_delay, clip_start_delay;
+    wire conditioned_is_clip, conditioned_clip_start;
     wire core_busy;                    // FIR core still computing
     wire fir_valid;                     // FIR completion for the saved input sample
+    wire signed [DATA_W-1:0] robot_sample, echo_sample;
+    wire robot_valid, echo_valid;
 
     logic signed [DATA_W-1:0] saved_sample; // Original PCM for the passthrough result
-    logic use_fir;                         // Held mode for the in-flight sample
+    logic [1:0] saved_mode;                // Mode captured with the in-flight PCM sample
+    logic previous_echo_mode, previous_echo_source_clip;
     logic [7:0] saved_volume;              // Held gain for the in-flight sample
     logic was_enabled;                    // Detect a disable edge even between PCM samples.
     logic playback_silent;              // Mute state aligned with pcm_out_valid
     logic saved_mute;                      // Held mute for the in-flight sample
-    wire signed [DATA_W-1:0] selected_sample; // Matched FIR or raw amplitude
+    logic signed [DATA_W-1:0] selected_sample; // Matched bypass/FIR/robot/echo amplitude
+    wire selected_valid;
     wire signed [DATA_W+8:0] volume_product;  // Wide signed product including gain bits
     wire signed [DATA_W+8:0] volume_scaled;   // Product after removing the 8 gain bits
 
     assign fir_busy = core_busy || fir_valid;
     assign overrun = (deadline_misses != 0);
 
-    assign selected_sample = use_fir ? fir_sample : saved_sample;
+    always_comb begin
+        case (saved_mode)
+            2'd0: selected_sample = saved_sample;
+            2'd1: selected_sample = fir_sample;
+            2'd2: selected_sample = robot_sample;
+            default: selected_sample = echo_sample;
+        endcase
+    end
+    assign selected_valid = (saved_mode == 2'd2) ? robot_valid :
+                            (saved_mode == 2'd3) ? echo_valid : fir_valid;
     assign volume_product  = selected_sample * $signed({1'b0, saved_volume});
     assign volume_scaled   = volume_product >>> 8;
 
@@ -114,7 +141,8 @@ module audio_pipeline #(
             .record_toggle(clip_record_toggle), .play_command(clip_play_command),
             .delete_command(clip_delete_command), .live_sample(live_pcm),
             .live_valid(live_pcm_valid), .source_sample(source_pcm),
-            .source_valid(source_pcm_valid), .occupied(clip_occupied),
+            .source_valid(source_pcm_valid), .source_is_clip(source_is_clip),
+            .source_clip_start(source_clip_start), .occupied(clip_occupied),
             .recording(clip_recording), .playing(clip_playing), .library_full(clip_library_full),
             .active_slot(clip_active_slot), .sample_count(clip_sample_count),
             .slot_durations(clip_durations), .active_seconds(active_seconds),
@@ -133,6 +161,7 @@ module audio_pipeline #(
             .delete_command(clip_delete_command), .live_sample(live_pcm),
             .live_valid(live_pcm_valid), .source_sample(source_pcm),
             .source_valid(source_pcm_valid), .occupied(clip_occupied),
+            .source_is_clip(source_is_clip), .source_clip_start(source_clip_start),
             .recording(clip_recording), .playing(clip_playing), .library_full(clip_library_full),
             .active_slot(clip_active_slot), .sample_count(clip_sample_count),
             .duration_hundredths(clip_duration_hundredths), .slot_durations(clip_durations)
@@ -140,6 +169,8 @@ module audio_pipeline #(
     end else begin : g_live_source_only
         assign source_pcm = live_pcm;
         assign source_pcm_valid = live_pcm_valid;
+        assign source_is_clip = 1'b0;
+        assign source_clip_start = 1'b0;
         assign clip_occupied = '0;
         assign clip_recording = 1'b0;
         assign clip_playing = 1'b0;
@@ -155,27 +186,148 @@ module audio_pipeline #(
         assign request_address = '0;
         assign request_data = '0;
     end
-    assign pcm_in = source_pcm;
     assign pcm_in_valid = source_pcm_valid;
+    if (LMS_ENABLED) begin : g_lms_demo
+        logic [15:0] noise_lfsr;
+        logic signed [15:0] delayed_noise_q;
+        logic signed [15:0] bypass_sample_q;
+        logic bypass_valid_q, bypass_is_clip_q, bypass_clip_start_q;
+        logic lms_is_clip_q, lms_clip_start_q;
+        wire signed [15:0] noise_sample = noise_lfsr[0] ? 16'sd8192 : -16'sd8192;
+        wire signed [16:0] reference_mix = $signed(source_pcm) +
+                                          (noise_inject_enable ? ($signed(delayed_noise_q) >>> 1) : 17'sd0);
+        assign lms_reference = noise_sample;
+        assign lms_noisy = (reference_mix > 17'sd32767) ? 16'sh7fff :
+                           (reference_mix < -17'sd32768) ? 16'sh8000 : reference_mix[15:0];
+
+        // Advance the deterministic reference for every valid PCM input, even
+        // while noise or LMS is bypassed, so toggling A/B does not pause it.
+        always_ff @(posedge clk) begin
+            if (rst) begin
+                noise_lfsr <= 16'hc7f1;
+                delayed_noise_q <= '0;
+            end else if (source_pcm_valid) begin
+                noise_lfsr <= {noise_lfsr[14:0],
+                    noise_lfsr[15] ^ noise_lfsr[13] ^ noise_lfsr[12] ^ noise_lfsr[10]};
+                delayed_noise_q <= noise_sample;
+            end
+        end
+
+        // Either accept the pair into LMS, or publish the injected/bypass PCM
+        // one cycle later. The pending LMS result retains its input tags if a
+        // control toggle occurs while the MAC work is in flight.
+        always_ff @(posedge clk) begin
+            if (rst) begin
+                bypass_sample_q <= '0;
+                bypass_valid_q <= 1'b0;
+                bypass_is_clip_q <= 1'b0;
+                bypass_clip_start_q <= 1'b0;
+                lms_is_clip_q <= 1'b0;
+                lms_clip_start_q <= 1'b0;
+            end else begin
+                bypass_valid_q <= 1'b0;
+                if (source_pcm_valid) begin
+                    if (lms_path_requested && lms_ready) begin
+                        lms_is_clip_q <= source_is_clip;
+                        lms_clip_start_q <= source_clip_start;
+                    end else begin
+                        bypass_sample_q <= lms_noisy;
+                        bypass_valid_q <= 1'b1;
+                        bypass_is_clip_q <= source_is_clip;
+                        bypass_clip_start_q <= source_clip_start;
+                    end
+                end
+            end
+        end
+
+        assign pcm_in = lms_noisy; // HDMI input trace shows optional injected noise.
+        assign frontend_pcm = lms_valid ? lms_residual : bypass_sample_q;
+        assign frontend_valid = lms_valid || bypass_valid_q;
+        assign frontend_is_clip = lms_valid ? lms_is_clip_q : bypass_is_clip_q;
+        assign frontend_clip_start = lms_valid ? lms_clip_start_q : bypass_clip_start_q;
+        assign lms_miss = (lms_input_valid && !lms_ready) || (lms_valid && bypass_valid_q);
+    end else begin : g_no_lms
+        assign pcm_in = source_pcm;
+        assign frontend_pcm = source_pcm;
+        assign frontend_valid = source_pcm_valid;
+        assign frontend_is_clip = source_is_clip;
+        assign frontend_clip_start = source_clip_start;
+        assign lms_noisy = '0;
+        assign lms_reference = '0;
+        assign lms_miss = 1'b0;
+    end
 
     if (ENABLE_SPEECH_CLEANUP && DATA_W == 16) begin : g_speech_cleanup
-        audio_speech_cleanup cleanup (
+        audio_speech_cleanup #(.DC_SHIFT(DDR_CLIPS ? 6 : 5)) cleanup (
             .clk(clk), .rst(rst), .clean_enable(clean_enable),
-            .sample_in(source_pcm), .sample_valid(source_pcm_valid),
+            .sample_in(frontend_pcm), .sample_valid(frontend_valid),
             .sample_out(conditioned_pcm), .output_valid(conditioned_valid)
         );
     end else begin : g_no_speech_cleanup
-        assign conditioned_pcm = source_pcm;
-        assign conditioned_valid = source_pcm_valid;
+        assign conditioned_pcm = frontend_pcm;
+        assign conditioned_valid = frontend_valid;
     end
+
+    // Carry the replay/source markers through the same three cycles as Clean.
+    // A tag is acted on only with conditioned_valid, so idle clocks are harmless.
+    always_ff @(posedge clk) begin
+        if (rst) begin
+            clip_kind_delay <= '0;
+            clip_start_delay <= '0;
+        end else begin
+            clip_kind_delay <= {clip_kind_delay[2:0], frontend_is_clip};
+            clip_start_delay <= {clip_start_delay[2:0], frontend_clip_start};
+        end
+    end
+    assign conditioned_is_clip = (ENABLE_SPEECH_CLEANUP && DATA_W == 16) ? clip_kind_delay[3] : frontend_is_clip;
+    assign conditioned_clip_start = (ENABLE_SPEECH_CLEANUP && DATA_W == 16) ? clip_start_delay[3] : frontend_clip_start;
+
+    robot_effect #(.DATA_W(DATA_W),
+                   .HALF_PERIOD_SAMPLES(DDR_CLIPS ? 200 : 80),
+                   .DC_SHIFT(DDR_CLIPS ? 7 : 6)) robot (
+        .clk(clk), .rst(rst), .sample_in(conditioned_pcm),
+        .sample_valid(conditioned_valid && enable && !fir_busy && mode == 2'd2),
+        .sample_out(robot_sample), .output_valid(robot_valid)
+    );
+
+    // Echo state is retained only across consecutive Echo samples from one
+    // source. Re-entry, live/replay changes, and each replay start clear its
+    // validity bookkeeping; the RAM itself is not reset.
+    wire echo_sample_valid = conditioned_valid && enable && !fir_busy && mode == 2'd3;
+    wire echo_clear = echo_sample_valid &&
+        (!previous_echo_mode || (conditioned_is_clip != previous_echo_source_clip) || conditioned_clip_start);
+    always_ff @(posedge clk) begin
+        if (rst) begin
+            previous_echo_mode <= 1'b0;
+            previous_echo_source_clip <= 1'b0;
+        end else if (!enable) begin
+            previous_echo_mode <= 1'b0;
+        end else if (conditioned_valid) begin
+            previous_echo_mode <= enable && (mode == 2'd3);
+            if (mode == 2'd3)
+                previous_echo_source_clip <= conditioned_is_clip;
+        end
+    end
+    echo_effect #(.DATA_W(DATA_W),
+                  .BUFFER_DEPTH(DDR_CLIPS ? 16384 : 4096),
+                  .DELAY_SAMPLES(DDR_CLIPS ? 10000 : 4000)) echo (
+        .clk(clk), .rst(rst), .clear_history(echo_clear),
+        .sample_in(conditioned_pcm), .sample_valid(echo_sample_valid),
+        .sample_out(echo_sample), .output_valid(echo_valid)
+    );
 
     fir_top #(
         .NUM_TAPS(FIR_TAPS), .NUM_PE(FIR_PES), .DATA_W(DATA_W),
-        .COEFF_W(COEFF_W), .COEFF_FRAC(COEFF_FRAC), .RESET_COEFF(RESET_COEFF)
+        .COEFF_W(COEFF_W), .COEFF_FRAC(COEFF_FRAC), .RESET_COEFF(RESET_COEFF),
+        .ENABLE_SPECTRUM(ENABLE_SPECTRUM), .ENABLE_LMS(LMS_ENABLED)
     ) fir (
         .clk(clk), .reset(rst), .sample_in(conditioned_pcm), .sample_valid(conditioned_valid && enable && !fir_busy),
         .coeff_we(coeff_we && !enable && !fir_busy), .coeff_addr(coeff_addr), .coeff_data(coeff_data),
-        .sample_out(fir_sample), .output_valid(fir_valid), .busy(core_busy)
+        .sample_out(fir_sample), .output_valid(fir_valid), .busy(core_busy),
+        .lms_noisy_sample(lms_noisy), .lms_reference_sample(lms_reference),
+        .lms_sample_valid(lms_input_valid),
+        .lms_adapt_enable(enable && noise_inject_enable && lms_cancel_enable),
+        .lms_sample_ready(lms_ready), .lms_cleaned_sample(lms_residual), .lms_output_valid(lms_valid)
     );
 
     wire signed [DATA_W-1:0] playback_sample;
@@ -199,7 +351,7 @@ module audio_pipeline #(
     always_ff @(posedge clk) begin
         if (rst) begin
             saved_sample  <= '0;
-            use_fir       <= 1'b0;
+            saved_mode    <= 2'd0;
             saved_volume  <= '0;
             saved_mute    <= 1'b0;
             playback_silent <= 1'b1;
@@ -219,17 +371,17 @@ module audio_pipeline #(
                 saved_mute    <= 1'b1;
                 playback_silent <= 1'b1;
             end else begin
-                if (conditioned_valid && fir_busy && !(&deadline_misses))
+                if ((lms_miss || (conditioned_valid && fir_busy)) && !(&deadline_misses))
                     deadline_misses <= deadline_misses + 1'b1;
 
                 if (conditioned_valid && !fir_busy) begin
                     saved_sample <= conditioned_pcm;
-                    use_fir      <= (mode == 2'd1);
+                    saved_mode   <= mode;
                     saved_volume <= volume;
                     saved_mute   <= mute;
                 end
 
-                if (fir_valid) begin
+                if (selected_valid) begin
                     pcm_out_valid <= 1'b1;
                     playback_silent <= saved_mute || (saved_volume == 0);
                     if (saved_mute)

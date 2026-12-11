@@ -10,7 +10,7 @@ module tb_audio_pipeline;
     logic rst, mic_data, enable;
     logic [1:0] mode;
     logic [7:0] volume;
-    logic mute, clean_enable, coeff_we;
+    logic mute, clean_enable, noise_inject_enable=0, lms_cancel_enable=0, coeff_we;
     logic [3:0] coeff_addr;
     logic signed [15:0] coeff_data;
     logic [1:0] clip_slot=0;

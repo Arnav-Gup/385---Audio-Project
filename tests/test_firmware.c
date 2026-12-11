@@ -35,12 +35,20 @@ int main(void)
     ui_key(&d,'C'); assert(regs[0]==(AUDIO_MUTE|AUDIO_CLEAN));
     ui_key(&d,'e'); assert(regs[0]==(AUDIO_ENABLE|AUDIO_CLEAN));
     ui_key(&d,'2'); assert(regs[AUDIO_MODE/4]==1);
-    assert(audio_set_mode(&d,2)==-1);
+    assert(audio_set_mode(&d,2)==0 && regs[AUDIO_MODE/4]==2);
+    assert(audio_set_mode(&d,3)==0 && regs[AUDIO_MODE/4]==3);
+    assert(audio_set_mode(&d,4)==-1);
+    ui_key(&d,'6'); assert(regs[AUDIO_MODE/4]==2);
+    ui_key(&d,'7'); assert(regs[AUDIO_MODE/4]==3);
+    ui_key(&d,'N'); ui_key(&d,'A');
+    assert(regs[0]==(AUDIO_ENABLE|AUDIO_CLEAN|AUDIO_NOISE|AUDIO_LMS));
     assert(audio_load_filter(&d,filter_highpass,10)==0);
-    assert(regs[0]==(AUDIO_ENABLE|AUDIO_CLEAN) && regs[31]==(uint16_t)-2048);
-    ui_key(&d,'D'); assert(regs[0]==(AUDIO_MUTE|AUDIO_CLEAN));
-    ui_key(&d,'M'); assert(regs[0]==AUDIO_CLEAN);
-    ui_key(&d,'E'); assert(regs[0]==(AUDIO_ENABLE|AUDIO_CLEAN));
+    assert(regs[0]==(AUDIO_ENABLE|AUDIO_CLEAN|AUDIO_NOISE|AUDIO_LMS) && regs[31]==(uint16_t)-2048);
+    ui_key(&d,'D'); assert(regs[0]==(AUDIO_MUTE|AUDIO_CLEAN|AUDIO_NOISE|AUDIO_LMS));
+    ui_key(&d,'M'); assert(regs[0]==(AUDIO_CLEAN|AUDIO_NOISE|AUDIO_LMS));
+    ui_key(&d,'E'); assert(regs[0]==(AUDIO_ENABLE|AUDIO_CLEAN|AUDIO_NOISE|AUDIO_LMS));
+    ui_key(&d,'C'); assert(regs[0]==(AUDIO_ENABLE|AUDIO_NOISE|AUDIO_LMS));
+    ui_key(&d,'C'); assert(regs[0]==(AUDIO_ENABLE|AUDIO_CLEAN|AUDIO_NOISE|AUDIO_LMS));
     for(int i=0;i<40;++i) ui_key(&d,'+');
     assert(regs[AUDIO_VOLUME/4]==255);
     for(int i=0;i<40;++i) ui_key(&d,'-');
@@ -68,12 +76,31 @@ int main(void)
     report[2]=0x06; usb_input_report(&keyboard,&d,report);
     assert(regs[0]==AUDIO_ENABLE);
     report[2]=0; usb_input_report(&keyboard,&d,report);
+    report[2]=0x11; usb_input_report(&keyboard,&d,report);
+    assert(regs[0]==(AUDIO_ENABLE|AUDIO_NOISE)); /* HID N toggles demo noise. */
+    usb_input_report(&keyboard,&d,report); assert(regs[0]==(AUDIO_ENABLE|AUDIO_NOISE)); /* held key */
+    report[2]=0; usb_input_report(&keyboard,&d,report);
+    report[2]=0x04; usb_input_report(&keyboard,&d,report);
+    assert(regs[0]==(AUDIO_ENABLE|AUDIO_NOISE|AUDIO_LMS)); /* HID A toggles LMS independently. */
+    report[2]=0; usb_input_report(&keyboard,&d,report);
+    report[2]=0x11; usb_input_report(&keyboard,&d,report);
+    assert(regs[0]==(AUDIO_ENABLE|AUDIO_LMS)); /* N does not implicitly clear LMS. */
+    report[2]=0; usb_input_report(&keyboard,&d,report);
+    report[2]=0x04; usb_input_report(&keyboard,&d,report);
+    assert(regs[0]==AUDIO_ENABLE);
+    report[2]=0; usb_input_report(&keyboard,&d,report);
     report[2]=0x10; usb_input_report(&keyboard,&d,report);
     assert(regs[0]==3);
     usb_input_report(&keyboard,&d,report);assert(regs[0]==3); /* held key */
     report[2]=1;assert(usb_input_report(&keyboard,&d,report)==-1);
     report[2]=0;usb_input_report(&keyboard,&d,report);
     report[2]=0x10;usb_input_report(&keyboard,&d,report);assert(regs[0]==1);
+    report[2]=0; usb_input_report(&keyboard,&d,report);
+    report[2]=0x23; usb_input_report(&keyboard,&d,report);
+    assert(regs[AUDIO_MODE/4]==2); /* USB top-row 6 selects Robot. */
+    report[2]=0; usb_input_report(&keyboard,&d,report);
+    report[2]=0x24; usb_input_report(&keyboard,&d,report);
+    assert(regs[AUDIO_MODE/4]==3); /* USB top-row 7 selects Echo. */
     report[2]=0; usb_input_report(&keyboard,&d,report);
     regs[AUDIO_CLIP_STATUS/4]=0;
     report[2]=0x22; usb_input_report(&keyboard,&d,report);

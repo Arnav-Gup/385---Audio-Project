@@ -7,7 +7,7 @@
 // must be separated by at least three clocks; the real stream is 6250 clocks
 // apart. Filter state tracks accepted samples even in dry mode, so toggling
 // does not reset it. Output valid and PCM arrive three clocks after acceptance.
-module audio_speech_cleanup (
+module audio_speech_cleanup #(parameter int DC_SHIFT = 5) (
     input  logic clk,
     input  logic rst,                   // Synchronous active-high reset
     input  logic clean_enable,          // Sampled alongside each valid input
@@ -17,7 +17,6 @@ module audio_speech_cleanup (
     output logic output_valid          // Asserted three clocks after input acceptance
 );
     localparam int FRAC_BITS = 8;
-    localparam int DC_SHIFT = 5;
     localparam logic signed [25:0] PCM_MAX_Q = 26'sd32767 <<< FRAC_BITS;
     localparam logic signed [25:0] PCM_MIN_Q = -(26'sd32768 <<< FRAC_BITS);
 

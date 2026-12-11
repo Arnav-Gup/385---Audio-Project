@@ -35,13 +35,18 @@ module fir_top_test #(parameter int NUM_PE = 4)(
     logic [3:0] coeff_addr;
     logic signed [15:0] sample_in, coeff_data;
     wire signed [15:0] sample_out;
-    wire output_valid, busy;
+    wire output_valid, busy, lms_sample_ready, lms_output_valid;
+    wire signed [15:0] lms_cleaned_sample;
 
     fir_top #(.NUM_TAPS(NUM_TAPS), .NUM_PE(NUM_PE)) dut (
         .clk(clk), .reset(reset),
         .sample_in(sample_in), .sample_valid(sample_valid),
         .coeff_we(coeff_we), .coeff_addr(coeff_addr), .coeff_data(coeff_data),
-        .sample_out(sample_out), .output_valid(output_valid), .busy(busy)
+        .sample_out(sample_out), .output_valid(output_valid), .busy(busy),
+        .lms_noisy_sample(16'sd0), .lms_reference_sample(16'sd0),
+        .lms_sample_valid(1'b0), .lms_adapt_enable(1'b0),
+        .lms_sample_ready(lms_sample_ready), .lms_cleaned_sample(lms_cleaned_sample),
+        .lms_output_valid(lms_output_valid)
     );
 
     initial begin : CLOCK_INITIALIZATION

@@ -27,11 +27,13 @@ Directions below are relative to the new BD, so PCM is an input to Arnav's logic
 | pcm_out | in | signed 16 | Selected PCM after register-controlled volume, before headphone conditioning |
 | pcm_out_valid | in | 1 | Independent processed-sample pulse |
 | clean_enable | out | 1 | CONTROL bit 2; optional cleanup selected per raw sample, reset off |
+| noise_inject_enable | out | 1 | DDR CONTROL bit 3; deterministic demo noise, reset off |
+| lms_cancel_enable | out | 1 | DDR CONTROL bit 4; request LMS cancellation, reset off |
 | busy | in | 1 | High until all in-flight FIR work drains |
 | deadline_misses | in | 32 | Saturating count of enabled samples missed while busy, clears on reset |
 | enable | out | 1 | Stop starting new FIR work when 0; drain old work |
 | mute | out | 1 | Silence output without stopping microphone acquisition |
-| mode | out | 2 | 0 bypass, 1 FIR; 2/3 writes rejected |
+| mode | out | 2 | 0 bypass, 1 FIR, 2 Robot, 3 Echo |
 | volume | out | 8 | 0 silent, 255 exact unity; other values multiply by volume/256 |
 | coeff_we | out | 1 | Single-clock accepted coefficient update |
 | coeff_addr | out | 4 | Tap 0 newest through tap 15 oldest |
@@ -45,8 +47,8 @@ The new BD reuses the vacated Lab 7 HDMI address **0x44A00000**, with a **4 KiB*
 
 | Offset | Name | Access | Implemented behavior |
 |---|---|---|---|
-| 0x00 | CONTROL | RW | bit0 enable, bit1 mute, bit2 Clean; reset 0 (Clean off) |
-| 0x04 | MODE | RW | 0 normal / 1 FIR, reset 0 |
+| 0x00 | CONTROL | RW | bit0 enable, bit1 mute, bit2 Clean, bit3 demo noise, bit4 LMS; all reset 0 |
+| 0x04 | MODE | RW | 0 normal / 1 FIR / 2 Robot / 3 Echo, reset 0 |
 | 0x08 | VOLUME | RW | low 8 bits, reset 64 |
 | 0x18 | STATUS | RO | bit0 busy; bit1 deadline_misses != 0 |
 | 0x1C | INPUT_LEVEL | RO | unsigned 0..32768 peak / 256 valid raw samples |
@@ -86,14 +88,23 @@ existing coherent snapshot handoffs to HDMI.
 
 ### Coefficient loading policy (must match Krishna)
 
-1. Save CONTROL. Temporarily write it with enable cleared and mute set; preserve bit 2 Clean. Microphone/raw samples can continue.
+1. Save CONTROL. Temporarily write it with enable cleared and mute set; preserve bits 2–4 (Clean, DDR demo noise, and LMS request). Microphone/raw samples can continue.
 2. Poll busy until 0 with a bounded timeout. `busy` must include any pending pipeline work.
 3. Write 16 low-halfword coefficient values. Each accepted write emits coeff_we once; the FIR must accept every pulse while disabled/idle. Hardware rejects writes if enable=1 or busy=1; there is no queue/commit.
 4. Read back the local register mirror and then restore the previous CONTROL. Readback confirms Arnav's register write, not independent verification of Krishna's internal storage.
 
 Krishna's reset coefficients must also be 0x0800 per tap, or firmware must program them before use (the provided initialization does so). There must be no new FIR operation triggered while disabled, including from raw valid pulses. Mute alone does not make loading safe. Midpoint PWM silence is Krishna's responsibility. On timeout or readback failure firmware leaves playback disabled/muted; the user must fix the cause and reload the complete preset before enabling.
 
-The HDMI highlight shows the requested MODE register. Krishna must latch a mode at a sample boundary and hold it through a computation; the display may lead the active processing mode by the outstanding sample's latency. Add an active-mode status output later if exact reporting is needed.
+The HDMI highlight shows the requested MODE register. The audio path captures mode, volume, and mute at each conditioned-sample acceptance and holds them through the selected effect latency; the display may lead active processing by that latency.
+
+## Shared audio DSP
+
+The live FIR and background spectrum bin share a single systolic
+array in the audio clock domain. FIR keeps priority at MAC group boundaries.
+The bin is 1 kHz at the 16 kHz BRAM rate and 2.5 kHz at the 40 kHz DDR rate.
+The spectrum outputs are internal Vivado debug probes. See
+[Shared FIR and spectrum accelerator](SHARED_DSP.md) for the handshake,
+fixed-point format, and verification.
 
 ## Live audio behavior and build
 
@@ -115,6 +126,29 @@ The HDMI highlight shows the requested MODE register. Krishna must latch a mode 
   approximately 81 Hz high-pass at 16 kHz, followed by a mild treble shelf
   (about -6 dB at Nyquist). This is a conservative, untuned A/B starting
   point; physical listening should determine whether to retain or retune it.
+- The optional DDR demonstration uses CONTROL bit 3 for deterministic test
+  noise and bit 4 for LMS cancellation. Both reset off and are ignored in the
+  16 kHz BRAM target. The disturbance is a delayed, half-scale copy of the
+  reference so LMS can learn a nonzero tap. Cancellation runs only when both
+  bits are on. Turning LMS off leaves the noise on for A/B; requesting LMS
+  without the reference leaves the audio path bypassed and HDMI shows
+  `A NO REF`.
+- Effect mode values are 0 Normal/bypass, 1 FIR, 2 Robot, and 3 Echo. UART
+  keys 1/2/6/7 and USB HID top-row keys 1/2/6/7 select those modes. Clean,
+  volume, and mute remain independent controls. Robot flips the PCM sign every
+  80 accepted samples (100 Hz at 16 kHz); Echo adds one half-level sample from
+  4,000 samples earlier using a 4,096-word circular BRAM buffer (250 ms at
+  16 kHz). Echo history validity is cleared at Echo re-entry, enable restart,
+  live/clip source change, and the explicit first decoded sample of each clip.
+  Clip source/start tags are delayed alongside Clean's 3-cycle sample path;
+  the final decoded clip sample remains tagged as replay before returning to
+  live microphone audio. The RAM is not erased on these clears. Clips return to
+  live input after their recorded sample count, so recording a quiet tail lets
+  the 250 ms echo repeat be heard before live audio resumes.
+- The HDMI dashboard has four equal effect buttons, cyan input and violet
+  output peak rings/labels, green output-level and blue 0–255 volume meters,
+  a 3-slot clip list, side-by-side waveforms, an independent playback/audio/
+  Clean status row, and record/play/delete/volume footer hints.
 - Generate the `live` target to build with `DEBUG_SYNTHETIC=0` and add the
   microphone/PWM pin constraints. The debug target keeps
   `DEBUG_SYNTHETIC=1` and never applies the audio pin constraints.

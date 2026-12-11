@@ -1,0 +1,2 @@
+   text	   data	    bss	    dec	    hex	filename
+  17448	    320	   3696	  21464	   53d8	C:\Users\knpla\.codex\worktrees\lms\385---Audio-Project\build\ddr_lms\voicelab_ddr.elf

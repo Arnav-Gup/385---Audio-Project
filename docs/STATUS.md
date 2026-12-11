@@ -18,9 +18,22 @@ lock before its internal reset synchronizer. DRC reports no errors and
 two warnings for the MIG PLL clock buffering and the audio gain DSP.
 These findings are recorded without suppressing their report entries.
 
+Those figures describe the partner's upstream DDR package before the local
+Robot/Echo and shared-FIR integration. The fresh combined DDR build results
+are recorded below; its bitstream and package are kept separately under
+`build/ddr_robot_echo/`.
+
 Physical DDR calibration and audio recording/playback are pending. The
 final local JTAG scan found no connected board.
 See [DDR3 build and board check](DDR_CLIPS.md).
+
+## Shared FIR and spectrum accelerator
+
+The live RTL uses the four FIR PEs for a background 1 kHz DFT bin.
+Focused Vivado simulation checked the complex bin, FIR equivalence
+under contention, and zero audio deadline misses at the live PCM cadence.
+See [Shared FIR and spectrum accelerator](SHARED_DSP.md) for details.
+The board programming files predate this change.
 
 ## Combined Urbana baseline
 
@@ -77,6 +90,78 @@ tested on the Urbana board.
 - All 20 RTL benches and both bundled GCC firmware/USB tests passed. Vitis
   rebuilt the application against the matching XSA; the package audit verified
   the embedded bitstream, XSA, ELF, BSP, and imported firmware sources.
+
+## Robot and Echo audio effects
+
+The live mode selector now supports Normal (0), FIR (1), Robot (2), and Echo
+(3). Robot inverts the signed PCM polarity every 80 valid samples. Echo adds a
+half-amplitude delayed copy from a 4,096 x 16-bit BRAM with a 4,000-sample
+delay. Both effects run after optional Clean and before the existing volume
+and mute stages. Saved clips and live PCM use the selected mode; source tags
+follow Clean's latency so Echo restarts cleanly at live/clip boundaries.
+Keyboard top-row `6` and `7` select Robot and Echo; UART and AXI mode values
+match.
+
+- The full 23-bench Vivado 2022.2 regression passed. Integrated checks cover
+  Robot's 80-sample polarity interval, mode/gain/mute changes while samples
+  are in flight, Echo's exact 4,000-sample impulse delay, replay restarts,
+  source-boundary behavior, all four modes, and zero audio deadline misses.
+  Both bundled GCC firmware/USB tests passed, including USB key 6/7 delivery.
+- The actual simulation-rendered dashboard is
+  `build/tests/current/graphics_preview.png`; Echo is highlighted and volume
+  is 128. Renderer tests check mode/status labels and volume values 0, 128,
+  and 255.
+- Vivado routed the live xc7s50 design with +0.552 ns setup and +0.032 ns hold
+  slack, zero failing endpoints, and zero route errors. The post-route audit
+  found the expected two Echo RAMB36 cells, six audio-path DSP48 cells, and two
+  waveform RAMB18 cells. Whole-design utilization is 58 RAMB36 plus 2 RAMB18
+  (59 RAMB36-equivalent tiles) and 9 DSPs. Routed DRC reports zero errors; it
+  retains one DSP input-pipelining advisory on the volume multiplier. Power
+  estimation also reports a high-fanout-reset activity advisory because the
+  vectorless run treats reset as asserted for an extended interval.
+- Vitis 2022.2 rebuilt the firmware against the matching XSA. Package checks
+  verified the embedded BIT, XSA, ELF, and imported firmware sources.
+- Physical board acceptance for the Robot/Echo controls and sound remains
+  pending; see `docs/LIVE_BRINGUP.md` for the Urbana test sequence.
+
+### Integrated 40 kHz DDR3 target
+
+The same four audio modes, Clean stage, shared FIR/spectrum accelerator,
+HDMI dashboard, and USB/UART controls are integrated with the 40 kHz DDR clip
+library. Robot uses a 200-valid-sample half-period (100 Hz polarity cycle),
+and Echo uses a 10,000-sample delay with a 16,384-sample signed PCM buffer.
+The spectrum display retains bin 8, which is 2.5 kHz at this sample rate.
+DDR replay samples and clip-start markers are tagged through Clean; the final
+replay sample remains tagged until consumed, while live and underrun samples
+are untagged so Echo restarts at each source boundary. DDR storage remains
+volatile, and actual MIG calibration/record/playback still requires board
+acceptance.
+
+- Full 28-bench XSim regression and both GCC host tests passed. The suite
+includes 40 kHz cadence, DDR tags/capacity/backpressure, all four audio modes,
+Robot's signed DC-tracking model and settling, Echo's exact 10,000-sample
+delay, and the 16 kHz baseline checks. No DDR record/replay pipeline-level
+simulation is claimed; storage tags are tested at the DDR library boundary
+and Clean/source-boundary alignment is tested in the BRAM integration bench.
+- Vivado 2022.2 routed and generated the matching BIT and XSA. Final timing
+summary is +0.193 ns setup and +0.017 ns hold, with no failing endpoints.
+Utilization is 17 of 75 BRAM tiles and 9 DSP48E1 cells. The implementation
+audit confirms all eight Echo RAMB36 cells, both waveform RAMB18 cells,
+the DDR address pins and synchronized calibration status.
+- DRC has zero errors and 11 warnings: ten DSP input-pipelining performance
+advisories (nine for the shared FIR PE inputs and one for gain), plus the
+MIG `REQP-1709` PLL clock-buffering warning. These are not suppressed.
+CDC report counts match the upstream DDR design: 20 CDC-3, one CDC-8, one
+critical CDC-10 on the vendor MIG reset path, and 217 SmartConnect CDC-15
+FIFO data warnings. This integration adds no CDC findings. Vivado's
+vectorless power report also warns that reset activity may be inaccurate.
+- Vitis 2022.2 built the application from the fresh XSA. Firmware size is
+17,028 bytes text, 320 data and 3,700 BSS (21,048 bytes total). The package
+check verified the XSA-embedded BIT, platform XSA, ELF and imported firmware
+sources. Fresh local deliverables and reports are in
+`build/ddr_robot_echo/`; the upstream `build/ddr/` package remains separate.
+- Physical DDR calibration, audio, and HDMI acceptance remain pending. This
+build was not programmed onto the Urbana board.
 
 ### USB keyboard bring-up
 
@@ -255,3 +340,13 @@ Final matching outputs are `build/voicelab_debug.bit`, `build/voicelab_debug.xsa
 `scripts/package_workspace.py` checks that the XSA's embedded bitstream matches the saved BIT, that Vitis used the final XSA, and that imported firmware sources match the editable source tree. `build/manifest.json` records source/artifact SHA-256 hashes. The source/debug ZIP includes the reused IP/template files needed for recreation, but omits generated Vivado/Vitis workspaces and old Lab 7 build runs; regenerate those workspaces using the scripts in README.
 
 See the live integration section above for the remaining checks.
+
+## DDR/LMS A/B demo integration (December 10, 2026)
+
+The partner DDR3 branch is integrated in the isolated `feature/lms-ddr3` worktree. DDR builds now expose two independent, reset-off controls: `N` enables a deterministic one-sample-delayed half-scale noise reference, and `A` enables LMS cancellation through the existing shared four-PE systolic array. With `A` on and `N` off, there is no independent reference and the UI reports `A NO REF`; both controls are masked off in the 16 kHz BRAM build. UART, USB keyboard, AXI control, and HDMI status support the toggles. This is an A/B demonstration path, not an adaptive microphone noise-canceller claim.
+
+The final DDR target was built with Vivado/Vitis 2022.2. The 29 RTL testbenches pass, including the focused LMS/provenance test (`384 PCM`, 3 spectrum bins, deterministic residual 262144 to 212564, worst measured input-to-output latency 65 clocks). Firmware host and USB tests pass. Vivado synthesis, routed implementation, and bitstream generation pass. The routed report gives setup WNS **+0.169 ns** and hold WHS **+0.017 ns**, with zero failing endpoints, TNS, or THS. Utilization is 16 RAMB36E1, 2 RAMB18E1, and 9 DSP48E1 total. Netlist audit confirms exactly 4 DSP48E1 cells in `audio_i/fir/mac/array_i`, 384 LMS weight registers, and 8 RAMB36E1 cells for the 16,384-sample Echo delay.
+
+The routed DRC has 0 errors and 11 inherited warnings: 10 DPIP-1 DSP input-pipeline performance advisories and the MIG PLLE2_ADV REQP-1709 clock-buffer advisory. CDC findings match the existing DDR baseline: 20 CDC-3 informational, 1 CDC-8 warning, 1 CDC-10 critical on the MIG reset path, and 217 CDC-15 warnings in generated SmartConnect FIFOs. No new DRC/CDC findings were observed.
+
+Matching outputs are `build/ddr_lms/voicelab_ddr.bit`, `build/ddr_lms/voicelab_ddr.xsa`, and `build/ddr_lms/voicelab_ddr.elf`. `build/ddr_lms/manifest.json` verifies their hashes and the final source/test/report hashes; all three hardware/software artifacts match. The ELF size is 21,464 bytes (text 17,448, data 320, BSS 3,696). Actual DDR calibration, audio playback, and the N/A board A/B remain pending Urbana testing; simulation does not establish board acceptance. No board was programmed and no changes were pushed.

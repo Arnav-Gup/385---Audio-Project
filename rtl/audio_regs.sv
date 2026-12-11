@@ -13,7 +13,7 @@ module audio_regs #(parameter bit DDR_CLIPS = 0) (
     input logic busy,
     input logic [31:0] deadline_misses,
     input logic [15:0] input_level, output_level,
-    output logic enable, mute, clean_enable,
+    output logic enable, mute, clean_enable, noise_inject_enable, lms_cancel_enable,
     output logic [1:0] mode,
     output logic [7:0] volume,
     output logic coeff_we,
@@ -43,12 +43,11 @@ module audio_regs #(parameter bit DDR_CLIPS = 0) (
         begin
             if (wr_addr[1:0] != 0) wr_error = 1'b1;
             else if (coeff_selected) wr_error = enable || busy;
-            else if (wr_addr == 12'h004) wr_error = wr_strb[0] && (wr_data[1:0] > 1);
             else if (wr_addr == 12'h00c)
                 wr_error = wr_strb[0] && ((wr_data[0] && wr_data[1]) ||
                     (wr_data[0] && wr_data[2]) || (wr_data[1] && wr_data[2]));
             else if (wr_addr == 12'h010) wr_error = wr_strb[0] && (wr_data[1:0] >= 3);
-            else if (wr_addr != 12'h000 && wr_addr != 12'h008 &&
+            else if (wr_addr != 12'h000 && wr_addr != 12'h004 && wr_addr != 12'h008 &&
                      wr_addr != 12'h00c && wr_addr != 12'h010) wr_error = 1'b1;
         end
     end
@@ -59,6 +58,8 @@ module audio_regs #(parameter bit DDR_CLIPS = 0) (
             enable <= 1'b0;
             mute <= 1'b0;
             clean_enable <= 1'b0;
+            noise_inject_enable <= 1'b0;
+            lms_cancel_enable <= 1'b0;
             mode <= 2'd0;
             volume <= 8'd64;
             coeff_we <= 1'b0;
@@ -81,7 +82,12 @@ module audio_regs #(parameter bit DDR_CLIPS = 0) (
             begin
                 case (wr_addr)
                     12'h000: if (wr_strb[0]) begin
-                        enable <= wr_data[0]; mute <= wr_data[1]; clean_enable <= wr_data[2];
+                        enable <= wr_data[0];
+                        mute <= wr_data[1];
+                        clean_enable <= wr_data[2];
+                        // LMS/noise controls exist only in the DDR demo build.
+                        noise_inject_enable <= DDR_CLIPS && wr_data[3];
+                        lms_cancel_enable <= DDR_CLIPS && wr_data[4];
                     end
                     12'h004: if (wr_strb[0]) mode <= wr_data[1:0];
                     12'h008: if (wr_strb[0]) volume <= wr_data[7:0];
@@ -108,7 +114,8 @@ module audio_regs #(parameter bit DDR_CLIPS = 0) (
         if (rd_addr[1:0] == 0)
         begin
             case (rd_addr)
-                12'h000: rd_data = {29'd0, clean_enable, mute, enable};
+                12'h000: rd_data = {27'd0, lms_cancel_enable, noise_inject_enable,
+                                     clean_enable, mute, enable};
                 12'h004: rd_data = {30'd0, mode};
                 12'h008: rd_data = {24'd0, volume};
                 12'h018: rd_data = {30'd0, (|deadline_misses), busy};

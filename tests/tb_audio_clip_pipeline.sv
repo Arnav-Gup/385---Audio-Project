@@ -1,9 +1,9 @@
 `timescale 1ns / 1ps
-// Stored/replayed source -> optional cleanup -> Normal/FIR -> gain/PWM.
+// Stored/replayed source -> optional cleanup -> four effect modes -> gain/PWM.
 module tb_audio_clip_pipeline;
     logic clk=0, rst=1;
     always #5 clk=~clk;
-    logic enable=0, mute=0, clean_enable=0, coeff_we=0;
+    logic enable=0, mute=0, clean_enable=0, noise_inject_enable=0, lms_cancel_enable=0, coeff_we=0;
     logic [1:0] mode=1;
     logic [7:0] volume=255;
     logic coeff_addr=0;
@@ -29,10 +29,14 @@ module tb_audio_clip_pipeline;
         .response_error(1'b0), .response_data(64'd0), .*);
 
     logic signed [15:0] recorded[0:3];
+    logic signed [15:0] forced_live_sample;
     logic signed [15:0] expected_source[0:3], expected_output[0:3];
     integer in_count=0, out_count=0;
     logic check_playback=0;
     integer signed ref_dc_q=0, ref_previous_centered=0;
+    integer signed robot_dc_q=0;
+    integer robot_phase=0, conditioned_count=0;
+    integer replay_tags=0, clean_tags=0;
 
     function automatic logic [7:0] ref_mu_encode(input logic signed [15:0] pcm);
         integer magnitude, exponent, mantissa;
@@ -65,6 +69,7 @@ module tb_audio_clip_pipeline;
     // Independent integer reference for the cleanup recurrence and selected path.
     always @(posedge clk) begin : SCOREBOARD
         integer signed raw_value, centered, shelf, conditioned, selected;
+        integer signed robot_input_q, robot_error_q, robot_centered, robot_value;
         longint signed product;
         #1;
         if (pcm_in_valid) begin
@@ -79,14 +84,35 @@ module tb_audio_clip_pipeline;
             if (check_playback) begin
                 if (in_count>=4 || $signed(pcm_in)!==expected_source[in_count])
                     $fatal(1,"clip source %0d got %0d expected %0d",in_count,$signed(pcm_in),expected_source[in_count]);
+                if (dut.source_is_clip !== 1'b1 || dut.source_clip_start !== (in_count == 0))
+                    $fatal(1,"clip source marker misaligned on replay sample %0d",in_count);
+                replay_tags++;
                 selected=clean_enable ? conditioned : raw_value;
                 if (mode==1) begin
                     product=selected * 32767;
                     selected=product >>> 15;
                 end
-                expected_output[in_count]=16'(selected);
+                if (mode != 2) expected_output[in_count]=16'(selected);
                 in_count=in_count+1;
             end
+        end
+        if (check_playback && dut.conditioned_valid) begin
+            if (dut.conditioned_is_clip !== 1'b1 || dut.conditioned_clip_start !== (clean_tags == 0))
+                $fatal(1,"clip source marker did not align with Clean output at sample %0d",clean_tags);
+            if (mode == 2) begin
+                if (conditioned_count >= 4) $fatal(1,"too many conditioned Robot samples");
+                robot_input_q=$signed(dut.conditioned_pcm) <<< 8;
+                robot_error_q=robot_input_q-robot_dc_q;
+                robot_centered=robot_error_q >>> 8;
+                robot_value=(robot_phase >= 80) ? -robot_centered : robot_centered;
+                if (robot_value > 32767) robot_value=32767;
+                else if (robot_value < -32768) robot_value=-32768;
+                expected_output[conditioned_count]=16'(robot_value);
+                robot_dc_q=robot_dc_q+(robot_error_q >>> 6);
+                robot_phase=(robot_phase == 79) ? 0 : robot_phase+1;
+                conditioned_count++;
+            end
+            clean_tags++;
         end
         if (check_playback && pcm_out_valid) begin
             if (out_count>=4 || $signed(pcm_out)!==expected_output[out_count])
@@ -107,11 +133,11 @@ module tb_audio_clip_pipeline;
         @(negedge clk); clip_record_toggle=1;
         @(negedge clk); clip_record_toggle=0;
     endtask
-    task automatic play_and_check(input logic fir_mode, input logic cleanup_mode);
+    task automatic play_and_check(input logic [1:0] selected_mode, input logic cleanup_mode);
         @(negedge clk);
-        mode=fir_mode ? 2'd1 : 2'd0;
+        mode=selected_mode;
         clean_enable=cleanup_mode;
-        in_count=0; out_count=0; check_playback=0;
+        in_count=0; out_count=0; replay_tags=0; clean_tags=0; conditioned_count=0; check_playback=0;
         clip_play_command=1;
         @(negedge clk); clip_play_command=0; check_playback=1;
         for (integer i=0;i<4;i=i+1) inject_live(16'sd0); // Live PCM paces stored replay.
@@ -119,7 +145,7 @@ module tb_audio_clip_pipeline;
         check_playback=0;
         repeat(20) @(negedge clk);
         if (fir_busy || deadline_misses!=0 || overrun)
-            $fatal(1,"Replay mode=%0d clean=%0d failed to drain",fir_mode,cleanup_mode);
+            $fatal(1,"Replay mode=%0d clean=%0d failed to drain",selected_mode,cleanup_mode);
         if (dut.playback.pending_pcm !== (expected_output[3] ^ 16'h8000))
             $fatal(1,"PWM did not receive final replay output");
     endtask
@@ -145,8 +171,12 @@ module tb_audio_clip_pipeline;
         play_and_check(1,0); // FIR, Clean off: near-unity one-tap result.
         play_and_check(0,1); // Normal, Clean on: reference-checked cleanup.
         play_and_check(1,1); // FIR, Clean on: same cleanup feeds the FIR.
+        play_and_check(2,0); // Robot selection uses the captured sample and independent output valid.
+        play_and_check(3,0); // Echo starts dry until its delayed history becomes valid.
+        play_and_check(3,0); // Back-to-back replay restarts with a fresh history marker.
+        play_and_check(3,1); // Clean's delayed source marker still clears the first Echo sample.
 
-        $display("PASS tb_audio_clip_pipeline (replay through all Normal/FIR x Clean off/on modes)");
+        $display("PASS tb_audio_clip_pipeline (all four effects, Clean, clip tags, repeated Echo restart)");
         $finish;
     end
     initial begin #1000000; $fatal(1,"clip pipeline watchdog"); end

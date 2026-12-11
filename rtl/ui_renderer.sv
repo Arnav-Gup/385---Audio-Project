@@ -3,7 +3,8 @@
 module ui_renderer #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
     input logic [9:0] drawX, drawY,
     input logic [1:0] mode, clip_slot, clip_active_slot,
-    input logic mute, enable, clean_enable, clip_recording, clip_playing, clip_library_full,
+    input logic mute, enable, clean_enable, noise_inject_enable, lms_cancel_enable,
+    input logic clip_recording, clip_playing, clip_library_full,
     input logic [7:0] volume,
     input logic [15:0] input_level, output_level,
     input logic [2:0] clip_occupied,
@@ -38,9 +39,10 @@ module ui_renderer #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
                 line[(31-14)*8 +: 40] = "EMPTY";
             end else if (CLIP_SECONDS_DISPLAY) begin
                 line[(31-10)*8 +: 8] = 8'd48 + (duration / 100);
-                line[(31-11)*8 +: 8] = 8'd48 + ((duration / 10) % 10);
-                line[(31-12)*8 +: 8] = 8'd48 + (duration % 10);
-                line[(31-14)*8 +: 8] = 8'd115;
+                line[(31-11)*8 +: 8] = 8'd46;
+                line[(31-12)*8 +: 8] = 8'd48 + ((duration / 10) % 10);
+                line[(31-13)*8 +: 8] = 8'd48 + (duration % 10);
+                line[(31-15)*8 +: 8] = 8'd115;
             end else begin
                 s = duration / 100;
                 h = duration % 100;
@@ -50,9 +52,25 @@ module ui_renderer #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
                 line[(31-13)*8 +: 8] = 8'd48 + (h % 10);
                 line[(31-15)*8 +: 8] = 8'd115; // s suffix
             end
-            if (selected_flag) line[(31-17)*8 +: 8] = 8'd62; // selected row marker
-            if (recording_flag) line[(31-17)*8 +: 8] = 8'd82; // R marker
-            if (playing_flag) line[(31-17)*8 +: 8] = 8'd62; // playback marker
+            if (selected_flag) line[(31-30)*8 +: 8] = 8'd62; // selected marker at far right
+            if (recording_flag) line[(31-30)*8 +: 8] = 8'd82; // R marker
+            if (playing_flag) line[(31-30)*8 +: 8] = 8'd62; // playback marker
+            return line;
+        end
+    endfunction
+
+    // Shift a short text literal into the leftmost glyph cells. SV otherwise
+    // right-aligns a short packed string when assigning it to 256 bits.
+    function automatic [255:0] line_prefix(input logic [255:0] text, input integer chars);
+        return text << ((32-chars)*8);
+    endfunction
+
+    function automatic [255:0] active_clip_status(input logic is_recording);
+        logic [255:0] line;
+        begin
+            line = is_recording ? line_prefix("RECORDING CLIP 01", 17) : line_prefix("PLAYING CLIP 01", 15);
+            line[(31-(is_recording ? 15 : 13))*8 +: 8] = 8'd48 + ((clip_active_slot + 1) / 10);
+            line[(31-(is_recording ? 16 : 14))*8 +: 8] = 8'd48 + ((clip_active_slot + 1) % 10);
             return line;
         end
     endfunction
@@ -60,11 +78,11 @@ module ui_renderer #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
     // Panel positions follow the supplied screenshot: level rings and clips
     // share the upper half; raw/processed traces occupy the two lower panels.
     always_comb begin
-        dx = (drawX >= 178) ? int'(drawX)-178 : 178-int'(drawX);
-        dy = (drawY >= 112) ? int'(drawY)-112 : 112-int'(drawY);
+        dx = (drawX >= 78) ? int'(drawX)-78 : 78-int'(drawX);
+        dy = (drawY >= 98) ? int'(drawY)-98 : 98-int'(drawY);
         radius_metric = (dx > dy) ? dx+(dy>>1) : dy+(dx>>1);
-        input_radius = 16 + ((input_level >= 8192) ? 30 : int'(input_level >> 8));
-        output_radius = 22 + ((output_level >= 8192) ? 30 : int'(output_level >> 8));
+        input_radius = 12 + ((input_level >= 65536) ? 28 : int'(input_level >> 11));
+        output_radius = 16 + ((output_level >= 65536) ? 28 : int'(output_level >> 11));
         background = 12'h111;
         if (drawX >= 16 && drawX < 624 && drawY >= 8 && drawY < 472)
             background = 12'h112;
@@ -95,6 +113,23 @@ module ui_renderer #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
             if (radius_metric >= output_radius && radius_metric < output_radius+3)
                 background = 12'hb7d;
         end
+        if (drawX >= 128 && drawX < 140 && drawY >= 68 && drawY < 80) background = 12'h39e;
+        if (drawX >= 128 && drawX < 140 && drawY >= 100 && drawY < 112) background = 12'hb7d;
+
+        // Eight-segment level and volume bars; active segments use green/blue.
+        level_segments = (int'(output_level)*8 + 32767) >> 15;
+        if (level_segments > 8) level_segments = 8;
+        volume_segments = (int'(volume)*8 + 254) / 255;
+        if (drawX >= 136 && drawX < 264 && drawY >= 140 && drawY < 150) begin
+            meter_index = (int'(drawX)-136) / 16;
+            if ((int'(drawX)-136) % 16 >= 2 && meter_index < 8)
+                background = (meter_index < level_segments) ? 12'h4e8 : 12'h345;
+        end
+        if (drawX >= 136 && drawX < 264 && drawY >= 160 && drawY < 170) begin
+            meter_index = (int'(drawX)-136) / 16;
+            if ((int'(drawX)-136) % 16 >= 2 && meter_index < 8)
+                background = (meter_index < volume_segments) ? 12'h39e : 12'h345;
+        end
 
         // Two side-by-side waveform windows with a fine grid.
         if (((drawX >= 16 && drawX < 312) || (drawX >= 328 && drawX < 624)) &&
@@ -105,22 +140,23 @@ module ui_renderer #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
         if (((drawX >= 32 && drawX < 304) || (drawX >= 344 && drawX < 616)) &&
             drawY >= 224 && drawY < 352) begin
             if (drawY == 256 || drawY == 288 || drawY == 320) background = 12'h345;
-            if (drawX[5:0] == 32) background = 12'h345;
+            if (drawX[4:0] == 0) background = 12'h345;
         end
         // Mode buttons, playback/record state, and keyboard legend.
-        if (drawY >= 368 && drawY < 408) begin
+        if (drawY >= 368 && drawY < 400) begin
             if (drawX >= 16 && drawX < 164) background = (mode == 0) ? 12'h35c : 12'h345;
             if (drawX >= 172 && drawX < 320) background = (mode == 1) ? 12'h35c : 12'h345;
-            if (drawX >= 328 && drawX < 624) background = 12'h234;
+            if (drawX >= 328 && drawX < 476) background = (mode == 2) ? 12'h35c : 12'h345;
+            if (drawX >= 484 && drawX < 624) background = (mode == 3) ? 12'h35c : 12'h345;
+        end
+        if (drawY >= 400 && drawY < 424) begin
+            if (drawX >= 16 && drawX < 624) background = 12'h234;
         end
         if (drawY >= 424 && drawY < 464) begin
             if (drawX >= 16 && drawX < 624) background = 12'h234;
             if ((drawX == 16 || drawX == 623 || drawY == 424 || drawY == 463) && drawX >= 16 && drawX < 624)
                 background = 12'h789;
         end
-        level_segments = (int'(output_level)*3 + 1023) >> 10;
-        volume_segments = (int'(volume) + 15) >> 4;
-
         col = -1;
         text_line = {32{8'h20}};
         if (drawY[9:4] == 1) begin
@@ -132,34 +168,83 @@ module ui_renderer #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
             end
         end
         if (drawY[9:4] == 4) begin
-            if (drawX < 312) begin col = (int'(drawX)-32) >>> 3; text_line = "PEAK LEVEL                      "; end
+            if (drawX >= 152 && drawX < 312) begin col = (int'(drawX)-152) >>> 3; text_line = "INPUT PEAK                      "; end
             else begin col = (int'(drawX)-344) >>> 3; text_line = "CLIP LIBRARY                    "; end
+        end
+        if (drawY[9:4] == 6 && drawX >= 152 && drawX < 312) begin
+            col = (int'(drawX)-152) >>> 3;
+            text_line = "OUTPUT PEAK                     ";
+        end
+        if (drawY[9:4] == 9 && drawX >= 32 && drawX < 136) begin
+            col = (int'(drawX)-32) >>> 3;
+            text_line = {32{8'h20}};
+            text_line[255 -: 96] = "OUTPUT LEVEL";
+        end
+        if (drawY[9:4] == 10 && drawX >= 32 && drawX < 136) begin
+            col = (int'(drawX)-32) >>> 3;
+            text_line = {32{8'h20}};
+            text_line[255 -: 48] = "VOLUME";
+        end
+        if (drawY[9:4] == 10 && drawX >= 272 && drawX < 296) begin
+            col = (int'(drawX)-272) >>> 3;
+            text_line = {32{8'h20}};
+            text_line[248 +: 8] = 8'd48 + (int'(volume) / 100);
+            text_line[240 +: 8] = 8'd48 + ((int'(volume) / 10) % 10);
+            text_line[232 +: 8] = 8'd48 + (int'(volume) % 10);
         end
         if (drawY[9:4] == 12) begin
             if (drawX < 320) begin col = (int'(drawX)-32) >>> 3; text_line = "INPUT WAVEFORM                  "; end
             else begin col = (int'(drawX)-344) >>> 3; text_line = "OUTPUT WAVEFORM                 "; end
         end
         if (drawY[9:4] == 23) begin
-            if (drawX < 176) begin col = (int'(drawX)-24) >>> 3; text_line = "1 NORMAL                        "; end
-            else if (drawX < 328) begin col = (int'(drawX)-184) >>> 3; text_line = "2 FIR                           "; end
-            else begin
-                col = (int'(drawX)-344) >>> 3;
-                text_line = clip_recording ? "RECORDING CLIP 01               " :
-                            clip_playing ? "PLAYING CLIP 01                 " :
-                            clip_library_full ? "LIBRARY FULL                    " :
-                            !enable ? "DISABLED - PRESS E              " :
-                            mute ? "MUTED                           " :
-                            clean_enable ? "CLEAN ON                        " : "CLEAN OFF                       ";
+            if (drawX >= 24 && drawX < 96) begin col = (int'(drawX)-24) >>> 3; text_line = line_prefix("1 NORMAL", 8); end
+            else if (drawX >= 176 && drawX < 232) begin col = (int'(drawX)-176) >>> 3; text_line = line_prefix("2 FIR", 5); end
+            else if (drawX >= 328 && drawX < 392) begin col = (int'(drawX)-328) >>> 3; text_line = line_prefix("6 ROBOT", 7); end
+            else if (drawX >= 488 && drawX < 544) begin col = (int'(drawX)-488) >>> 3; text_line = line_prefix("7 ECHO", 6); end
+        end
+        if (drawY[9:4] == 25) begin
+            if (drawX >= 24 && drawX < 216) begin
+                col = (int'(drawX)-24) >>> 3;
+                text_line = clip_playing ? active_clip_status(1'b0) :
+                            clip_recording ? active_clip_status(1'b1) :
+                            clip_library_full ? line_prefix("LIBRARY FULL", 12) : "LIVE AUDIO                      ";
+            end else if (drawX >= 232 && drawX < 416) begin
+                col = (int'(drawX)-232) >>> 3;
+                text_line = !enable ? "AUDIO OFF                       " : mute ? "AUDIO MUTED                     " : "AUDIO ENABLED                   ";
+            end else if (drawX >= 424 && drawX < 608) begin
+                col = (int'(drawX)-424) >>> 3;
+                if (!CLIP_SECONDS_DISPLAY)
+                    text_line = clean_enable ? line_prefix("C CLEAN ON", 10) : line_prefix("C CLEAN OFF", 11);
+                else if (!noise_inject_enable && lms_cancel_enable)
+                    text_line = clean_enable ? line_prefix("C ON N OFF A NO REF", 19) :
+                                                line_prefix("C OFF N OFF A NO REF", 20);
+                else if (noise_inject_enable && lms_cancel_enable)
+                    text_line = clean_enable ? line_prefix("C ON N ON A ON", 14) :
+                                                line_prefix("C OFF N ON A ON", 15);
+                else if (noise_inject_enable)
+                    text_line = clean_enable ? line_prefix("C ON N ON A OFF", 15) :
+                                                line_prefix("C OFF N ON A OFF", 16);
+                else
+                    text_line = clean_enable ? line_prefix("C ON N OFF A OFF", 16) :
+                                                line_prefix("C OFF N OFF A OFF", 17);
             end
         end
         if (drawY[9:4] == 27) begin
-            col = (int'(drawX)-24) >>> 3;
-            text_line = "R RECORD / STOP    P PLAY       ";
+            if (drawX >= 24 && drawX < 312) begin
+                col = (int'(drawX)-24) >>> 3;
+                text_line = "R RECORD/STOP  P PLAY           ";
+            end else if (drawX >= 328 && drawX < 616) begin
+                col = (int'(drawX)-328) >>> 3;
+                text_line = "X DELETE  +/- VOLUME            ";
+            end
         end
-        if (drawY[9:4] == 28) begin
+        if (drawY[9:4] == 28 && CLIP_SECONDS_DISPLAY) begin
             col = (int'(drawX)-24) >>> 3;
-            text_line = clean_enable ? "C CLEAN ON  X DELETE 3-5 SLOTS  " :
-                                       "C CLEAN OFF X DELETE 3-5 SLOTS  ";
+            text_line = "M MUTE C CLEAN N NOISE A LMS    ";
+        end
+        if (drawY[9:4] == 28 && !CLIP_SECONDS_DISPLAY) begin
+            col = (int'(drawX)-24) >>> 3;
+            text_line = "M MUTE C CLEAN                  ";
         end
         if (drawY >= 80 && drawY < 176 && drawX >= 344 && drawX < 608) begin
             slot_row = (int'(drawY)-80) / 32;
@@ -169,19 +254,6 @@ module ui_renderer #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
                     clip_recording && clip_active_slot == slot_row, clip_playing && clip_active_slot == slot_row,
                     clip_durations[slot_row*10 +: 10]);
                 col = (int'(drawX)-352) >>> 3;
-            end
-        end
-        if (drawY[9:4] == 23 && drawX >= 328) begin
-            col = (int'(drawX)-344) >>> 3;
-            if (clip_active_slot == 0) begin
-                if (clip_recording) text_line = "RECORDING CLIP 01               ";
-                else if (clip_playing) text_line = "PLAYING CLIP 01                 ";
-            end else if (clip_active_slot == 1) begin
-                if (clip_recording) text_line = "RECORDING CLIP 02               ";
-                else if (clip_playing) text_line = "PLAYING CLIP 02                 ";
-            end else begin
-                if (clip_recording) text_line = "RECORDING CLIP 03               ";
-                else if (clip_playing) text_line = "PLAYING CLIP 03                 ";
             end
         end
         character = 7'd32;

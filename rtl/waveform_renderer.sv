@@ -1,5 +1,6 @@
 `timescale 1ns / 1ps
-// Each column represents one of 256 consecutive 16 kHz PCM samples.
+// Each column represents one of 256 consecutive PCM samples. At the DDR
+// target's 40 kHz rate the complete view spans 6.4 ms instead of 16 ms.
 module waveform_renderer (
     input logic [9:0] drawX, drawY,
     input logic signed [15:0] input_sample, output_sample,

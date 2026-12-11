@@ -4,6 +4,9 @@ This target combines Krishna's `audio_pipeline` and FIR source with Arnav's
 AXI registers, MicroBlaze application, HDMI graphics, and USB keyboard host. The project uses
 Vivado/Vitis 2022.2, Urbana `xc7s50csga324-1`, and a shared BD-generated
 100 MHz audio/AXI clock. Work in this repository, not the old Lab 7 project.
+The DDR3/40 kHz variant uses the separate sequence in
+[DDR clips](DDR_CLIPS.md); rates, effect delays and artifact paths differ from
+the BRAM/16 kHz target described below.
 
 ## Build and open
 
@@ -84,7 +87,7 @@ sources before rebuilding. Rebuild the hardware if RTL or constraints change.
    AUDIO**. The blue input trace shows signed PCM after PDM decimation.
    The green output trace shows the signed PCM after mode selection,
    gain, and mute, before headphone-specific conditioning and PWM. Each trace covers 256 samples, or
-   16 ms at 16 kHz. The two displays capture independently, so compare
+   16 ms at 16 kHz, or 6.4 ms at 40 kHz. The two displays capture independently, so compare
    shape and amplitude rather than assuming matching sample indices.
    The rings follow input and output peak magnitude, the green bar shows
    output peak, and the blue bar shows volume. The active mode and
@@ -93,13 +96,37 @@ sources before rebuilding. Rebuild the hardware if RTL or constraints change.
 | Key | Action |
 |---|---|
 | E / D | Enable and unmute / disable |
-| 1 / 2 | Normal bypass / systolic FIR |
+| 1 / 2 / 6 / 7 | Normal bypass / systolic FIR / Robot / Echo |
 | + / - | Increase / decrease volume |
 | M | Toggle mute |
 | C | Toggle optional Clean conditioning (defaults off); HDMI footer shows `C CLEAN ON/OFF` |
+| N / A (DDR target only) | Toggle demo noise / LMS cancellation; both reset off, A needs N |
 | L / H | Load 16-tap moving-average / high-pass coefficients safely |
-| S (UART only) | Print control, mode, volume, Clean state, input/output level, missed deadlines |
+| S (UART only) | Print control, mode, volume, Clean and DDR-only noise/LMS state, input/output level, missed deadlines |
 | U (UART only) | Print USB controller, enumeration and receive FIFO status |
+
+## DDR LMS demo A/B
+
+This check applies only to the 40 kHz DDR bitstream. Start with the board
+disabled, set volume conservatively, select **1** (Normal), then press **E**.
+Press **N** and confirm HDMI reports `N ON A OFF`; this is the injected-noise
+bypass. Press **A** and confirm `N ON A ON`, then compare the sound and HDMI
+input/output waveforms. Press **A** again to return to the same noisy bypass.
+With N off and A on, the path bypasses LMS and HDMI reports `A NO REF`. Press
+**S** over UART and confirm the corresponding `noise=` and `lms=` control bits
+and `missed=0`. The deterministic reference tests the LMS RTL; it is not
+microphone-noise measurement or a prediction of acoustic improvement. Normal
+16 kHz builds hide and mask these two controls.
+
+Robot changes its square-wave polarity every 80 accepted PCM samples at
+16 kHz or 200 at 40 kHz (5 ms per half-cycle at either rate). Echo adds one
+half-amplitude repeat delayed by 4,000 samples at 16 kHz or 10,000 at 40 kHz
+(250 ms). Clips return to the live microphone after their
+recorded sample count; leave at least a quarter-second of quiet at the end
+of a phrase to hear the Echo repeat before live audio returns. Echo history
+clears at replay start, source changes, disable/re-enable, and when entering
+Echo mode. Source tags follow Clean's three-cycle latency so the first decoded
+clip sample reaches the Echo reset with its matching PCM word.
 
 ## Clean A/B check
 
@@ -113,13 +140,14 @@ treble softening; this filter is an initial experiment and its physical effect
 has not been characterized by simulation.
 
 The current A/B filter removes slow DC/rumble with a roughly 81 Hz high-pass
-and gently rolls off the upper end (approximately -6 dB at Nyquist). If it
+at 16 kHz or roughly 100 Hz at 40 kHz, and gently rolls off the upper end
+(approximately -6 dB at Nyquist). If it
 sounds less clear, toggle it back off; do not expect it to remove hiss that is
 already present after the digital PCM tap or downstream in the analog output.
 
 ## Volatile clip-library board smoke test
 
-The live target has three volatile mono slots, each up to 4.00 seconds at
+The BRAM live target has three volatile mono slots, each up to 4.00 seconds at
 16 kHz. Each 16-bit microphone sample is stored as one 8-bit G.711 μ-law
 code (64,000 bytes per full slot); playback expands it to signed 16-bit PCM
 and sends it through the selected Normal/FIR, gain, mute and PWM path. The
@@ -164,8 +192,9 @@ and mute the pipeline, wait for FIR idle, load all 16 taps, then restore the
 prior control state. The FIR maintains its history during bypass. The same
 mono PWM signal feeds left and right outputs.
 
-Both playback modes use a three-stage CIC to convert 2 MHz PDM to 80 kHz
-PCM, followed by a low-pass FIR and 5:1 decimation to 16 kHz.
+Both live targets use a three-stage CIC to convert 2 MHz PDM to 80 kHz PCM,
+followed by a low-pass FIR and either 5:1 decimation to 16 kHz (BRAM target)
+or 2:1 decimation to 40 kHz (DDR target).
 The UART volume acts before the headphone DC blocker and bounded
 playback gain. The PCM fed to the HDMI waveforms and level meters is taken
 upstream of that headphone stage. Fractional PWM carries fine duty updates

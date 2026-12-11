@@ -1,10 +1,11 @@
-# xsct scripts/program_live.tcl [hw_server_url] [live|ddr]
+# xsct scripts/program_live.tcl [hw_server_url] [live|ddr] [output_dir]
 # Programs volatile FPGA configuration and runs the matching firmware.
 set root [file normalize [file join [file dirname [info script]] ..]]
 set target live
 if {[llength $argv] > 1} {set target [lindex $argv 1]}
 if {$target ni {live ddr}} {error "Choose live or ddr"}
 set out [file join $root build $target]
+if {[llength $argv] > 2} {set out [file normalize [lindex $argv 2]]}
 set bit [file join $out voicelab_${target}.bit]
 set xsa [file join $out voicelab_${target}.xsa]
 set elf [file join $out voicelab_${target}.elf]

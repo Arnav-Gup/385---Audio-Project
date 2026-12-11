@@ -1,7 +1,8 @@
 `timescale 1ns / 1ps
 //
-// Converts 2 MHz PDM to 80 kHz with a CIC. The low-pass FIR then
-// suppresses frequencies above the 16 kHz PCM Nyquist band before /5.
+// Converts 2 MHz PDM to 80 kHz with a CIC. The low-pass FIR suppresses
+// frequencies above the shared audio passband before /5 (16 kHz) or /2
+// (40 kHz) output decimation.
 module pdm_decimator_two_stage #(parameter int OUTPUT_DECIMATION = 5) (
     input logic clk, rst, pdm_bit, pdm_valid,
     output wire signed [15:0] sample,

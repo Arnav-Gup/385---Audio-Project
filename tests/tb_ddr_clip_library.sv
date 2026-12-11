@@ -6,7 +6,8 @@ module tb_ddr_clip_library;
     logic [1:0] selected_slot = 2;
     logic record_toggle = 0, play_command = 0, delete_command = 0;
     logic signed [15:0] live_sample = 0, source_sample;
-    logic live_valid = 0, source_valid, recording, playing, library_full;
+    logic live_valid = 0, source_valid, source_is_clip, source_clip_start;
+    logic recording, playing, library_full;
     logic [2:0] occupied;
     logic [1:0] active_slot;
     logic [16:0] sample_count;
@@ -53,13 +54,17 @@ module tb_ddr_clip_library;
         {delete_command, play_command, record_toggle} = 0;
     endtask
 
-    task automatic sample(input int value, input int expected);
+    task automatic sample(input int value, input int expected,
+                          input bit expect_clip = 0, input bit expect_start = 0);
         repeat(16) @(negedge clk);
         live_sample = 16'(value);
         live_valid = 1;
         @(posedge clk); #1;
         if (!source_valid || source_sample != 16'(expected))
             $fatal(1,"Audio source expected %0d got %0d",expected,source_sample);
+        if (source_is_clip !== expect_clip || source_clip_start !== expect_start)
+            $fatal(1,"Source tag clip=%b start=%b expected clip=%b start=%b",
+                source_is_clip,source_clip_start,expect_clip,expect_start);
         @(negedge clk);
         live_valid = 0;
     endtask
@@ -78,7 +83,7 @@ module tb_ddr_clip_library;
         if (writes != 3 || occupied != 3'b100 || sample_count != 9 ||
             slot_durations[29:20] != 1) $fatal(1,"Clip tail or metadata incorrect");
         pulse(2);
-        for (int i = 0; i < 9; i++) sample(8000,-7000+i*1234);
+        for (int i = 0; i < 9; i++) sample(8000,-7000+i*1234,1'b1,(i==0));
         sample(9000,9000);
         if (playing || reads != 3) $fatal(1,"Playback did not finish at exact clip length");
         pulse(4);

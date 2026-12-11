@@ -12,14 +12,18 @@ this machine, run `./scripts/build_all_live.ps1` from the repository root.
 `voicelab_live_top` connects the Urbana microphone, two-stage PDM decimator,
 folded 16-tap FIR, and fractional PWM output to the shared MicroBlaze/AXI
 clock domain. The HDMI dashboard shows side-by-side waveforms from microphone PCM and
-the selected, volume-adjusted PCM sent to PWM. It highlights Normal or
-FIR, shows playback state, and displays peak activity and volume.
+the selected, volume-adjusted PCM sent to PWM. It highlights Normal, FIR,
+Robot, or Echo, shows clip playback state, input/output peaks, output level,
+and numeric volume.
 The optional Clean stage is controlled with **C** and starts off; it
-conditions live or replayed PCM before Normal/FIR selection while leaving
+conditions live or replayed PCM before effect selection while leaving
 recorded clips and the input waveform raw.
 Use the Urbana USB-A host port for a wired USB HID boot keyboard or use
 the programming USB port's UART at 115200 8N1. The separate synthetic
 debug project remains available.
+The DDR clip target additionally exposes reset-off **N** demo-noise and **A**
+LMS-cancellation controls for a deterministic cancellation A/B; the 16 kHz
+target does not advertise these controls.
 
 Build the live target with Vivado/Vitis 2022.2 for the Urbana
 `xc7s50csga324-1`. Run these commands from the repository root, substituting
@@ -35,8 +39,12 @@ your tool installation paths:
 The live project is `vivado_live/voicelab.xpr`. Use the matching BIT/XSA
 under `build/live/`; the matching ELF is copied there as well as remaining
 under `vitis_workspace_live/voicelab_app/Debug/`.
-Use USB keyboard, UART, and HDMI to check bypass, FIR, Clean A/B, preset changes, mute,
-and deadline status on the board. The FPGA audio path has separate digital
+Use USB keyboard, UART, and HDMI to check Normal, FIR, Robot, Echo, Clean A/B,
+volume, preset changes, mute, and deadline status on the board. Robot is key
+6 and Echo is key 7; clip replay returns to live audio at the recorded length.
+The Echo effect repeats one sample 4,000 samples later at half amplitude
+(250 ms at 16 kHz); record at least a quiet quarter-second tail if you want to
+hear the repeat before live microphone audio resumes. The FPGA audio path has separate digital
 FIR response checks for a 1 kHz tone and DC. Physical acceptance of the new
 keyboard and HDMI dashboard is pending. The standalone `urbana_audio_top.sv` and
 `constraints/urbana_audio.xdc` are for audio-only bring-up and are not the
@@ -74,7 +82,7 @@ gcc -std=c11 -Wall -Wextra -Werror -Itests -Ifirmware firmware/audio_driver.c fi
 
 For an existing Vitis workspace after a new hardware export, run `xsct scripts/update_vitis.tcl` to update the platform/BSP and rebuild the application against the final XSA.
 
-Program the generated debug bitstream and matching firmware ELF, connect HDMI and a UART terminal at 115200 8N1. Firmware starts disabled/muted. **E** enables, **D** disables, **1/2** selects normal/FIR, **+/-** changes volume, **M** mutes, **L/H** loads moving-average/high-pass presets, **S** prints status. In this debug build the FIR label is a control exercise and output is simply attenuated synthetic PCM. No headphones test is possible with this build.
+Program the generated debug bitstream and matching firmware ELF, connect HDMI and a UART terminal at 115200 8N1. Firmware starts disabled/muted. **E** enables, **D** disables, **1/2/6/7** selects Normal/FIR/Robot/Echo, **+/-** changes volume, **M** mutes, **L/H** loads moving-average/high-pass presets, **S** prints status. In this debug build the effect buttons exercise the shared control/display interface and output is synthetic PCM; use the live target for audio effect acceptance. No headphones test is possible with this build.
 
 The live target includes the MAX3421E USB path. The synthetic debug target
 uses UART controls.
@@ -87,7 +95,7 @@ The BRAM write controls/data are registered together; snapshot publication waits
 
 `video_timing.sv` adapts the course's 800x525/640x480 timing with synchronous counter resets, avoiding asynchronous RAM address changes. Sync/de describe the current coordinates. The imported pixel clock wizard uses `No_buffer` because its input is the internal BD-generated clock. The board clock wizard owns the only primary-clock definition.
 
-AXI and audio share the actual BD-generated clock. Configuration, coefficient pulses, busy and deadline counters cannot be connected directly to an unrelated clock domain. See the contract for the disabled/idle coefficient policy and register map. Baseline supports bypass/FIR only; particles, robot, echo, DDR3 and SD are deferred.
+AXI and audio share the actual BD-generated clock. Configuration, coefficient pulses, busy and deadline counters cannot be connected directly to an unrelated clock domain. See the contract for the disabled/idle coefficient policy and register map. Robot/Echo are optional post-baseline modes. DDR3 clip recording/playback is implemented as a separate 40 kHz target; Urbana calibration and audio acceptance remain pending. SD remains deferred.
 
 The PDFs contain plans, illustrative code and older deadlines/maps. The supplied `VoiceLab_Baseline_AI_Handoff.md` is the current project specification; explicit user instructions establish Arnav as the "partner" and require a new workspace. Use the verification status for current results.
 

@@ -2,6 +2,8 @@
 set root [file normalize [file join [file dirname [info script]] ..]]
 set project_dir [file join $root vivado_live]
 if {[llength $argv]} {set project_dir [file normalize [lindex $argv 0]]}
+set output_dir ""
+if {[llength $argv] > 1} {set output_dir [file normalize [lindex $argv 1]]}
 set jobs 4
 open_project [file join $project_dir voicelab.xpr]
 if {[get_property TOP [get_filesets sources_1]] ne "voicelab_live_top"} {
@@ -19,7 +21,7 @@ if {![string match "*Complete*" [get_property STATUS [get_runs impl_1]]]} {
 }
 open_run impl_1
 set ddr [expr {[lsearch -glob [get_property VERILOG_DEFINE [get_filesets sources_1]] VOICELAB_DDR3*] >= 0}]
-set out [file join $root build [expr {$ddr ? "ddr" : "live"}]]
+set out [expr {$output_dir eq "" ? [file join $root build [expr {$ddr ? "ddr" : "live"}]] : $output_dir}]
 set stem [expr {$ddr ? "voicelab_ddr" : "voicelab_live"}]
 file mkdir $out
 report_timing_summary -report_unconstrained -file [file join $out timing.rpt]

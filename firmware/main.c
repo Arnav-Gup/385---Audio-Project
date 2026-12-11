@@ -27,7 +27,10 @@ int main(void)
         xil_printf("VoiceLab initialization FAILED; audio remains disabled.\r\n");
         return 1;
     }
-    xil_printf("VoiceLab: E enable, D disable, 1 normal, 2 FIR, +/- volume, M mute, C clean\r\n");
+    if (audio_read(&audio,AUDIO_CLIP_STATUS) & (1u << 31))
+        xil_printf("VoiceLab: E enable, D disable, 1 normal, 2 FIR, 6 robot, 7 echo, +/- volume, M mute, C clean, N noise, A LMS\r\n");
+    else
+        xil_printf("VoiceLab: E enable, D disable, 1 normal, 2 FIR, 6 robot, 7 echo, +/- volume, M mute, C clean\r\n");
     xil_printf("R record/stop, 3-5 select, P play, X delete; S status. Starts disabled/muted.\r\n");
     usb_host_init();
     while (1) {
@@ -37,9 +40,11 @@ int main(void)
             if (key=='s' || key=='S') {
                 uint32_t clips=audio_read(&audio,AUDIO_CLIP_STATUS);
                 uint32_t duration=audio_read(&audio,AUDIO_CLIP_DURATION);
-                xil_printf("ctrl=%x mode=%d vol=%d clean=%d in=%d out=%d missed=%d\r\n",
+                xil_printf("ctrl=%x mode=%d vol=%d clean=%d noise=%d lms=%d in=%d out=%d missed=%d\r\n",
                     audio_read(&audio,AUDIO_CONTROL),audio_read(&audio,AUDIO_MODE),
                     audio_read(&audio,AUDIO_VOLUME),!!(audio_read(&audio,AUDIO_CONTROL)&AUDIO_CLEAN),
+                    !!(audio_read(&audio,AUDIO_CONTROL)&AUDIO_NOISE),
+                    !!(audio_read(&audio,AUDIO_CONTROL)&AUDIO_LMS),
                     audio_read(&audio,AUDIO_INPUT_LEVEL),
                     audio_read(&audio,AUDIO_OUTPUT_LEVEL),audio_read(&audio,AUDIO_DEADLINE_MISSES));
                 xil_printf("clips=%d%d%d rec=%d play=%d ",

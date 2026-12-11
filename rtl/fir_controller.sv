@@ -27,7 +27,7 @@
 // On the accepting edge, the history shifts, and the controller clears the running sum, selects group 0, and advances to LOAD.
 // LOAD: 	Register the operands for this group.
 // For PE i, use tap index k = group * NUM_PE + i and load history[k] with coefficients[k]. If k >= NUM_TAPS, load zeros for that lane.
-// START: 	Drive array_start high for one clock. The array samples the operands and seed at launch.
+// START: 	Hold array_start high until array_ready. The array accepts the prepared group on that edge.
 // WAIT_DONE: 	Hold the operands steady. On a rising edge with array_done high, capture array_result.
 // If there are more groups, increment group and return to LOAD. Otherwise, go to FINISH.
 // FINISH: Arithmetic-shift the captured signed sum right by COEFF_FRAC, clamp the wide shifted value to -32768�32767, and register sample_out with output_valid = 1. Return to IDLE.
@@ -56,7 +56,8 @@ module fir_controller #(
     input logic signed [COEFF_W-1:0] coefficients [0:NUM_TAPS-1], // 	Coefficients with 15 fractional bits.
 
     // Operands and launch signal sent to systolic_array
-    output logic                      array_start, // 	One-clock pulse that launches an array pass.
+    output logic                      array_start, // Request stays high until array_ready.
+    input logic                       array_ready, // Accepts the prepared operands on this edge.
     output logic signed [DATA_W-1:0]  array_samples      [0:NUM_PE-1], //	One sample operand per PE.
     output logic signed [COEFF_W-1:0] array_coefficients [0:NUM_PE-1], // 	One coefficient operand per PE.
     output logic signed [ACC_W-1:0]   array_initial_sum, // Zero for the first pass, the previous pass's result thereafter.
@@ -151,7 +152,7 @@ module fir_controller #(
             end
 
             LOAD:  next_state = START;
-            START: next_state = WAIT_DONE;
+            START: if (array_ready) next_state = WAIT_DONE;
 
             WAIT_DONE: begin
                 if (array_done) begin
