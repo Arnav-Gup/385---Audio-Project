@@ -25,7 +25,11 @@ module graphics_top #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
     logic input_valid, output_valid, frame_start;
     logic [9:0] drawX, drawY;
     logic [92:0] latest_metadata, frame_metadata;
-    logic wave_on, text_on;
+    logic wave_on, text_on, particle_on;
+    logic [7:0] particle_amplitude, particle_bass, particle_mid, particle_treble, particle_beat;
+    logic [55:0] particle_contour;
+    logic [95:0] particle_audio;
+    logic [11:0] particle_color;
     logic [11:0] wave_color, background, pixel_color;
     // Switch during vertical blank; subsequent visible pixels use the new bank.
     assign frame_start = (scanX == 0 && scanY == 480);
@@ -39,6 +43,25 @@ module graphics_top #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
         .audio_clk(audio_clk), .audio_reset(audio_reset), .sample_in(pcm_out), .sample_valid(pcm_out_valid),
         .pixel_clk(pixel_clk), .pixel_reset(pixel_reset), .frame_start(frame_start),
         .rd_addr(rd_addr), .rd_data(output_sample), .snapshot_valid(output_valid)
+    );
+    particle_audio_features #(.RATE_40K(CLIP_SECONDS_DISPLAY)) particle_features (
+        .clk(audio_clk), .reset(audio_reset), .sample_valid(pcm_out_valid), .sample_in(pcm_out),
+        .amplitude(particle_amplitude), .bass(particle_bass), .mid(particle_mid),
+        .treble(particle_treble), .beat(particle_beat), .contour(particle_contour)
+    );
+    cdc_snapshot #(.WIDTH(96)) particle_snapshot (
+        .src_clk(audio_clk), .src_reset(audio_reset),
+        .src_data(enable && !mute ?
+                  {particle_amplitude,particle_bass,particle_mid,particle_treble,particle_beat,particle_contour}
+                  : 96'd0),
+        .dst_clk(pixel_clk), .dst_reset(pixel_reset), .dst_data(particle_audio)
+    );
+    particle_engine particles (
+        .clk(pixel_clk), .reset(pixel_reset), .frame_start(frame_start),
+        .amplitude(particle_audio[95:88]), .bass(particle_audio[87:80]),
+        .mid(particle_audio[79:72]), .treble(particle_audio[71:64]),
+        .beat(particle_audio[63:56]), .contour(particle_audio[55:0]),
+        .drawX(drawX), .drawY(drawY), .visible(particle_on), .color(particle_color)
     );
     cdc_snapshot #(.WIDTH(93)) metadata (
         .src_clk(audio_clk), .src_reset(audio_reset),
@@ -80,9 +103,13 @@ module graphics_top #(parameter bit CLIP_SECONDS_DISPLAY = 0) (
         .clip_durations(frame_metadata[29:0]),
         .debug_source(debug_source), .background(background), .text_on(text_on)
     );
+    // Keep the narrow peak meters legible when particles travel past them.
+    wire peak_meter_pixel = drawX >= 216 && drawX < 280 &&
+                            ((drawY >= 81 && drawY < 85) || (drawY >= 113 && drawY < 117));
     always_comb
     begin
         pixel_color = background;
+        if (particle_on && !peak_meter_pixel) pixel_color = particle_color;
         if (wave_on) pixel_color = wave_color;
         if (text_on) pixel_color = 12'heef;
         if (!vde) pixel_color = 0;
